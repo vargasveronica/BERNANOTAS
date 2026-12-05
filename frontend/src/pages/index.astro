@@ -1,0 +1,1844 @@
+﻿
+---
+const cursos = [
+  { nombre: "Octavo A", nivel: "Octavo", paralelo: "A", color: "lavanda", icono: "📚" },
+  { nombre: "Octavo B", nivel: "Octavo", paralelo: "B", color: "celeste", icono: "📘" },
+  { nombre: "Noveno A", nivel: "Noveno", paralelo: "A", color: "rosa", icono: "📖" },
+  { nombre: "Noveno B", nivel: "Noveno", paralelo: "B", color: "verde", icono: "📚" },
+  { nombre: "Décimo A", nivel: "Décimo", paralelo: "A", color: "celeste", icono: "🎓" },
+  { nombre: "Décimo B", nivel: "Décimo", paralelo: "B", color: "lavanda", icono: "📘" },
+];
+
+const menu = [
+  { nombre: "Inicio", icono: "⌂", enlace: "/" },
+  { nombre: "Estudiantes", icono: "♙", enlace: "/estudiantes" },
+  { nombre: "Profesores", icono: "♧", enlace: "/profesores" },
+  { nombre: "Cursos", icono: "▤", enlace: "/cursos" },
+  { nombre: "Asignaturas", icono: "▣", enlace: "/asignaturas" },
+  { nombre: "Calificaciones", icono: "▥", enlace: "/calificaciones" },
+  { nombre: "Asistencia", icono: "◷", enlace: "/asistencia" },
+  { nombre: "Estadísticas", icono: "▥", enlace: "/estadisticas" },
+  { nombre: "Reportes", icono: "▧", enlace: "/reportes" },
+  { nombre: "Configuración", icono: "⚙", enlace: "/configuracion" },
+];
+---
+
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f5f2fc" />
+  <meta name="description" content="BERNANOTAS - Sistema de Gestión del Rendimiento Académico" />
+  <title>BERNANOTAS | Panel académico</title>
+  <script is:inline src="/auth-guard.js"></script>
+</head>
+
+<body>
+  <div class="app">
+
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">📖</div>
+        <div>
+          <h2>BERNA<span>NOTAS</span></h2>
+          <small>Rendimiento Académico</small>
+        </div>
+      </div>
+
+      <div class="menu-label">MENÚ PRINCIPAL</div>
+
+      <nav class="navigation">
+        {menu.map((item, index) => (
+          <a href={item.enlace} class:list={["nav-link", { active: index === 0 }]}>
+            <span class="nav-icon">{item.icono}</span>
+            {item.nombre}
+          </a>
+        ))}
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="help-icon">💜</div>
+        <strong>¿Necesitas ayuda?</strong>
+        <p>Estamos aquí para ayudarte a gestionar tu institución.</p>
+      </div>
+
+      <div class="sidebar-footer">
+        Unidad Educativa Fiscomisional
+        <strong>Bernabé de Larraúl Fe y Alegría</strong>
+      </div>
+    </aside>
+
+    <main class="main">
+
+      <header class="topbar">
+        <div>
+          <p class="breadcrumb">BERNANOTAS / <strong>Inicio</strong></p>
+          <h1>Panel principal</h1>
+          <p class="welcome">Bienvenido al sistema de gestión académica ✨</p>
+        </div>
+
+        <div class="user-area">
+          <div class="notification">♧</div>
+          <div class="avatar">A</div>
+          <div class="user-info">
+            <strong>Administrador</strong>
+            <small>Panel institucional</small>
+          </div>
+          <button id="cerrar-sesion" class="logout-button" type="button">
+            Salir
+          </button>
+        </div>
+      </header>
+
+      <section class="welcome-banner">
+        <div>
+          <span class="banner-tag">SISTEMA ACADÉMICO</span>
+          <h2>¡Bienvenido a BERNANOTAS! 🌷</h2>
+          <p>
+            Organiza, administra y supervisa el rendimiento académico
+            de Educación General Básica Superior.
+          </p>
+        </div>
+        <div class="banner-decoration">🎓</div>
+      </section>
+
+      <div id="estado-api" class="api-status loading">
+        Verificando conexión con la base de datos institucional...
+      </div>
+
+      <section class="stats">
+
+        <article class="stat-card lavender">
+          <div class="stat-top">
+            <span>🎓</span>
+            <small>Institución</small>
+          </div>
+          <h2 id="total-cursos">6</h2>
+          <p>Paralelos institucionales</p>
+          <div class="stat-note">8.º, 9.º y 10.º</div>
+        </article>
+
+        <article class="stat-card blue">
+          <div class="stat-top">
+            <span>👩‍🎓</span>
+            <small>Estudiantes</small>
+          </div>
+          <h2 id="total-estudiantes">Cargando...</h2>
+          <p>Estudiantes registrados</p>
+          <div class="stat-note">Matrícula 2026–2027</div>
+        </article>
+
+        <article class="stat-card green">
+          <div class="stat-top">
+            <span>👩‍🏫</span>
+            <small>Docentes</small>
+          </div>
+          <h2 id="total-docentes">Cargando...</h2>
+          <p>Profesores registrados</p>
+          <div class="stat-note">Personal institucional</div>
+        </article>
+
+        <article class="stat-card pink">
+          <div class="stat-top">
+            <span>📊</span>
+            <small>Rendimiento</small>
+          </div>
+          <h2 id="promedio-institucional">—</h2>
+          <p>Promedio institucional</p>
+          <div class="stat-note">Según calificaciones registradas</div>
+        </article>
+
+      </section>
+
+      <section class="content-grid">
+
+        <article class="panel courses-panel">
+          <div class="panel-heading">
+            <div>
+              <h3>📚 Grados de Educación Básica Superior</h3>
+              <p>Organización de Octavo, Noveno y Décimo</p>
+            </div>
+            <a href="/cursos">Ver cursos →</a>
+          </div>
+
+          <div class="courses-grid">
+            {cursos.map((curso, index) => (
+              <a href="/cursos" class:list={["course-card", curso.color]}>
+                <span class="course-icon">{curso.icono}</span>
+                <div>
+                  <strong>{curso.nombre}</strong>
+                  <small>{curso.nivel}</small>
+                  <small id={`cantidad-curso-${index}`}>Consultando...</small>
+                </div>
+                <span class="course-arrow">›</span>
+              </a>
+            ))}
+          </div>
+        </article>
+
+        <article class="panel summary-panel">
+          <div class="panel-heading">
+            <div>
+              <h3>✨ Resumen académico</h3>
+              <p>Estado general del sistema</p>
+            </div>
+          </div>
+
+          <div class="summary-item">
+            <span class="summary-icon purple">📖</span>
+            <div>
+              <strong>Asignaturas</strong>
+              <small>Materias institucionales</small>
+            </div>
+            <b id="total-asignaturas">—</b>
+          </div>
+
+          <div class="summary-item">
+            <span class="summary-icon green-icon">✓</span>
+            <div>
+              <strong>Asistencia</strong>
+              <small>Control de estudiantes</small>
+            </div>
+            <b id="total-asistencias">—</b>
+          </div>
+
+          <div class="summary-item">
+            <span class="summary-icon pink-icon">🏆</span>
+            <div>
+              <strong>Calificaciones</strong>
+              <small>Evaluación académica</small>
+            </div>
+            <b id="total-calificaciones">—</b>
+          </div>
+
+          <div class="summary-message">
+            💜 Información actualizada desde la base de datos institucional.
+          </div>
+        </article>
+
+      </section>
+
+      <section class="content-grid lower-grid">
+
+        <article class="panel performance-panel">
+          <div class="panel-heading">
+            <div>
+              <h3>📈 Rendimiento académico</h3>
+              <p>Espacio para analizar los resultados por paralelo</p>
+            </div>
+            <span class="period">Por curso</span>
+          </div>
+
+          <div class="chart-placeholder">
+            <div class="chart-bars">
+              {cursos.map((curso) => (
+                <div class="bar-column">
+                  <div class="bar empty-bar"></div>
+                  <small>{curso.nombre}</small>
+                </div>
+              ))}
+            </div>
+            <p id="mensaje-grafico">
+              El gráfico se activará cuando registremos las calificaciones.
+            </p>
+          </div>
+        </article>
+
+        <article class="panel activity-panel">
+          <div class="panel-heading">
+            <div>
+              <h3>📝 Actividad académica</h3>
+              <p>Seguimiento institucional</p>
+            </div>
+          </div>
+
+          <div class="activity">
+            <span class="activity-dot purple-dot"></span>
+            <div>
+              <strong>Registro de estudiantes</strong>
+              <small>Gestión de información estudiantil</small>
+            </div>
+          </div>
+
+          <div class="activity">
+            <span class="activity-dot blue-dot"></span>
+            <div>
+              <strong>Gestión de calificaciones</strong>
+              <small>Seguimiento del rendimiento</small>
+            </div>
+          </div>
+
+          <div class="activity">
+            <span class="activity-dot green-dot"></span>
+            <div>
+              <strong>Control de asistencia</strong>
+              <small>Seguimiento de cada paralelo</small>
+            </div>
+          </div>
+
+          <div class="activity">
+            <span class="activity-dot pink-dot"></span>
+            <div>
+              <strong>Reportes académicos</strong>
+              <small>Información para la institución</small>
+            </div>
+          </div>
+        </article>
+
+      </section>
+
+      <footer>
+        <div>🎓 <strong>BERNANOTAS</strong> — Sistema de Gestión del Rendimiento Académico</div>
+        <small>
+          Unidad Educativa Fiscomisional Bernabé de Larraúl Fe y Alegría · 2026–2027
+        </small>
+      </footer>
+
+    </main>
+  </div>
+
+  <script is:inline>
+    // ==========================================
+    // CONFIGURACIÓN DE BERNANOTAS
+    // ==========================================
+
+    const API = "http://127.0.0.1:8000/api/";
+
+    const cursosEsperados = [
+      { nivel: "8", paralelo: "A" },
+      { nivel: "8", paralelo: "B" },
+      { nivel: "9", paralelo: "A" },
+      { nivel: "9", paralelo: "B" },
+      { nivel: "10", paralelo: "A" },
+      { nivel: "10", paralelo: "B" }
+    ];
+
+    // ==========================================
+    // FUNCIONES GENERALES
+    // ==========================================
+
+    function mostrar(id, valor) {
+      const elemento = document.getElementById(id);
+
+      if (elemento) {
+        elemento.textContent = String(valor);
+      }
+    }
+
+    function normalizar(valor) {
+      return String(valor ?? "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[.º°]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function extraerLista(datos) {
+      if (Array.isArray(datos)) {
+        return datos;
+      }
+
+      if (!datos || typeof datos !== "object") {
+        return [];
+      }
+
+      const claves = [
+        "results",
+        "data",
+        "estudiantes",
+        "cursos",
+        "docentes",
+        "profesores",
+        "asignaturas",
+        "asistencias",
+        "calificaciones",
+        "notas"
+      ];
+
+      for (const clave of claves) {
+        if (Array.isArray(datos[clave])) {
+          return datos[clave];
+        }
+      }
+
+      return [];
+    }
+
+    // ==========================================
+    // VERIFICAR SESIÓN
+    // ==========================================
+
+    async function verificarSesion() {
+      const respuesta = await fetch(`${API}auth/me/`, {
+        method: "GET",
+        credentials: "include",
+        headers: {
+          "Accept": "application/json"
+        }
+      });
+
+      if (respuesta.status === 401 || respuesta.status === 403) {
+        window.location.replace("/login");
+        return false;
+      }
+
+      if (!respuesta.ok) {
+        throw new Error(
+          `No se pudo verificar la sesión. HTTP ${respuesta.status}`
+        );
+      }
+
+      const usuario = await respuesta.json();
+
+      if (usuario.autenticado !== true) {
+        window.location.replace("/login");
+        return false;
+      }
+
+      const nombreUsuario =
+        usuario.usuario ||
+        usuario.username ||
+        "Administrador";
+
+      const nombre = document.querySelector(".user-info strong");
+      const avatar = document.querySelector(".avatar");
+
+      if (nombre) {
+        nombre.textContent = nombreUsuario;
+      }
+
+      if (avatar) {
+        avatar.textContent = nombreUsuario.charAt(0).toUpperCase();
+      }
+
+      return true;
+    }
+
+    // ==========================================
+    // CONSULTAR API DJANGO
+    // ==========================================
+
+    async function obtenerDatos(endpoint) {
+      let url = new URL(endpoint, API);
+      const resultados = [];
+      let paginas = 0;
+
+      while (url && paginas < 100) {
+        const respuesta = await fetch(url.toString(), {
+          method: "GET",
+          credentials: "include",
+          headers: {
+            "Accept": "application/json"
+          }
+        });
+
+        if (respuesta.status === 401 || respuesta.status === 403) {
+          window.location.replace("/login");
+          throw new Error("La sesión ha expirado.");
+        }
+
+        if (!respuesta.ok) {
+          throw new Error(
+            `Ruta ${endpoint}: HTTP ${respuesta.status}`
+          );
+        }
+
+        const datos = await respuesta.json();
+
+        if (Array.isArray(datos)) {
+          resultados.push(...datos);
+          url = null;
+        } else {
+          resultados.push(...extraerLista(datos));
+
+          if (datos && datos.next) {
+            const siguiente = new URL(datos.next, API);
+
+            // Evita cambiar de host en la paginación.
+            if (
+              siguiente.hostname === "localhost" ||
+              siguiente.hostname === "127.0.0.1"
+            ) {
+              siguiente.hostname = "127.0.0.1";
+              siguiente.port = "8000";
+            }
+
+            url = siguiente;
+          } else {
+            url = null;
+          }
+        }
+
+        paginas++;
+      }
+
+      return resultados;
+    }
+
+    async function obtenerAlternativas(endpoints) {
+      let ultimoError;
+
+      for (const endpoint of endpoints) {
+        try {
+          return await obtenerDatos(endpoint);
+        } catch (error) {
+          if (
+            error.message.includes("sesión") ||
+            error.message.includes("autenticación")
+          ) {
+            throw error;
+          }
+
+          ultimoError = error;
+
+          console.warn(
+            "No se pudo consultar:",
+            endpoint,
+            error.message
+          );
+        }
+      }
+
+      throw ultimoError || new Error("No hay rutas disponibles.");
+    }
+
+    // ==========================================
+    // IDENTIFICAR CURSOS
+    // ==========================================
+
+    function obtenerNivel(objeto) {
+      if (!objeto || typeof objeto !== "object") {
+        return "";
+      }
+
+      const texto = normalizar([
+        objeto.nivel,
+        objeto.nombre,
+        objeto.grado,
+        typeof objeto.curso === "string" ? objeto.curso : "",
+        objeto.descripcion
+      ].filter(Boolean).join(" "));
+
+      if (
+        texto.includes("octavo") ||
+        texto.includes("8vo") ||
+        /\b8\b/.test(texto)
+      ) return "8";
+
+      if (
+        texto.includes("noveno") ||
+        texto.includes("9no") ||
+        /\b9\b/.test(texto)
+      ) return "9";
+
+      if (
+        texto.includes("decimo") ||
+        texto.includes("10mo") ||
+        /\b10\b/.test(texto)
+      ) return "10";
+
+      return "";
+    }
+
+    function obtenerParalelo(objeto) {
+      if (!objeto || typeof objeto !== "object") {
+        return "";
+      }
+
+      let valor =
+        objeto.paralelo ??
+        objeto.letra ??
+        objeto.seccion;
+
+      if (valor && typeof valor === "object") {
+        valor =
+          valor.nombre ??
+          valor.letra ??
+          valor.paralelo ??
+          valor.seccion;
+      }
+
+      if (
+        valor !== undefined &&
+        valor !== null &&
+        String(valor).trim()
+      ) {
+        return String(valor).trim().toUpperCase();
+      }
+
+      const nombre = String(
+        objeto.nombre ??
+        objeto.grado ??
+        (typeof objeto.curso === "string" ? objeto.curso : "") ??
+        ""
+      );
+
+      const coincidencia = nombre.match(/\b([A-F])\s*$/i);
+
+      return coincidencia
+        ? coincidencia[1].toUpperCase()
+        : "";
+    }
+
+    function buscarCursoPorId(id, listaCursos) {
+      if (id === undefined || id === null) {
+        return null;
+      }
+
+      return listaCursos.find(
+        curso => String(curso.id) === String(id)
+      ) || null;
+    }
+
+    // ==========================================
+    // IDENTIFICAR CURSO DE CADA ESTUDIANTE
+    // ==========================================
+
+    function encontrarCursoEstudiante(estudiante, listaCursos) {
+      if (!estudiante) {
+        return null;
+      }
+
+      let relacion =
+        estudiante.curso ??
+        estudiante.cursos;
+
+      if (Array.isArray(relacion)) {
+        relacion = relacion[0];
+      }
+
+      // Si curso es un objeto.
+      if (relacion && typeof relacion === "object") {
+        const porId = buscarCursoPorId(
+          relacion.id,
+          listaCursos
+        );
+
+        if (porId) {
+          return porId;
+        }
+
+        const nivel = obtenerNivel(relacion);
+        const paralelo = obtenerParalelo(relacion);
+
+        const encontrado = listaCursos.find(curso =>
+          obtenerNivel(curso) === nivel &&
+          obtenerParalelo(curso) === paralelo
+        );
+
+        if (encontrado) {
+          return encontrado;
+        }
+      }
+
+      // Si curso es directamente un número o ID.
+      const idCurso =
+        estudiante.curso_id ??
+        estudiante.cursoId ??
+        estudiante.id_curso ??
+        (typeof relacion === "number" ||
+         typeof relacion === "string" ? relacion : null);
+
+      const porId = buscarCursoPorId(idCurso, listaCursos);
+
+      if (porId) {
+        return porId;
+      }
+
+      // Si el estudiante tiene nivel y paralelo separados.
+      const nivel = obtenerNivel({
+        nivel: estudiante.nivel ?? estudiante.grado
+      });
+
+      const paralelo = String(
+        estudiante.paralelo ??
+        estudiante.letra ??
+        estudiante.seccion ??
+        ""
+      ).trim().toUpperCase();
+
+      if (nivel && paralelo) {
+        const encontrado = listaCursos.find(curso =>
+          obtenerNivel(curso) === nivel &&
+          obtenerParalelo(curso) === paralelo
+        );
+
+        if (encontrado) {
+          return encontrado;
+        }
+      }
+
+      // Si tiene nombre del curso.
+      const nombre = normalizar(
+        estudiante.curso_nombre ??
+        estudiante.nombre_curso ??
+        ""
+      );
+
+      if (nombre) {
+        return listaCursos.find(curso =>
+          normalizar(curso.nombre) === nombre
+        ) || null;
+      }
+
+      return null;
+    }
+
+    // ==========================================
+    // CONTAR ESTUDIANTES POR PARALELO
+    // ==========================================
+
+    function contarPorParalelo(estudiantes, listaCursos) {
+      cursosEsperados.forEach((esperado, index) => {
+        const curso = listaCursos.find(item =>
+          obtenerNivel(item) === esperado.nivel &&
+          obtenerParalelo(item) === esperado.paralelo
+        );
+
+        if (!curso) {
+          mostrar(
+            `cantidad-curso-${index}`,
+            "Curso no encontrado"
+          );
+          return;
+        }
+
+        const cantidad = estudiantes.filter(estudiante => {
+          const cursoEstudiante = encontrarCursoEstudiante(
+            estudiante,
+            listaCursos
+          );
+
+          return cursoEstudiante &&
+            String(cursoEstudiante.id) === String(curso.id);
+        }).length;
+
+        mostrar(
+          `cantidad-curso-${index}`,
+          `${cantidad} estudiantes`
+        );
+      });
+    }
+
+    // ==========================================
+    // CARGAR ESTUDIANTES
+    // ==========================================
+
+    async function cargarEstudiantes() {
+      const datos = await obtenerAlternativas([
+        "estudiantes/",
+        "estudiante/"
+      ]);
+
+      mostrar("total-estudiantes", datos.length);
+
+      return datos;
+    }
+
+    // ==========================================
+    // CARGAR CURSOS
+    // ==========================================
+
+    async function cargarCursos() {
+      const datos = await obtenerAlternativas([
+        "cursos/",
+        "curso/"
+      ]);
+
+      console.log("Cursos recibidos desde Django:", datos);
+
+      return datos;
+    }
+
+    // ==========================================
+    // CARGAR DOCENTES
+    // ==========================================
+
+    async function cargarDocentes() {
+      try {
+        const datos = await obtenerAlternativas([
+          "docentes/",
+          "profesores/"
+        ]);
+
+        mostrar("total-docentes", datos.length);
+
+      } catch (error) {
+        console.error("Error docentes:", error);
+
+        mostrar(
+          "total-docentes",
+          "No disponible"
+        );
+      }
+    }
+
+    // ==========================================
+    // CARGAR ASIGNATURAS
+    // ==========================================
+
+    async function cargarAsignaturas() {
+      try {
+        const datos = await obtenerAlternativas([
+          "asignaturas/",
+          "materias/"
+        ]);
+
+        mostrar("total-asignaturas", datos.length);
+
+      } catch (error) {
+        console.error("Error asignaturas:", error);
+
+        mostrar("total-asignaturas", "—");
+      }
+    }
+
+    // ==========================================
+    // CARGAR ASISTENCIAS
+    // ==========================================
+
+    async function cargarAsistencias() {
+      try {
+        const datos = await obtenerAlternativas([
+          "asistencias/",
+          "asistencia/"
+        ]);
+
+        mostrar("total-asistencias", datos.length);
+
+      } catch (error) {
+        console.error("Error asistencias:", error);
+
+        mostrar("total-asistencias", "—");
+      }
+    }
+
+    // ==========================================
+    // CARGAR CALIFICACIONES
+    // ==========================================
+
+    async function cargarCalificaciones() {
+      try {
+        const datos = await obtenerAlternativas([
+          "calificaciones/",
+          "notas/"
+        ]);
+
+        mostrar("total-calificaciones", datos.length);
+
+        const notas = datos.map(item => {
+          const valor =
+            item.nota ??
+            item.calificacion ??
+            item.valor;
+
+          if (
+            valor === null ||
+            valor === undefined ||
+            String(valor).trim() === ""
+          ) {
+            return NaN;
+          }
+
+          return Number(valor);
+        }).filter(nota =>
+          Number.isFinite(nota) &&
+          nota >= 0 &&
+          nota <= 10
+        );
+
+        if (notas.length > 0) {
+          const promedio =
+            notas.reduce((suma, nota) => suma + nota, 0) /
+            notas.length;
+
+          mostrar(
+            "promedio-institucional",
+            `${promedio.toFixed(2)} / 10`
+          );
+
+          mostrar(
+            "mensaje-grafico",
+            `Promedio calculado con ${notas.length} calificaciones registradas.`
+          );
+
+        } else {
+          mostrar(
+            "promedio-institucional",
+            "Sin notas"
+          );
+
+          mostrar(
+            "mensaje-grafico",
+            "Todavía no hay calificaciones válidas para calcular el promedio."
+          );
+        }
+
+      } catch (error) {
+        console.error("Error calificaciones:", error);
+
+        mostrar("total-calificaciones", "—");
+        mostrar("promedio-institucional", "—");
+      }
+    }
+
+    // ==========================================
+    // CARGAR PANEL PRINCIPAL
+    // ==========================================
+
+    async function cargarPanel() {
+      const estado = document.getElementById("estado-api");
+
+      try {
+        estado.textContent = "Conectando con Django...";
+        estado.className = "api-status loading";
+
+        const [estudiantes, listaCursos] = await Promise.all([
+          cargarEstudiantes(),
+          cargarCursos()
+        ]);
+
+        contarPorParalelo(estudiantes, listaCursos);
+
+        mostrar(
+          "total-cursos",
+          listaCursos.length
+        );
+
+        estado.textContent =
+          "Conexión correcta: datos recibidos desde Django.";
+
+        estado.className = "api-status success";
+
+      } catch (error) {
+        console.error(
+          "Error principal de conexión:",
+          error
+        );
+
+        mostrar("total-estudiantes", "Error API");
+
+        cursosEsperados.forEach((curso, index) => {
+          mostrar(
+            `cantidad-curso-${index}`,
+            "Sin datos de API"
+          );
+        });
+
+        estado.textContent =
+          "No se pudieron cargar los estudiantes o cursos. Revisa Django y las rutas de la API.";
+
+        estado.className = "api-status error";
+      }
+
+      await Promise.all([
+        cargarDocentes(),
+        cargarAsignaturas(),
+        cargarAsistencias(),
+        cargarCalificaciones()
+      ]);
+    }
+
+    // ==========================================
+    // CERRAR SESIÓN
+    // ==========================================
+
+    async function cerrarSesion() {
+      const boton = document.getElementById("cerrar-sesion");
+
+      boton.disabled = true;
+      boton.textContent = "Saliendo...";
+
+      try {
+        await fetch(`${API}auth/logout/`, {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          }
+        });
+
+      } catch (error) {
+        console.error("Error al cerrar sesión:", error);
+
+      } finally {
+        window.location.replace("/login");
+      }
+    }
+
+    // ==========================================
+    // INICIAR PANEL PROTEGIDO
+    // ==========================================
+
+    async function iniciarPanelProtegido() {
+      const estado = document.getElementById("estado-api");
+
+      try {
+        estado.textContent = "Verificando acceso...";
+        estado.className = "api-status loading";
+
+        const autenticado = await verificarSesion();
+
+        if (!autenticado) {
+          return;
+        }
+
+        await cargarPanel();
+
+      } catch (error) {
+        console.error("Error de seguridad:", error);
+
+        estado.textContent =
+          "No se pudo verificar tu sesión. Comprueba que Django esté funcionando.";
+
+        estado.className = "api-status error";
+      }
+    }
+
+    document.getElementById("cerrar-sesion")
+      ?.addEventListener("click", cerrarSesion);
+
+    if (document.readyState === "loading") {
+      document.addEventListener(
+        "DOMContentLoaded",
+        iniciarPanelProtegido
+      );
+    } else {
+      iniciarPanelProtegido();
+    }
+
+  </script>
+
+</body>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700;800&display=swap');
+
+  :root {
+    font-family: 'DM Sans', 'Nunito', sans-serif;
+    color: #37334b;
+    background: #f6f5fb;
+    font-synthesis: none;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    min-height: 100vh;
+  }
+
+  a {
+    text-decoration: none;
+    color: inherit;
+  }
+
+  button {
+    font-family: inherit;
+  }
+
+  .app {
+    min-height: 100vh;
+  }
+
+  /* BARRA LATERAL */
+
+  .sidebar {
+    width: 245px;
+    position: fixed;
+    inset: 0 auto 0 0;
+    background: #fff;
+    padding: 27px 17px 18px;
+    border-right: 1px solid #ece9f4;
+    display: flex;
+    flex-direction: column;
+    z-index: 5;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin: 0 5px 37px;
+  }
+
+  .brand-icon {
+    width: 43px;
+    height: 43px;
+    border-radius: 13px;
+    background: #eee8ff;
+    display: grid;
+    place-items: center;
+    font-size: 23px;
+  }
+
+  .brand h2 {
+    font-size: 19px;
+    letter-spacing: -.8px;
+    color: #55438e;
+  }
+
+  .brand h2 span {
+    color: #9c80c9;
+  }
+
+  .brand small {
+    display: block;
+    font-size: 10px;
+    color: #9993aa;
+    margin-top: 3px;
+  }
+
+  .menu-label {
+    font-size: 10px;
+    letter-spacing: 1.2px;
+    color: #aaa4b5;
+    font-weight: 800;
+    padding: 0 11px 13px;
+  }
+
+  .navigation {
+    display: grid;
+    gap: 6px;
+  }
+
+  .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 12px 13px;
+    border-radius: 10px;
+    color: #777287;
+    font-size: 13px;
+    font-weight: 600;
+    transition: .2s;
+  }
+
+  .nav-link:hover {
+    background: #f5f1fc;
+    color: #715db1;
+  }
+
+  .nav-link.active {
+    color: #fff;
+    background: linear-gradient(100deg,#8d79cf,#a58bdc);
+    box-shadow: 0 5px 12px #a58bdc45;
+  }
+
+  .nav-icon {
+    width: 20px;
+    font-size: 20px;
+    text-align: center;
+  }
+
+  .sidebar-bottom {
+    margin-top: auto;
+    padding: 16px 13px;
+    border-radius: 13px;
+    background: #f5f0fc;
+    font-size: 12px;
+    color: #777087;
+  }
+
+  .help-icon {
+    font-size: 22px;
+    margin-bottom: 9px;
+  }
+
+  .sidebar-bottom strong {
+    display: block;
+    color: #66548e;
+    margin-bottom: 6px;
+  }
+
+  .sidebar-bottom p {
+    line-height: 1.6;
+    font-size: 11px;
+  }
+
+  .sidebar-footer {
+    color: #aaa4b3;
+    font-size: 9px;
+    line-height: 1.6;
+    padding: 17px 5px 0;
+  }
+
+  .sidebar-footer strong {
+    display: block;
+    color: #80798e;
+  }
+
+  /* CONTENIDO PRINCIPAL */
+
+  .main {
+    margin-left: 245px;
+    padding: 28px 34px 18px;
+    max-width: 1800px;
+  }
+
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 23px;
+  }
+
+  .breadcrumb {
+    font-size: 11px;
+    color: #aaa4b4;
+    margin-bottom: 8px;
+  }
+
+  .breadcrumb strong {
+    color: #806db8;
+  }
+
+  .topbar h1 {
+    font-size: 25px;
+    color: #3e3855;
+    letter-spacing: -.7px;
+  }
+
+  .welcome {
+    font-size: 12px;
+    color: #9993a6;
+    margin-top: 5px;
+  }
+
+  .user-area {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .notification {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    background: white;
+    color: #806db8;
+  }
+
+  .avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #e7def9;
+    display: grid;
+    place-items: center;
+    color: #7359a9;
+    font-weight: 800;
+  }
+
+  .user-info strong,
+  .user-info small {
+    display: block;
+  }
+
+  .user-info strong {
+    font-size: 12px;
+  }
+
+  .user-info small {
+    font-size: 10px;
+    color: #aaa3b3;
+    margin-top: 3px;
+  }
+
+  .logout-button {
+    border: 1px solid #eee8f7;
+    background: white;
+    color: #806db8;
+    padding: 9px 12px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 700;
+    transition: .2s;
+  }
+
+  .logout-button:hover {
+    background: #f5f0fc;
+  }
+
+  .logout-button:disabled {
+    opacity: .6;
+    cursor: wait;
+  }
+
+  /* BIENVENIDA */
+
+  .welcome-banner {
+    min-height: 158px;
+    padding: 28px 32px;
+    border-radius: 17px;
+    background: linear-gradient(105deg,#e8e1fa,#eeeafb 58%,#e0edf8);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .banner-tag {
+    color: #8671b8;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    font-weight: 800;
+  }
+
+  .welcome-banner h2 {
+    font-size: 24px;
+    color: #57477e;
+    margin: 10px 0;
+  }
+
+  .welcome-banner p {
+    font-size: 12px;
+    color: #827b98;
+    line-height: 1.7;
+    max-width: 570px;
+  }
+
+  .banner-decoration {
+    font-size: 76px;
+    margin-right: 45px;
+    filter: drop-shadow(0 8px 7px #8975b52c);
+  }
+
+  /* ESTADO DE LA API */
+
+  .api-status {
+    padding: 11px 14px;
+    border-radius: 9px;
+    font-size: 11px;
+    margin-bottom: 18px;
+    background: #f0ecf9;
+    color: #77649e;
+  }
+
+  .api-status.success {
+    background: #e7f4ed;
+    color: #397b5e;
+  }
+
+  .api-status.error {
+    background: #fff0ef;
+    color: #ad514b;
+  }
+
+  .api-status.loading {
+    background: #f0ecf9;
+    color: #77649e;
+  }
+
+  /* TARJETAS DE ESTADÍSTICAS */
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+
+  .stat-card {
+    padding: 18px;
+    border-radius: 14px;
+    border: 1px solid #eeeaf4;
+    min-height: 145px;
+  }
+
+  .lavender {
+    background: #eee9fb;
+  }
+
+  .blue {
+    background: #e6f1f9;
+  }
+
+  .green {
+    background: #e7f4ee;
+  }
+
+  .pink {
+    background: #f8eaf4;
+  }
+
+  .stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #777087;
+    font-size: 11px;
+  }
+
+  .stat-top span {
+    font-size: 23px;
+  }
+
+  .stat-card h2 {
+    font-size: 29px;
+    margin: 10px 0 2px;
+    color: #443c5e;
+  }
+
+  .stat-card p {
+    font-size: 11px;
+    color: #777087;
+  }
+
+  .stat-note {
+    font-size: 10px;
+    margin-top: 9px;
+    color: #928aa2;
+  }
+
+  /* PANELES */
+
+  .content-grid {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 18px;
+    margin-bottom: 20px;
+  }
+
+  .panel {
+    background: white;
+    border: 1px solid #eeebf3;
+    border-radius: 15px;
+    padding: 21px;
+    box-shadow: 0 3px 15px #453b6410;
+    min-width: 0;
+  }
+
+  .panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .panel-heading h3 {
+    font-size: 14px;
+    color: #4b435e;
+  }
+
+  .panel-heading p {
+    color: #aaa4b2;
+    font-size: 10px;
+    margin-top: 5px;
+  }
+
+  .panel-heading a {
+    font-size: 10px;
+    font-weight: 700;
+    color: #826dc0;
+    white-space: nowrap;
+  }
+
+  /* CURSOS */
+
+  .courses-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 12px;
+  }
+
+  .course-card {
+    min-height: 75px;
+    padding: 13px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid #ffffff;
+    transition: .2s;
+  }
+
+  .course-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 13px #51436b13;
+  }
+
+  .course-icon {
+    width: 34px;
+    height: 34px;
+    background: #ffffff9c;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-size: 17px;
+    flex-shrink: 0;
+  }
+
+  .course-card strong,
+  .course-card small {
+    display: block;
+  }
+
+  .course-card strong {
+    font-size: 13px;
+    color: #514965;
+  }
+
+  .course-card small {
+    font-size: 10px;
+    color: #898397;
+    margin-top: 4px;
+  }
+
+  .course-arrow {
+    margin-left: auto;
+    color: #9588af;
+    font-size: 21px;
+  }
+
+  .course-card.lavanda {
+    background: #eee9fb;
+  }
+
+  .course-card.celeste {
+    background: #e8f2fa;
+  }
+
+  .course-card.rosa {
+    background: #f9eaf4;
+  }
+
+  .course-card.verde {
+    background: #e8f4ed;
+  }
+
+  /* RESUMEN */
+
+  .summary-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #f2eff6;
+  }
+
+  .summary-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    background: #eee9fb;
+    flex-shrink: 0;
+  }
+
+  .green-icon {
+    background: #e5f4eb;
+    color: #3b9972;
+  }
+
+  .pink-icon {
+    background: #f9eaf4;
+  }
+
+  .summary-item div {
+    flex: 1;
+  }
+
+  .summary-item strong,
+  .summary-item small {
+    display: block;
+  }
+
+  .summary-item strong {
+    font-size: 11px;
+    color: #514965;
+  }
+
+  .summary-item small {
+    color: #aaa4b2;
+    font-size: 9px;
+    margin-top: 4px;
+  }
+
+  .summary-item b {
+    font-size: 14px;
+    color: #8b7bad;
+  }
+
+  .summary-message {
+    background: #f6f2fc;
+    padding: 12px;
+    border-radius: 9px;
+    color: #82749f;
+    font-size: 10px;
+    line-height: 1.5;
+    margin-top: 14px;
+  }
+
+  /* RENDIMIENTO */
+
+  .lower-grid {
+    grid-template-columns: 1.4fr 1fr;
+  }
+
+  .period {
+    background: #f1edfa;
+    color: #816db4;
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 10px;
+  }
+
+  .chart-placeholder {
+    min-height: 190px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  .chart-bars {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    height: 145px;
+    border-bottom: 1px solid #eeeaf3;
+    gap: 12px;
+  }
+
+  .bar-column {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    justify-content: flex-end;
+    height: 100%;
+    gap: 8px;
+  }
+
+  .bar {
+    width: min(35px,70%);
+    border-radius: 7px 7px 0 0;
+  }
+
+  .empty-bar {
+    height: 7px;
+    background: #e6e0f3;
+  }
+
+  .bar-column small {
+    font-size: 9px;
+    color: #91899f;
+  }
+
+  .chart-placeholder > p {
+    font-size: 10px;
+    color: #aaa3b2;
+    text-align: center;
+    margin-top: 15px;
+  }
+
+  /* ACTIVIDAD */
+
+  .activity {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #f2eff6;
+  }
+
+  .activity-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-top: 4px;
+    flex-shrink: 0;
+  }
+
+  .purple-dot {
+    background: #9b83d0;
+  }
+
+  .blue-dot {
+    background: #7eb6d7;
+  }
+
+  .green-dot {
+    background: #77bb9b;
+  }
+
+  .pink-dot {
+    background: #d995bd;
+  }
+
+  .activity strong,
+  .activity small {
+    display: block;
+  }
+
+  .activity strong {
+    font-size: 11px;
+    color: #554d67;
+  }
+
+  .activity small {
+    font-size: 9px;
+    color: #aaa4b2;
+    margin-top: 5px;
+  }
+
+  /* PIE DE PÁGINA */
+
+  footer {
+    text-align: center;
+    padding: 20px 10px 8px;
+    color: #8c849d;
+    font-size: 10px;
+    line-height: 1.8;
+  }
+
+  footer strong {
+    color: #7964ad;
+  }
+
+  footer small {
+    font-size: 9px;
+    color: #aaa4b2;
+  }
+
+  /* TABLET */
+
+  @media(max-width:1100px) {
+    .sidebar {
+      width: 210px;
+    }
+
+    .main {
+      margin-left: 210px;
+      padding: 24px 20px;
+    }
+
+    .stats {
+      grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+  }
+
+  /* CELULAR */
+
+  @media(max-width:760px) {
+    .sidebar {
+      position: static;
+      width: 100%;
+      padding: 16px;
+    }
+
+    .brand {
+      margin-bottom: 18px;
+    }
+
+    .menu-label,
+    .sidebar-bottom,
+    .sidebar-footer {
+      display: none;
+    }
+
+    .navigation {
+      display: flex;
+      overflow-x: auto;
+      padding-bottom: 5px;
+    }
+
+    .nav-link {
+      flex: 0 0 auto;
+      padding: 10px;
+      font-size: 11px;
+    }
+
+    .nav-icon {
+      display: none;
+    }
+
+    .main {
+      margin-left: 0;
+      padding: 19px 14px;
+    }
+
+    .topbar h1 {
+      font-size: 21px;
+    }
+
+    .user-info {
+      display: none;
+    }
+
+    .welcome-banner {
+      padding: 22px;
+      min-height: 145px;
+    }
+
+    .welcome-banner h2 {
+      font-size: 19px;
+    }
+
+    .banner-decoration {
+      font-size: 43px;
+      margin-right: 0;
+    }
+
+    .content-grid,
+    .lower-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media(max-width:430px) {
+    .stats {
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: 9px;
+    }
+
+    .stat-card {
+      padding: 13px;
+    }
+
+    .stat-card h2 {
+      font-size: 24px;
+    }
+
+    .courses-grid {
+      gap: 8px;
+    }
+
+    .course-card {
+      padding: 9px;
+      gap: 7px;
+    }
+
+    .course-icon {
+      width: 28px;
+      height: 28px;
+      font-size: 14px;
+    }
+
+    .course-card strong {
+      font-size: 11px;
+    }
+
+    .panel {
+      padding: 15px;
+    }
+
+    .logout-button {
+      padding: 8px;
+    }
+  }
+</style>
+</html>

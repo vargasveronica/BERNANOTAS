@@ -1,0 +1,1570 @@
+﻿
+---
+---
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asistencias | BERNANOTAS</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #f1f5f9;
+      color: #172033;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: flex;
+    }
+
+    .sidebar {
+      width: 250px;
+      min-width: 250px;
+      background: #172554;
+      color: white;
+      padding: 25px 17px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 8px 35px;
+    }
+
+    .brand-icon {
+      width: 43px;
+      height: 43px;
+      display: grid;
+      place-items: center;
+      background: #2563eb;
+      border-radius: 12px;
+      font-size: 23px;
+      font-weight: bold;
+    }
+
+    .brand h2 {
+      font-size: 17px;
+      margin: 0 0 5px;
+    }
+
+    .brand small {
+      color: #bfdbfe;
+      font-size: 11px;
+    }
+
+    .menu-label {
+      color: #93a9d4;
+      font-size: 10px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      padding: 0 12px 12px;
+    }
+
+    nav {
+      display: grid;
+      gap: 7px;
+    }
+
+    nav a {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 13px 14px;
+      border-radius: 9px;
+      color: #dbeafe;
+      text-decoration: none;
+      font-size: 14px;
+      transition: .2s;
+    }
+
+    nav a:hover,
+    nav a.active {
+      background: #2563eb;
+      color: white;
+    }
+
+    nav a span {
+      font-size: 13px;
+    }
+
+    .sidebar-bottom {
+      margin-top: auto;
+      padding: 20px 7px 0;
+    }
+
+    .sidebar-note {
+      border: 1px solid #334779;
+      background: #1e3266;
+      border-radius: 10px;
+      padding: 15px;
+    }
+
+    .sidebar-note strong {
+      font-size: 12px;
+    }
+
+    .sidebar-note p {
+      color: #bfdbfe;
+      font-size: 11px;
+      line-height: 1.5;
+      margin-bottom: 0;
+    }
+
+    .main {
+      flex: 1;
+      min-width: 0;
+      padding: 30px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 25px;
+    }
+
+    .topbar h1 {
+      font-size: 25px;
+      margin: 0 0 7px;
+      color: #172554;
+    }
+
+    .topbar p,
+    .panel-heading p,
+    .table-actions p {
+      color: #718096;
+      font-size: 13px;
+      margin: 0;
+    }
+
+    .date-label {
+      background: white;
+      border: 1px solid #e2e8f0;
+      padding: 11px 15px;
+      border-radius: 9px;
+      color: #475569;
+      font-size: 12px;
+      text-transform: capitalize;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 17px;
+      margin-bottom: 23px;
+    }
+
+    .stat-card {
+      background: white;
+      border: 1px solid #e5eaf1;
+      border-radius: 12px;
+      padding: 19px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      box-shadow: 0 2px 7px rgba(15, 23, 42, .03);
+    }
+
+    .stat-icon {
+      width: 43px;
+      height: 43px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .blue {
+      color: #2563eb;
+      background: #dbeafe;
+    }
+
+    .green {
+      color: #15803d;
+      background: #dcfce7;
+    }
+
+    .red {
+      color: #dc2626;
+      background: #fee2e2;
+    }
+
+    .orange {
+      color: #c2410c;
+      background: #ffedd5;
+    }
+
+    .stat-card p {
+      margin: 0 0 7px;
+      color: #64748b;
+      font-size: 12px;
+    }
+
+    .stat-card h2 {
+      margin: 0;
+      font-size: 25px;
+      color: #172554;
+    }
+
+    .panel {
+      background: white;
+      border: 1px solid #e5eaf1;
+      border-radius: 13px;
+      padding: 23px;
+      margin-bottom: 23px;
+      box-shadow: 0 2px 7px rgba(15, 23, 42, .03);
+    }
+
+    .panel-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      margin-bottom: 23px;
+    }
+
+    .panel-heading h2 {
+      color: #172554;
+      font-size: 18px;
+      margin: 0 0 7px;
+    }
+
+    .connection {
+      background: #fef3c7;
+      color: #92400e;
+      padding: 8px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .connection.connected {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .connection.disconnected {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.4fr;
+      gap: 15px;
+      margin-bottom: 22px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field label {
+      color: #475569;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      height: 42px;
+      border: 1px solid #dbe2ea;
+      border-radius: 8px;
+      background: white;
+      color: #334155;
+      padding: 0 12px;
+      outline: none;
+      font-size: 13px;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .observation-input:focus,
+    .status-select:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, .10);
+    }
+
+    .table-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      margin-bottom: 15px;
+    }
+
+    .table-actions strong {
+      display: block;
+      color: #172554;
+      font-size: 14px;
+      margin-bottom: 5px;
+    }
+
+    .table-actions p {
+      font-size: 11px;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      border-radius: 8px;
+      font-weight: bold;
+      transition: .2s;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #eff6ff;
+      color: #1d4ed8;
+      padding: 11px 15px;
+      font-size: 12px;
+    }
+
+    .btn-secondary:hover {
+      background: #dbeafe;
+    }
+
+    .btn-primary {
+      background: #2563eb;
+      color: white;
+      padding: 12px 20px;
+      font-size: 13px;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+    }
+
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+
+    thead {
+      background: #f8fafc;
+    }
+
+    th {
+      color: #64748b;
+      font-size: 11px;
+      font-weight: bold;
+      text-align: left;
+      padding: 14px 12px;
+      white-space: nowrap;
+    }
+
+    td {
+      color: #475569;
+      border-top: 1px solid #edf1f5;
+      padding: 13px 12px;
+      font-size: 12px;
+    }
+
+    td strong {
+      color: #263449;
+      font-size: 12px;
+    }
+
+    tbody tr:hover {
+      background: #fafcff;
+    }
+
+    .status-select,
+    .observation-input {
+      width: 100%;
+      min-width: 125px;
+      height: 36px;
+      border: 1px solid #dbe2ea;
+      border-radius: 7px;
+      padding: 0 9px;
+      background: white;
+      color: #334155;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .observation-input {
+      min-width: 160px;
+    }
+
+    .empty {
+      text-align: center;
+      color: #94a3b8;
+      padding: 28px;
+    }
+
+    .save-area {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      border-top: 1px solid #edf1f5;
+      margin-top: 17px;
+      padding-top: 19px;
+    }
+
+    .save-area span {
+      color: #64748b;
+      font-size: 12px;
+    }
+
+    .history-panel {
+      margin-top: 23px;
+    }
+
+    .history-filters {
+      grid-template-columns: 1fr 1fr 1.4fr;
+    }
+
+    .status-badge {
+      display: inline-block;
+      border-radius: 20px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    .status-badge.present {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .status-badge.absent {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .status-badge.late {
+      background: #ffedd5;
+      color: #9a3412;
+    }
+
+    .status-badge.justified {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .message-box {
+      position: fixed;
+      right: 25px;
+      bottom: 25px;
+      z-index: 20;
+      max-width: 420px;
+      padding: 14px 18px;
+      border-radius: 9px;
+      color: white;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: .2s;
+    }
+
+    .message-box.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .message-box.success {
+      background: #15803d;
+    }
+
+    .message-box.error {
+      background: #b91c1c;
+    }
+
+    footer {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 11px;
+      padding: 15px 0 5px;
+    }
+
+    @media (max-width: 1050px) {
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .filters,
+      .history-filters {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .search-field {
+        grid-column: span 2;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .app {
+        display: block;
+      }
+
+      .sidebar {
+        width: 100%;
+        min-width: 0;
+        padding: 15px;
+      }
+
+      .brand {
+        padding-bottom: 15px;
+      }
+
+      .menu-label,
+      .sidebar-bottom {
+        display: none;
+      }
+
+      nav {
+        display: flex;
+        overflow-x: auto;
+        padding-bottom: 5px;
+      }
+
+      nav a {
+        flex-shrink: 0;
+        padding: 10px;
+        font-size: 12px;
+      }
+
+      .main {
+        padding: 18px 12px;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .topbar h1 {
+        font-size: 21px;
+      }
+
+      .stats {
+        gap: 9px;
+      }
+
+      .stat-card {
+        padding: 12px;
+        gap: 9px;
+      }
+
+      .stat-icon {
+        width: 35px;
+        height: 35px;
+      }
+
+      .stat-card p {
+        font-size: 10px;
+      }
+
+      .stat-card h2 {
+        font-size: 21px;
+      }
+
+      .panel {
+        padding: 15px 11px;
+      }
+
+      .filters,
+      .history-filters {
+        grid-template-columns: 1fr;
+      }
+
+      .search-field {
+        grid-column: auto;
+      }
+
+      .table-actions,
+      .save-area {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .btn-secondary,
+      .btn-primary {
+        width: 100%;
+      }
+    }
+  </style>
+  <script is:inline src="/auth-guard.js"></script>
+<script is:inline>
+/* BERNANOTAS_SESSION_FETCH */
+(function () {
+  const fetchOriginal = window.fetch.bind(window);
+
+  window.fetch = function (recurso, opciones) {
+    const configuracion = opciones || {};
+    return fetchOriginal(recurso, {
+      ...configuracion,
+      credentials: configuracion.credentials || "include"
+    });
+  };
+})();
+</script></head>
+
+<body>
+  <div class="app">
+
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">B</div>
+        <div>
+          <h2>BERNANOTAS</h2>
+          <small>Sistema acadÃ©mico</small>
+        </div>
+      </div>
+
+      <div class="menu-label">MENÃš PRINCIPAL</div>
+
+      <nav>
+        <a href="/">âŒ‚ <span>Inicio</span></a>
+        <a href="/estudiantes">â™™ <span>Estudiantes</span></a>
+        <a href="/profesores">â™§ <span>Docentes</span></a>
+        <a href="/calificaciones">â–¤ <span>Calificaciones</span></a>
+        <a href="/horarios">â—· <span>Horarios</span></a>
+        <a href="/asistencia" class="active">âœ“ <span>Asistencias</span></a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-note">
+          <strong>BERNANOTAS</strong>
+          <p>GestiÃ³n acadÃ©mica institucional</p>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+
+      <header class="topbar">
+        <div>
+          <h1>Control de asistencias</h1>
+          <p>Registro y seguimiento de asistencia de estudiantes</p>
+        </div>
+        <div class="date-label" id="todayLabel">Cargando fecha...</div>
+      </header>
+
+      <section class="stats">
+
+        <article class="stat-card">
+          <div class="stat-icon blue">â™™</div>
+          <div>
+            <p>Estudiantes del curso</p>
+            <h2 id="totalStudents">0</h2>
+          </div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-icon green">âœ“</div>
+          <div>
+            <p>Presentes</p>
+            <h2 id="totalPresent">0</h2>
+          </div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-icon red">âœ•</div>
+          <div>
+            <p>Ausentes</p>
+            <h2 id="totalAbsent">0</h2>
+          </div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-icon orange">â—·</div>
+          <div>
+            <p>Atrasados</p>
+            <h2 id="totalLate">0</h2>
+          </div>
+        </article>
+
+      </section>
+
+      <section class="panel">
+
+        <div class="panel-heading">
+          <div>
+            <h2>Registrar asistencia</h2>
+            <p>Selecciona un curso y registra el estado de cada estudiante.</p>
+          </div>
+          <span class="connection" id="connectionStatus">Conectando...</span>
+        </div>
+
+        <div class="filters">
+
+          <div class="field">
+            <label for="courseSelect">Curso y paralelo</label>
+            <select id="courseSelect">
+              <option value="">Cargando cursos...</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="attendanceDate">Fecha de asistencia</label>
+            <input type="date" id="attendanceDate" />
+          </div>
+
+          <div class="field search-field">
+            <label for="searchInput">Buscar estudiante</label>
+            <input
+              type="search"
+              id="searchInput"
+              placeholder="Nombre o nÃºmero de cÃ©dula..."
+            />
+          </div>
+
+        </div>
+
+        <div class="table-actions">
+          <div>
+            <strong id="courseTitle">Selecciona un curso</strong>
+            <p id="studentCountText">0 estudiantes encontrados</p>
+          </div>
+
+          <button type="button" class="btn-secondary" id="markAllButton">
+            âœ“ Marcar todos presentes
+          </button>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Estudiante</th>
+                <th>CÃ©dula</th>
+                <th>Estado de asistencia</th>
+                <th>ObservaciÃ³n</th>
+              </tr>
+            </thead>
+
+            <tbody id="attendanceTable">
+              <tr>
+                <td colspan="5" class="empty">Cargando estudiantes...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="save-area">
+          <span id="saveMessage">Selecciona un curso para comenzar.</span>
+          <button type="button" class="btn-primary" id="saveButton">
+            Guardar asistencias
+          </button>
+        </div>
+
+      </section>
+
+      <section class="panel history-panel">
+
+        <div class="panel-heading">
+          <div>
+            <h2>Historial de asistencias</h2>
+            <p>Consulta los registros guardados en el sistema.</p>
+          </div>
+        </div>
+
+        <div class="filters history-filters">
+
+          <div class="field">
+            <label for="historyDate">Filtrar por fecha</label>
+            <input type="date" id="historyDate" />
+          </div>
+
+          <div class="field">
+            <label for="historyStatus">Filtrar por estado</label>
+            <select id="historyStatus">
+              <option value="">Todos los estados</option>
+              <option value="Presente">Presente</option>
+              <option value="Ausente">Ausente</option>
+              <option value="Atrasado">Atrasado</option>
+              <option value="Justificado">Justificado</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="historySearch">Buscar en historial</label>
+            <input
+              type="search"
+              id="historySearch"
+              placeholder="Nombre del estudiante..."
+            />
+          </div>
+
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Estudiante</th>
+                <th>Curso</th>
+                <th>Estado</th>
+                <th>ObservaciÃ³n</th>
+              </tr>
+            </thead>
+
+            <tbody id="historyTable">
+              <tr>
+                <td colspan="5" class="empty">Cargando historial...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </section>
+
+      <div id="messageBox" class="message-box" role="status"></div>
+
+      <footer>
+        BERNANOTAS Â© 2026 - Sistema de gestiÃ³n acadÃ©mica
+      </footer>
+
+    </main>
+  </div>
+
+  <script is:inline>
+    "use strict";
+
+    const API = "http://localhost:8000/api";
+
+    const courseSelect = document.getElementById("courseSelect");
+    const attendanceDate = document.getElementById("attendanceDate");
+    const searchInput = document.getElementById("searchInput");
+    const attendanceTable = document.getElementById("attendanceTable");
+    const historyTable = document.getElementById("historyTable");
+    const saveButton = document.getElementById("saveButton");
+    const saveMessage = document.getElementById("saveMessage");
+    const messageBox = document.getElementById("messageBox");
+
+    let courses = [];
+    let students = [];
+    let attendances = [];
+    let currentStudents = [];
+    let messageTimer = null;
+
+    function today() {
+      const date = new Date();
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+
+      return `${year}-${month}-${day}`;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, character => {
+        const entities = {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;"
+        };
+
+        return entities[character];
+      });
+    }
+
+    function normalize(value) {
+      return String(value ?? "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+    }
+
+    function getResults(data) {
+      if (Array.isArray(data)) {
+        return data;
+      }
+
+      if (Array.isArray(data?.results)) {
+        return data.results;
+      }
+
+      return [];
+    }
+
+    async function apiRequest(url, options = {}) {
+      const response = await fetch(url, {
+        ...options,
+        headers: {
+          "Content-Type": "application/json",
+          ...options.headers
+        }
+      });
+
+      if (!response.ok) {
+        let detail = `Error HTTP ${response.status}`;
+
+        try {
+          const errorData = await response.json();
+          detail = JSON.stringify(errorData);
+        } catch {
+          try {
+            detail = await response.text();
+          } catch {
+            // Se conserva el mensaje HTTP original.
+          }
+        }
+
+        throw new Error(detail);
+      }
+
+      if (response.status === 204) {
+        return null;
+      }
+
+      const contentType = response.headers.get("content-type") || "";
+
+      if (!contentType.includes("application/json")) {
+        return null;
+      }
+
+      return response.json();
+    }
+
+    function showMessage(message, type = "success") {
+      messageBox.textContent = message;
+      messageBox.className = `message-box show ${type}`;
+
+      if (messageTimer !== null) {
+        clearTimeout(messageTimer);
+      }
+
+      messageTimer = setTimeout(() => {
+        messageBox.classList.remove("show");
+        messageTimer = null;
+      }, 4500);
+    }
+
+    function getStudentName(student) {
+      const nombres = student?.nombres || "";
+      const apellidos = student?.apellidos || "";
+
+      return `${nombres} ${apellidos}`.trim() || "Estudiante sin nombre";
+    }
+
+    function getCourseId(student) {
+      if (student?.curso && typeof student.curso === "object") {
+        return student.curso.id;
+      }
+
+      return student?.curso;
+    }
+
+    function getAttendanceStudentId(record) {
+      if (record?.estudiante && typeof record.estudiante === "object") {
+        return record.estudiante.id;
+      }
+
+      return record?.estudiante;
+    }
+
+    function getCourseName(courseId) {
+      const course = courses.find(
+        item => String(item.id) === String(courseId)
+      );
+
+      if (!course) {
+        return "Curso no encontrado";
+      }
+
+      const niveles = {
+        "8vo": "Octavo",
+        "9no": "Noveno",
+        "10mo": "DÃ©cimo"
+      };
+
+      const nivelOriginal = String(course.nivel || "");
+      const nivel = niveles[nivelOriginal.toLowerCase()]
+        || nivelOriginal
+        || "Curso";
+
+      return `${nivel} ${course.paralelo || ""}`.trim();
+    }
+
+    function sortCourses(list) {
+      const order = {
+        "8vo": 1,
+        "9no": 2,
+        "10mo": 3
+      };
+
+      return [...list].sort((a, b) => {
+        const levelA = order[String(a.nivel).toLowerCase()] || 99;
+        const levelB = order[String(b.nivel).toLowerCase()] || 99;
+
+        if (levelA !== levelB) {
+          return levelA - levelB;
+        }
+
+        return String(a.paralelo || "").localeCompare(
+          String(b.paralelo || ""),
+          "es"
+        );
+      });
+    }
+
+    function findAttendance(studentId, date) {
+      return attendances.find(record =>
+        String(getAttendanceStudentId(record)) === String(studentId) &&
+        String(record.fecha) === String(date)
+      );
+    }
+
+    async function loadInitialData() {
+      const connectionStatus = document.getElementById("connectionStatus");
+
+      try {
+        document.getElementById("todayLabel").textContent =
+          new Date().toLocaleDateString("es-EC", {
+            weekday: "long",
+            year: "numeric",
+            month: "long",
+            day: "numeric"
+          });
+
+        attendanceDate.value = today();
+
+        const [courseData, studentData, attendanceData] = await Promise.all([
+          apiRequest(`${API}/cursos/`),
+          apiRequest(`${API}/estudiantes/`),
+          apiRequest(`${API}/asistencias/`)
+        ]);
+
+        courses = sortCourses(getResults(courseData));
+        students = getResults(studentData);
+        attendances = getResults(attendanceData);
+
+        courseSelect.innerHTML = "";
+
+        if (courses.length === 0) {
+          courseSelect.innerHTML =
+            '<option value="">No hay cursos registrados</option>';
+
+          attendanceTable.innerHTML =
+            '<tr><td colspan="5" class="empty">No existen cursos registrados.</td></tr>';
+
+          connectionStatus.textContent = "Conectado, sin cursos";
+          connectionStatus.className = "connection connected";
+
+          updateStatistics();
+          renderHistory();
+
+          return;
+        }
+
+        courses.forEach(course => {
+          const option = document.createElement("option");
+
+          option.value = String(course.id);
+          option.textContent =
+            `${getCourseName(course.id)}${course.nombre ? ` - ${course.nombre}` : ""}`;
+
+          courseSelect.appendChild(option);
+        });
+
+        connectionStatus.textContent = "Sistema conectado";
+        connectionStatus.className = "connection connected";
+
+        renderHistory();
+
+        courseSelect.value = String(courses[0].id);
+
+        await loadStudentsForCourse();
+
+      } catch (error) {
+        console.error("Error al cargar datos:", error);
+
+        connectionStatus.textContent = "Error de conexiÃ³n";
+        connectionStatus.className = "connection disconnected";
+
+        attendanceTable.innerHTML =
+          '<tr><td colspan="5" class="empty">No se pudo conectar con Django. Comprueba que el servidor estÃ© funcionando y que las rutas de la API sean correctas.</td></tr>';
+
+        showMessage(
+          "No se pudieron cargar los datos: " + error.message,
+          "error"
+        );
+      }
+    }
+
+    async function refreshAttendances() {
+      const data = await apiRequest(`${API}/asistencias/`);
+      attendances = getResults(data);
+    }
+
+    async function loadStudentsForCourse() {
+      const courseId = courseSelect.value;
+      const date = attendanceDate.value || today();
+
+      if (!courseId) {
+        currentStudents = [];
+
+        attendanceTable.innerHTML =
+          '<tr><td colspan="5" class="empty">Selecciona un curso.</td></tr>';
+
+        updateStatistics();
+        return;
+      }
+
+      try {
+        await refreshAttendances();
+
+        currentStudents = students.filter(student =>
+          String(getCourseId(student)) === String(courseId) &&
+          student.activo !== false
+        );
+
+        currentStudents.sort((a, b) =>
+          getStudentName(a).localeCompare(getStudentName(b), "es")
+        );
+
+        document.getElementById("courseTitle").textContent =
+          getCourseName(courseId);
+
+        document.getElementById("studentCountText").textContent =
+          `${currentStudents.length} estudiantes encontrados`;
+
+        renderStudents(date);
+        updateStatistics();
+        applySearch();
+
+      } catch (error) {
+        console.error("Error al cargar asistencias:", error);
+
+        showMessage(
+          "No se pudieron cargar las asistencias: " + error.message,
+          "error"
+        );
+      }
+    }
+
+    function renderStudents(date) {
+      if (currentStudents.length === 0) {
+        attendanceTable.innerHTML =
+          '<tr><td colspan="5" class="empty">No hay estudiantes activos registrados en este curso.</td></tr>';
+
+        updateStatistics();
+        return;
+      }
+
+      attendanceTable.innerHTML = currentStudents.map((student, index) => {
+        const existing = findAttendance(student.id, date);
+
+        const status = existing?.estado || "Presente";
+        const observation = existing?.observacion || "";
+
+        const validStatuses = [
+          "Presente",
+          "Ausente",
+          "Atrasado",
+          "Justificado"
+        ];
+
+        const selectedStatus = validStatuses.includes(status)
+          ? status
+          : "Presente";
+
+        return `
+          <tr data-student="${escapeHtml(student.id)}">
+            <td>${index + 1}</td>
+
+            <td>
+              <strong>${escapeHtml(getStudentName(student))}</strong>
+            </td>
+
+            <td>${escapeHtml(student.cedula || "â€”")}</td>
+
+            <td>
+              <select class="status-select" aria-label="Estado de asistencia">
+                <option value="Presente" ${selectedStatus === "Presente" ? "selected" : ""}>Presente</option>
+                <option value="Ausente" ${selectedStatus === "Ausente" ? "selected" : ""}>Ausente</option>
+                <option value="Atrasado" ${selectedStatus === "Atrasado" ? "selected" : ""}>Atrasado</option>
+                <option value="Justificado" ${selectedStatus === "Justificado" ? "selected" : ""}>Justificado</option>
+              </select>
+            </td>
+
+            <td>
+              <input
+                class="observation-input"
+                type="text"
+                maxlength="500"
+                placeholder="Agregar observaciÃ³n..."
+                value="${escapeHtml(observation)}"
+              />
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      attendanceTable.querySelectorAll(".status-select").forEach(select => {
+        select.addEventListener("change", updateStatistics);
+      });
+
+      updateStatistics();
+    }
+
+    function updateStatistics() {
+      const rows = [
+        ...attendanceTable.querySelectorAll("tr[data-student]")
+      ];
+
+      let present = 0;
+      let absent = 0;
+      let late = 0;
+
+      rows.forEach(row => {
+        const status = row.querySelector(".status-select")?.value;
+
+        if (status === "Presente") present++;
+        if (status === "Ausente") absent++;
+        if (status === "Atrasado") late++;
+      });
+
+      document.getElementById("totalStudents").textContent =
+        String(currentStudents.length);
+
+      document.getElementById("totalPresent").textContent =
+        String(present);
+
+      document.getElementById("totalAbsent").textContent =
+        String(absent);
+
+      document.getElementById("totalLate").textContent =
+        String(late);
+    }
+
+    function applySearch() {
+      const search = normalize(searchInput.value);
+
+      attendanceTable.querySelectorAll("tr[data-student]")
+        .forEach(row => {
+          const name = normalize(row.children[1]?.textContent);
+          const cedula = normalize(row.children[2]?.textContent);
+
+          const matches =
+            name.includes(search) ||
+            cedula.includes(search);
+
+          row.style.display = matches ? "" : "none";
+        });
+    }
+
+    async function saveAttendance() {
+      const date = attendanceDate.value;
+      const courseId = courseSelect.value;
+
+      if (!courseId) {
+        showMessage("Primero selecciona un curso.", "error");
+        return;
+      }
+
+      if (!date) {
+        showMessage("Selecciona la fecha de asistencia.", "error");
+        return;
+      }
+
+      if (currentStudents.length === 0) {
+        showMessage("No hay estudiantes para registrar.", "error");
+        return;
+      }
+
+      saveButton.disabled = true;
+      saveButton.textContent = "Guardando...";
+
+      let saved = 0;
+      const errors = [];
+
+      try {
+        for (const student of currentStudents) {
+          const row = attendanceTable.querySelector(
+            `tr[data-student="${CSS.escape(String(student.id))}"]`
+          );
+
+          if (!row) {
+            continue;
+          }
+
+          const statusSelect = row.querySelector(".status-select");
+          const observationInput = row.querySelector(".observation-input");
+
+          if (!statusSelect || !observationInput) {
+            errors.push(
+              `${getStudentName(student)}: no se encontraron los campos de asistencia.`
+            );
+            continue;
+          }
+
+          const estado = statusSelect.value;
+          const observacion = observationInput.value.trim();
+
+          const existing = findAttendance(student.id, date);
+
+          const payload = {
+            estudiante: student.id,
+            fecha: date,
+            estado: estado,
+            observacion: observacion
+          };
+
+          try {
+            if (existing) {
+              await apiRequest(
+                `${API}/asistencias/${existing.id}/`,
+                {
+                  method: "PATCH",
+                  body: JSON.stringify(payload)
+                }
+              );
+            } else {
+              await apiRequest(
+                `${API}/asistencias/`,
+                {
+                  method: "POST",
+                  body: JSON.stringify(payload)
+                }
+              );
+            }
+
+            saved++;
+
+          } catch (error) {
+            errors.push(
+              `${getStudentName(student)}: ${error.message}`
+            );
+          }
+        }
+
+        await refreshAttendances();
+
+        renderStudents(date);
+        renderHistory();
+        updateStatistics();
+
+        if (errors.length === 0) {
+          saveMessage.textContent =
+            `Se guardaron ${saved} registros correctamente.`;
+
+          showMessage(
+            `Asistencias guardadas correctamente: ${saved} estudiantes.`
+          );
+
+        } else {
+          saveMessage.textContent =
+            `Guardados: ${saved}. Errores: ${errors.length}.`;
+
+          console.error("Errores al guardar:", errors);
+
+          showMessage(
+            `Se guardaron ${saved} registros, pero ${errors.length} presentaron errores. Revisa la consola.`,
+            "error"
+          );
+        }
+
+      } catch (error) {
+        console.error("Error general al guardar:", error);
+
+        showMessage(
+          "OcurriÃ³ un error al guardar: " + error.message,
+          "error"
+        );
+
+      } finally {
+        saveButton.disabled = false;
+        saveButton.textContent = "Guardar asistencias";
+      }
+    }
+
+    function renderHistory() {
+      const dateFilter =
+        document.getElementById("historyDate").value;
+
+      const statusFilter =
+        document.getElementById("historyStatus").value;
+
+      const search = normalize(
+        document.getElementById("historySearch").value
+      );
+
+      let records = [...attendances];
+
+      if (dateFilter) {
+        records = records.filter(record =>
+          String(record.fecha) === dateFilter
+        );
+      }
+
+      if (statusFilter) {
+        records = records.filter(record =>
+          record.estado === statusFilter
+        );
+      }
+
+      records = records.filter(record => {
+        const studentId = getAttendanceStudentId(record);
+
+        const student = students.find(item =>
+          String(item.id) === String(studentId)
+        );
+
+        const name = student ? getStudentName(student) : "";
+        const cedula = student?.cedula || "";
+
+        return normalize(name).includes(search) ||
+          normalize(cedula).includes(search);
+      });
+
+      records.sort((a, b) =>
+        String(b.fecha).localeCompare(String(a.fecha))
+      );
+
+      if (records.length === 0) {
+        historyTable.innerHTML =
+          '<tr><td colspan="5" class="empty">No hay registros que coincidan con los filtros.</td></tr>';
+
+        return;
+      }
+
+      historyTable.innerHTML = records.map(record => {
+        const studentId = getAttendanceStudentId(record);
+
+        const student = students.find(item =>
+          String(item.id) === String(studentId)
+        );
+
+        const courseName = student
+          ? getCourseName(getCourseId(student))
+          : "â€”";
+
+        const studentName = student
+          ? getStudentName(student)
+          : `Estudiante #${studentId ?? "â€”"}`;
+
+        return `
+          <tr>
+            <td>${escapeHtml(record.fecha)}</td>
+
+            <td>
+              <strong>${escapeHtml(studentName)}</strong>
+            </td>
+
+            <td>${escapeHtml(courseName)}</td>
+
+            <td>
+              <span class="status-badge ${statusClass(record.estado)}">
+                ${escapeHtml(record.estado)}
+              </span>
+            </td>
+
+            <td>${escapeHtml(record.observacion || "â€”")}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function statusClass(status) {
+      const classes = {
+        "Presente": "present",
+        "Ausente": "absent",
+        "Atrasado": "late",
+        "Justificado": "justified"
+      };
+
+      return classes[status] || "";
+    }
+
+    // MARCAR TODOS COMO PRESENTES
+
+    document.getElementById("markAllButton")
+      .addEventListener("click", () => {
+        attendanceTable.querySelectorAll(".status-select")
+          .forEach(select => {
+            select.value = "Presente";
+          });
+
+        updateStatistics();
+
+        showMessage(
+          "Todos los estudiantes estÃ¡n marcados como presentes."
+        );
+      });
+
+    // CAMBIAR CURSO
+
+    courseSelect.addEventListener("change", () => {
+      loadStudentsForCourse();
+    });
+
+    // CAMBIAR FECHA
+
+    attendanceDate.addEventListener("change", () => {
+      loadStudentsForCourse();
+    });
+
+    // BUSCAR ESTUDIANTES
+
+    searchInput.addEventListener("input", () => {
+      applySearch();
+    });
+
+    // GUARDAR ASISTENCIAS
+
+    saveButton.addEventListener("click", () => {
+      saveAttendance();
+    });
+
+    // FILTRAR HISTORIAL POR FECHA
+
+    document.getElementById("historyDate")
+      .addEventListener("change", renderHistory);
+
+    // FILTRAR HISTORIAL POR ESTADO
+
+    document.getElementById("historyStatus")
+      .addEventListener("change", renderHistory);
+
+    // BUSCAR EN HISTORIAL
+
+    document.getElementById("historySearch")
+      .addEventListener("input", renderHistory);
+
+    // INICIAR SISTEMA
+
+    loadInitialData();
+  </script>
+
+</body>
+</html>
+
+

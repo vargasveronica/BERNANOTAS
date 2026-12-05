@@ -1,0 +1,218 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ titulo }} | BERNANOTAS</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #f5f6fb;
+            color: #20263a;
+            padding: 35px 20px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .back {
+            display: inline-block;
+            color: #5146df;
+            text-decoration: none;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        .header {
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #8990a1;
+            font-size: 14px;
+        }
+
+        .panel {
+            background: white;
+            padding: 35px;
+            border-radius: 17px;
+            box-shadow: 0 5px 25px rgba(35,42,70,.05);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .field label {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #e3e6ef;
+            border-radius: 9px;
+            font-size: 14px;
+            outline: none;
+            background: white;
+        }
+
+        .field input:focus,
+        .field select:focus {
+            border-color: #5146df;
+        }
+
+        .check {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+        }
+
+        .check input {
+            width: 17px;
+            height: 17px;
+            accent-color: #5146df;
+        }
+
+        .errorlist {
+            color: #d34444;
+            font-size: 12px;
+            list-style: none;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 1px solid #edf0f5;
+        }
+
+        .btn {
+            border: none;
+            padding: 13px 22px;
+            border-radius: 9px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .cancel {
+            background: #f0f1f6;
+            color: #555d70;
+        }
+
+        .save {
+            background: #5146df;
+            color: white;
+        }
+
+        @media(max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .panel {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="{% url 'lista_estudiantes' %}" class="back">
+        ← Volver a estudiantes
+    </a>
+
+    <div class="header">
+        <h1>{{ titulo }}</h1>
+        <p>Completa la información del estudiante.</p>
+    </div>
+
+    <section class="panel">
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {% if formulario.non_field_errors %}
+                {{ formulario.non_field_errors }}
+            {% endif %}
+
+            <div class="form-grid">
+
+                {% for campo in formulario %}
+                    {% if campo.name == 'activo' %}
+                        <div class="check">
+                            {{ campo }}
+                            <label for="{{ campo.id_for_label }}">
+                                {{ campo.label }}
+                            </label>
+                            {{ campo.errors }}
+                        </div>
+                    {% else %}
+                        <div class="field">
+                            <label for="{{ campo.id_for_label }}">
+                                {{ campo.label }}
+                            </label>
+
+                            {{ campo }}
+
+                            {{ campo.errors }}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+
+            </div>
+
+            <div class="actions">
+                <a href="{% url 'lista_estudiantes' %}" class="btn cancel">
+                    Cancelar
+                </a>
+
+                <button type="submit" class="btn save">
+                    Guardar estudiante
+                </button>
+            </div>
+
+        </form>
+
+    </section>
+
+</div>
+
+</body>
+</html>

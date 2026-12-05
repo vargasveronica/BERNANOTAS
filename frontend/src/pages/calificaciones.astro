@@ -1,0 +1,1668 @@
+﻿
+---
+const menu = [
+  { nombre: "Inicio", icono: "âŒ‚", enlace: "/" },
+  { nombre: "Estudiantes", icono: "â™™", enlace: "/estudiantes" },
+  { nombre: "Profesores", icono: "â™§", enlace: "/profesores" },
+  { nombre: "Cursos", icono: "â–¤", enlace: "/cursos" },
+  { nombre: "Asignaturas", icono: "â–£", enlace: "/asignaturas" },
+  { nombre: "Calificaciones", icono: "âœŽ", enlace: "/calificaciones" },
+  { nombre: "Asistencias", icono: "âœ“", enlace: "/asistencia" },
+  { nombre: "Horarios", icono: "â—·", enlace: "/horarios" },
+  { nombre: "Calendario", icono: "â–¦", enlace: "/calendario" },
+  { nombre: "Reportes", icono: "â–¥", enlace: "/reportes" },
+];
+---
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calificaciones | BERNANOTAS</title>
+  <script is:inline src="/auth-guard.js"></script>
+<script is:inline>
+/* BERNANOTAS_SESSION_FETCH */
+(function () {
+  const fetchOriginal = window.fetch.bind(window);
+
+  window.fetch = function (recurso, opciones) {
+    const configuracion = opciones || {};
+    return fetchOriginal(recurso, {
+      ...configuracion,
+      credentials: configuracion.credentials || "include"
+    });
+  };
+})();
+</script></head>
+
+<body>
+  <div class="dashboard">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon">B</div>
+        <div>
+          <h2>BERNANOTAS</h2>
+          <span>GestiÃ³n acadÃ©mica</span>
+        </div>
+      </div>
+
+      <div class="menu-title">MENÃš PRINCIPAL</div>
+
+      <nav class="navigation">
+        {menu.map((item) => (
+          <a
+            href={item.enlace}
+            class:list={[
+              "nav-link",
+              item.nombre === "Calificaciones" && "active",
+            ]}
+          >
+            <span class="nav-icon">{item.icono}</span>
+            <span>{item.nombre}</span>
+          </a>
+        ))}
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="footer-avatar">A</div>
+        <div>
+          <strong>AdministraciÃ³n</strong>
+          <span>Panel institucional</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menuToggle" aria-label="Abrir menÃº">â˜°</button>
+          <div>
+            <span class="breadcrumb">GestiÃ³n acadÃ©mica /</span>
+            <h1>Calificaciones</h1>
+          </div>
+        </div>
+
+        <div class="topbar-user">
+          <div class="user-avatar">A</div>
+          <div class="user-info">
+            <strong>AdministraciÃ³n</strong>
+            <span>Administrador</span>
+          </div>
+        </div>
+      </header>
+
+      <section class="page-content">
+        <div class="page-heading">
+          <div>
+            <h2>Control de calificaciones</h2>
+            <p>Registro, consulta y seguimiento del rendimiento acadÃ©mico de los estudiantes.</p>
+          </div>
+          <button class="primary-button" id="newGradeButton">
+            <span>ï¼‹</span> Nueva calificaciÃ³n
+          </button>
+        </div>
+
+        <section class="stats-grid">
+          <article class="stat-card">
+            <div class="stat-icon blue">â–¤</div>
+            <div>
+              <span>Total de calificaciones</span>
+              <strong id="totalGrades">0</strong>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-icon purple">â™™</div>
+            <div>
+              <span>Estudiantes registrados</span>
+              <strong id="totalStudents">0</strong>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-icon green">â†—</div>
+            <div>
+              <span>Promedio general</span>
+              <strong id="generalAverage">0.00</strong>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-icon orange">â˜…</div>
+            <div>
+              <span>Notas destacadas</span>
+              <strong id="highGrades">0</strong>
+            </div>
+          </article>
+        </section>
+
+        <section class="content-card">
+          <div class="card-heading">
+            <div>
+              <h3>Listado de calificaciones</h3>
+              <p>Consulta y administra las notas registradas.</p>
+            </div>
+            <button class="secondary-button" id="refreshButton">â†» Actualizar</button>
+          </div>
+
+          <div class="filters">
+            <div class="filter-group">
+              <label for="searchInput">Buscar estudiante</label>
+              <input
+                type="search"
+                id="searchInput"
+                placeholder="Escribe nombres o apellidos..."
+              />
+            </div>
+
+            <div class="filter-group">
+              <label for="courseFilter">Curso</label>
+              <select id="courseFilter">
+                <option value="">Todos los cursos</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="subjectFilter">Asignatura</label>
+              <select id="subjectFilter">
+                <option value="">Todas las asignaturas</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="periodFilter">Periodo</label>
+              <select id="periodFilter">
+                <option value="">Todos los periodos</option>
+                <option value="1">Primer trimestre</option>
+                <option value="2">Segundo trimestre</option>
+                <option value="3">Tercer trimestre</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Estudiante</th>
+                  <th>Curso</th>
+                  <th>Asignatura</th>
+                  <th>Periodo</th>
+                  <th>CalificaciÃ³n</th>
+                  <th>ObservaciÃ³n</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="gradesTableBody">
+                <tr>
+                  <td colspan="7" class="loading-cell">Cargando calificaciones...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-footer">
+            <span id="resultsCount">0 registros encontrados</span>
+          </div>
+        </section>
+
+        <section class="content-card performance-card">
+          <div class="card-heading">
+            <div>
+              <h3>Resumen del rendimiento</h3>
+              <p>EstadÃ­sticas de las calificaciones mostradas segÃºn los filtros.</p>
+            </div>
+          </div>
+
+          <div class="performance-grid">
+            <div class="performance-item">
+              <span>Promedio filtrado</span>
+              <strong id="filteredAverage">0.00</strong>
+            </div>
+            <div class="performance-item">
+              <span>Notas aprobadas</span>
+              <strong class="success-text" id="passedGrades">0</strong>
+            </div>
+            <div class="performance-item">
+              <span>Notas inferiores a 7</span>
+              <strong class="danger-text" id="failedGrades">0</strong>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-overlay" id="gradeModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2 id="modalTitle">Nueva calificaciÃ³n</h2>
+          <p>Completa los datos del registro acadÃ©mico.</p>
+        </div>
+        <button class="close-button" id="closeModalButton" aria-label="Cerrar">Ã—</button>
+      </div>
+
+      <form id="gradeForm">
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label for="studentSelect">Estudiante *</label>
+            <select id="studentSelect" required>
+              <option value="">Selecciona un estudiante</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="subjectSelect">Asignatura *</label>
+            <select id="subjectSelect" required>
+              <option value="">Selecciona una asignatura</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="periodSelect">Periodo *</label>
+            <select id="periodSelect" required>
+              <option value="">Selecciona el periodo</option>
+              <option value="1">Primer trimestre</option>
+              <option value="2">Segundo trimestre</option>
+              <option value="3">Tercer trimestre</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="gradeInput">CalificaciÃ³n *</label>
+            <input
+              type="number"
+              id="gradeInput"
+              min="0"
+              max="10"
+              step="0.01"
+              placeholder="Ej. 9.50"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="observationInput">ObservaciÃ³n</label>
+            <input
+              type="text"
+              id="observationInput"
+              maxlength="250"
+              placeholder="ObservaciÃ³n opcional"
+            />
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="cancel-button" id="cancelButton">Cancelar</button>
+          <button type="submit" class="primary-button" id="saveButton">
+            Guardar calificaciÃ³n
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    interface Course {
+      id: number;
+      nivel?: string;
+      paralelo?: string;
+      nombre?: string;
+    }
+
+    interface Student {
+      id: number;
+      nombres?: string;
+      apellidos?: string;
+      curso?: number | { id: number } | null;
+      activo?: boolean;
+    }
+
+    interface Subject {
+      id: number;
+      nombre?: string;
+    }
+
+    interface Grade {
+      id: number;
+      estudiante: number | { id: number };
+      asignatura: number | { id: number };
+      periodo?: number | string;
+      nota: number | string;
+      observacion?: string;
+    }
+
+    const API_URL = "http://localhost:8000/api";
+
+    const $ = (id: string): HTMLElement => {
+      const element = document.getElementById(id);
+
+      if (!element) {
+        throw new Error(`No se encontrÃ³ el elemento #${id}`);
+      }
+
+      return element;
+    };
+
+    const getInput = (id: string): HTMLInputElement =>
+      $(id) as HTMLInputElement;
+
+    const getSelect = (id: string): HTMLSelectElement =>
+      $(id) as HTMLSelectElement;
+
+    const getForm = (id: string): HTMLFormElement =>
+      $(id) as HTMLFormElement;
+
+    const getId = (
+      value: number | { id: number } | null | undefined
+    ): number => {
+      if (typeof value === "object" && value !== null) {
+        return Number(value.id);
+      }
+
+      return Number(value ?? 0);
+    };
+
+    let courses: Course[] = [];
+    let students: Student[] = [];
+    let subjects: Subject[] = [];
+    let grades: Grade[] = [];
+    let editingId: number | null = null;
+
+    async function apiRequest<T>(
+      endpoint: string,
+      options: RequestInit = {}
+    ): Promise<T> {
+      const response = await fetch(`${API_URL}${endpoint}`, {
+        ...options,
+        headers: {
+          "Content-Type": "application/json",
+          ...options.headers,
+        },
+      });
+
+      if (!response.ok) {
+        const responseText = await response.text();
+        let message = `Error ${response.status}: ${response.statusText}`;
+
+        if (responseText) {
+          try {
+            const parsed: unknown = JSON.parse(responseText);
+
+            if (typeof parsed === "string") {
+              message = parsed;
+            } else if (parsed && typeof parsed === "object") {
+              const errors = Object.entries(
+                parsed as Record<string, unknown>
+              )
+                .map(([key, value]) => {
+                  const detail = Array.isArray(value)
+                    ? value.join(", ")
+                    : String(value);
+
+                  return `${key}: ${detail}`;
+                })
+                .join(" | ");
+
+              if (errors) message = errors;
+            }
+          } catch {
+            message = responseText;
+          }
+        }
+
+        throw new Error(message);
+      }
+
+      if (response.status === 204) {
+        return undefined as T;
+      }
+
+      return response.json() as Promise<T>;
+    }
+
+    async function getList<T>(endpoint: string): Promise<T[]> {
+      const data = await apiRequest<T[] | { results?: T[] }>(endpoint);
+
+      if (Array.isArray(data)) return data;
+      if (data && Array.isArray(data.results)) return data.results;
+
+      return [];
+    }
+
+    function showToast(
+      message: string,
+      type: "success" | "error" = "success"
+    ) {
+      const toast = $("toast");
+
+      toast.textContent = message;
+      toast.className = `toast show ${type}`;
+
+      window.setTimeout(() => {
+        toast.classList.remove("show");
+      }, 3500);
+    }
+
+    function courseName(courseValue: Student["curso"]): string {
+      const courseId = getId(courseValue);
+      const course = courses.find((item) => item.id === courseId);
+
+      if (!course) return "Sin curso";
+
+      const level = course.nivel || course.nombre || "Curso";
+      const parallel = course.paralelo ? ` ${course.paralelo}` : "";
+
+      return `${level}${parallel}`;
+    }
+
+    function studentName(studentId: number): string {
+      const student = students.find((item) => item.id === studentId);
+
+      if (!student) return `Estudiante #${studentId}`;
+
+      return (
+        `${student.nombres || ""} ${student.apellidos || ""}`.trim() ||
+        `Estudiante #${studentId}`
+      );
+    }
+
+    function subjectName(subjectId: number): string {
+      const subject = subjects.find((item) => item.id === subjectId);
+
+      return subject?.nombre || `Asignatura #${subjectId}`;
+    }
+
+    function periodName(period?: number | string): string {
+      const value = Number(period);
+
+      if (value === 1) return "Primer trimestre";
+      if (value === 2) return "Segundo trimestre";
+      if (value === 3) return "Tercer trimestre";
+
+      return period ? `Periodo ${period}` : "Sin periodo";
+    }
+
+    function fillSelect(
+      selectId: string,
+      items: Array<{ id: number; nombre: string }>,
+      placeholder: string
+    ) {
+      const select = getSelect(selectId);
+      select.replaceChildren();
+
+      const firstOption = document.createElement("option");
+      firstOption.value = "";
+      firstOption.textContent = placeholder;
+      select.appendChild(firstOption);
+
+      items.forEach((item) => {
+        const option = document.createElement("option");
+        option.value = String(item.id);
+        option.textContent = item.nombre;
+        select.appendChild(option);
+      });
+    }
+
+    function updateSelects() {
+      fillSelect(
+        "courseFilter",
+        courses.map((course) => ({
+          id: course.id,
+          nombre: `${course.nivel || course.nombre || "Curso"} ${course.paralelo || ""}`.trim(),
+        })),
+        "Todos los cursos"
+      );
+
+      fillSelect(
+        "subjectFilter",
+        subjects.map((subject) => ({
+          id: subject.id,
+          nombre: subject.nombre || `Asignatura ${subject.id}`,
+        })),
+        "Todas las asignaturas"
+      );
+
+      fillSelect(
+        "studentSelect",
+        students.map((student) => ({
+          id: student.id,
+          nombre:
+            `${student.nombres || ""} ${student.apellidos || ""}`.trim() ||
+            `Estudiante ${student.id}`,
+        })),
+        "Selecciona un estudiante"
+      );
+
+      fillSelect(
+        "subjectSelect",
+        subjects.map((subject) => ({
+          id: subject.id,
+          nombre: subject.nombre || `Asignatura ${subject.id}`,
+        })),
+        "Selecciona una asignatura"
+      );
+    }
+
+    function getFilteredGrades(): Grade[] {
+      const search = getInput("searchInput").value.toLowerCase().trim();
+      const courseId = getSelect("courseFilter").value;
+      const subjectId = getSelect("subjectFilter").value;
+      const period = getSelect("periodFilter").value;
+
+      return grades.filter((grade) => {
+        const studentId = getId(grade.estudiante);
+        const subject = getId(grade.asignatura);
+        const student = students.find((item) => item.id === studentId);
+
+        const fullName =
+          `${student?.nombres || ""} ${student?.apellidos || ""}`.toLowerCase();
+
+        const matchesSearch = !search || fullName.includes(search);
+
+        const matchesCourse =
+          !courseId || getId(student?.curso) === Number(courseId);
+
+        const matchesSubject =
+          !subjectId || subject === Number(subjectId);
+
+        const matchesPeriod =
+          !period || Number(grade.periodo) === Number(period);
+
+        return (
+          matchesSearch &&
+          matchesCourse &&
+          matchesSubject &&
+          matchesPeriod
+        );
+      });
+    }
+
+    function updateStatistics(filteredGrades: Grade[]) {
+      const allNotes = grades
+        .map((item) => Number(item.nota))
+        .filter(Number.isFinite);
+
+      const filteredNotes = filteredGrades
+        .map((item) => Number(item.nota))
+        .filter(Number.isFinite);
+
+      const generalAverage = allNotes.length
+        ? allNotes.reduce((sum, value) => sum + value, 0) / allNotes.length
+        : 0;
+
+      const filteredAverage = filteredNotes.length
+        ? filteredNotes.reduce((sum, value) => sum + value, 0) /
+          filteredNotes.length
+        : 0;
+
+      $("totalGrades").textContent = String(grades.length);
+      $("totalStudents").textContent = String(students.length);
+      $("generalAverage").textContent = generalAverage.toFixed(2);
+
+      $("highGrades").textContent = String(
+        allNotes.filter((value) => value >= 9).length
+      );
+
+      $("filteredAverage").textContent = filteredAverage.toFixed(2);
+
+      $("passedGrades").textContent = String(
+        filteredNotes.filter((value) => value >= 7).length
+      );
+
+      $("failedGrades").textContent = String(
+        filteredNotes.filter((value) => value < 7).length
+      );
+
+      $("resultsCount").textContent =
+        `${filteredGrades.length} registros encontrados`;
+    }
+
+    function renderGrades() {
+      const tbody = $("gradesTableBody");
+      const filteredGrades = getFilteredGrades();
+
+      updateStatistics(filteredGrades);
+      tbody.replaceChildren();
+
+      if (filteredGrades.length === 0) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = 7;
+        cell.className = "empty-cell";
+        cell.textContent = "No se encontraron calificaciones.";
+
+        row.appendChild(cell);
+        tbody.appendChild(row);
+        return;
+      }
+
+      filteredGrades.forEach((grade) => {
+        const row = document.createElement("tr");
+        const note = Number(grade.nota);
+
+        const student = students.find(
+          (item) => item.id === getId(grade.estudiante)
+        );
+
+        const values = [
+          studentName(getId(grade.estudiante)),
+          courseName(student?.curso),
+          subjectName(getId(grade.asignatura)),
+          periodName(grade.periodo),
+        ];
+
+        values.forEach((value) => {
+          const cell = document.createElement("td");
+          cell.textContent = value;
+          row.appendChild(cell);
+        });
+
+        const noteCell = document.createElement("td");
+        const noteBadge = document.createElement("span");
+
+        noteBadge.className = `grade-badge ${
+          note >= 7 ? "approved" : "failed"
+        }`;
+
+        noteBadge.textContent = Number.isFinite(note)
+          ? note.toFixed(2)
+          : "â€”";
+
+        noteCell.appendChild(noteBadge);
+        row.appendChild(noteCell);
+
+        const observationCell = document.createElement("td");
+        observationCell.textContent = grade.observacion || "â€”";
+        row.appendChild(observationCell);
+
+        const actionsCell = document.createElement("td");
+        actionsCell.className = "actions-cell";
+
+        const editButton = document.createElement("button");
+        editButton.className = "action-button edit";
+        editButton.textContent = "Editar";
+        editButton.type = "button";
+        editButton.addEventListener("click", () => openEditForm(grade.id));
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "action-button delete";
+        deleteButton.textContent = "Eliminar";
+        deleteButton.type = "button";
+        deleteButton.addEventListener("click", () => deleteGrade(grade.id));
+
+        actionsCell.append(editButton, deleteButton);
+        row.appendChild(actionsCell);
+
+        tbody.appendChild(row);
+      });
+    }
+
+    async function loadData() {
+      const tbody = $("gradesTableBody");
+
+      tbody.innerHTML =
+        '<tr><td colspan="7" class="loading-cell">Cargando calificaciones...</td></tr>';
+
+      try {
+        const [courseData, studentData, subjectData, gradeData] =
+          await Promise.all([
+            getList<Course>("/cursos/"),
+            getList<Student>("/estudiantes/"),
+            getList<Subject>("/asignaturas/"),
+            getList<Grade>("/calificaciones/"),
+          ]);
+
+        courses = courseData;
+        students = studentData;
+        subjects = subjectData;
+        grades = gradeData;
+
+        updateSelects();
+        renderGrades();
+      } catch (error) {
+        console.error("Error cargando datos:", error);
+
+        tbody.innerHTML =
+          '<tr><td colspan="7" class="error-cell">No se pudieron cargar los datos. Verifica que Django estÃ© ejecutÃ¡ndose y que las rutas API sean correctas.</td></tr>';
+
+        showToast(
+          error instanceof Error ? error.message : "Error al cargar los datos",
+          "error"
+        );
+      }
+    }
+
+    function openForm() {
+      editingId = null;
+
+      const form = getForm("gradeForm");
+      form.reset();
+
+      getSelect("studentSelect").value = "";
+      getSelect("subjectSelect").value = "";
+      getSelect("periodSelect").value = "";
+      getInput("gradeInput").value = "";
+      getInput("observationInput").value = "";
+
+      $("modalTitle").textContent = "Nueva calificaciÃ³n";
+      $("saveButton").textContent = "Guardar calificaciÃ³n";
+
+      $("gradeModal").classList.add("active");
+    }
+
+    function openEditForm(id: number) {
+      const grade = grades.find((item) => item.id === id);
+
+      if (!grade) {
+        showToast("No se encontrÃ³ la calificaciÃ³n.", "error");
+        return;
+      }
+
+      editingId = id;
+
+      getSelect("studentSelect").value = String(
+        getId(grade.estudiante)
+      );
+
+      getSelect("subjectSelect").value = String(
+        getId(grade.asignatura)
+      );
+
+      getSelect("periodSelect").value = String(grade.periodo ?? "");
+      getInput("gradeInput").value = String(grade.nota);
+      getInput("observationInput").value = grade.observacion || "";
+
+      $("modalTitle").textContent = "Editar calificaciÃ³n";
+      $("saveButton").textContent = "Actualizar calificaciÃ³n";
+
+      $("gradeModal").classList.add("active");
+    }
+
+    function closeForm() {
+      $("gradeModal").classList.remove("active");
+
+      editingId = null;
+
+      const form = getForm("gradeForm");
+      form.reset();
+
+      $("saveButton").textContent = "Guardar calificaciÃ³n";
+    }
+
+    async function saveGrade(event: SubmitEvent) {
+      event.preventDefault();
+
+      const saveButton = $("saveButton") as HTMLButtonElement;
+      const currentEditingId = editingId;
+      const wasEditing = currentEditingId !== null;
+
+      const studentId = Number(getSelect("studentSelect").value);
+      const subjectId = Number(getSelect("subjectSelect").value);
+      const period = Number(getSelect("periodSelect").value);
+      const nota = Number(getInput("gradeInput").value);
+      const observacion = getInput("observationInput").value.trim();
+
+      if (!studentId || !subjectId || !period) {
+        showToast("Completa todos los campos obligatorios.", "error");
+        return;
+      }
+
+      if (!Number.isFinite(nota) || nota < 0 || nota > 10) {
+        showToast("La calificaciÃ³n debe estar entre 0 y 10.", "error");
+        return;
+      }
+
+      const payload = {
+  estudiante: studentId,
+  asignatura: subjectId,
+  periodo: period,
+  nota: nota,
+  observacion: observacion,
+};
+      saveButton.disabled = true;
+      saveButton.textContent = "Guardando...";
+
+      try {
+        if (wasEditing && currentEditingId !== null) {
+          await apiRequest(`/calificaciones/${currentEditingId}/`, {
+            method: "PUT",
+            body: JSON.stringify(payload),
+          });
+
+          showToast("CalificaciÃ³n actualizada correctamente.");
+        } else {
+          await apiRequest("/calificaciones/", {
+            method: "POST",
+            body: JSON.stringify(payload),
+          });
+
+          showToast("CalificaciÃ³n registrada correctamente.");
+        }
+
+        closeForm();
+        await loadData();
+      } catch (error) {
+        console.error("Error guardando calificaciÃ³n:", error);
+
+        showToast(
+          error instanceof Error
+            ? error.message
+            : "No se pudo guardar la calificaciÃ³n",
+          "error"
+        );
+      } finally {
+        saveButton.disabled = false;
+        saveButton.textContent =
+          editingId !== null
+            ? "Actualizar calificaciÃ³n"
+            : "Guardar calificaciÃ³n";
+      }
+    }
+
+    async function deleteGrade(id: number) {
+      const confirmed = window.confirm(
+        "Â¿EstÃ¡s seguro de que deseas eliminar esta calificaciÃ³n?"
+      );
+
+      if (!confirmed) return;
+
+      try {
+        await apiRequest(`/calificaciones/${id}/`, {
+          method: "DELETE",
+        });
+
+        showToast("CalificaciÃ³n eliminada correctamente.");
+        await loadData();
+      } catch (error) {
+        console.error("Error eliminando calificaciÃ³n:", error);
+
+        showToast(
+          error instanceof Error
+            ? error.message
+            : "No se pudo eliminar la calificaciÃ³n",
+          "error"
+        );
+      }
+    }
+
+    getForm("gradeForm").addEventListener("submit", saveGrade);
+
+    $("newGradeButton").addEventListener("click", openForm);
+    $("closeModalButton").addEventListener("click", closeForm);
+    $("cancelButton").addEventListener("click", closeForm);
+    $("refreshButton").addEventListener("click", loadData);
+
+    $("searchInput").addEventListener("input", renderGrades);
+    $("courseFilter").addEventListener("change", renderGrades);
+    $("subjectFilter").addEventListener("change", renderGrades);
+    $("periodFilter").addEventListener("change", renderGrades);
+
+    $("gradeModal").addEventListener("click", (event) => {
+      if (event.target === $("gradeModal")) {
+        closeForm();
+      }
+    });
+
+    $("menuToggle").addEventListener("click", () => {
+      $("sidebar").classList.toggle("open");
+    });
+
+    loadData();
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f4f6fb;
+      color: #263247;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .dashboard {
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 255px;
+      height: 100vh;
+      background: #17243b;
+      color: #fff;
+      position: fixed;
+      left: 0;
+      top: 0;
+      display: flex;
+      flex-direction: column;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 27px 22px;
+      border-bottom: 1px solid rgba(255,255,255,.09);
+    }
+
+    .brand-icon {
+      width: 43px;
+      height: 43px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: #3979ec;
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .brand h2 {
+      font-size: 17px;
+      letter-spacing: .6px;
+    }
+
+    .brand span {
+      display: block;
+      margin-top: 4px;
+      color: #a9b7cd;
+      font-size: 11px;
+    }
+
+    .menu-title {
+      padding: 28px 23px 13px;
+      font-size: 10px;
+      letter-spacing: 1.3px;
+      color: #8292ac;
+      font-weight: 700;
+    }
+
+    .navigation {
+      padding: 0 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 12px 13px;
+      color: #b8c5d8;
+      text-decoration: none;
+      border-radius: 8px;
+      font-size: 13px;
+      transition: .2s;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      color: #fff;
+      background: #2c4266;
+    }
+
+    .nav-link.active {
+      border-left: 3px solid #5793ff;
+    }
+
+    .nav-icon {
+      width: 21px;
+      text-align: center;
+      font-size: 18px;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 20px;
+      border-top: 1px solid rgba(255,255,255,.09);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .footer-avatar,
+    .user-avatar {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #3979ec;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .sidebar-footer strong,
+    .sidebar-footer span {
+      display: block;
+    }
+
+    .sidebar-footer strong {
+      font-size: 12px;
+    }
+
+    .sidebar-footer span {
+      color: #9aabc4;
+      font-size: 10px;
+      margin-top: 4px;
+    }
+
+    .main-content {
+      margin-left: 255px;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      height: 83px;
+      background: #fff;
+      border-bottom: 1px solid #e8edf4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 34px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .breadcrumb {
+      color: #8c98aa;
+      font-size: 11px;
+    }
+
+    .topbar h1 {
+      margin-top: 5px;
+      font-size: 21px;
+      color: #24334b;
+    }
+
+    .topbar-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .user-avatar {
+      background: #e8efff;
+      color: #326bd2;
+    }
+
+    .user-info strong,
+    .user-info span {
+      display: block;
+    }
+
+    .user-info strong {
+      font-size: 12px;
+    }
+
+    .user-info span {
+      margin-top: 3px;
+      color: #929eaf;
+      font-size: 10px;
+    }
+
+    .menu-toggle {
+      display: none;
+      border: 0;
+      background: transparent;
+      font-size: 23px;
+    }
+
+    .page-content {
+      padding: 31px 34px;
+      max-width: 1600px;
+      margin: auto;
+    }
+
+    .page-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 25px;
+    }
+
+    .page-heading h2 {
+      font-size: 21px;
+      color: #26364e;
+    }
+
+    .page-heading p,
+    .card-heading p {
+      margin-top: 7px;
+      color: #8995a6;
+      font-size: 12px;
+    }
+
+    .primary-button {
+      background: #3478e5;
+      color: #fff;
+      border: 0;
+      padding: 12px 17px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: .2s;
+    }
+
+    .primary-button:hover {
+      background: #2464c7;
+    }
+
+    .primary-button:disabled {
+      opacity: .65;
+      cursor: not-allowed;
+    }
+
+    .primary-button span {
+      font-size: 17px;
+      margin-right: 5px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 17px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      box-shadow: 0 3px 12px rgba(29,48,77,.035);
+      border: 1px solid #edf0f5;
+    }
+
+    .stat-icon {
+      width: 45px;
+      height: 45px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 21px;
+    }
+
+    .stat-icon.blue {
+      background: #eaf1ff;
+      color: #3679e8;
+    }
+
+    .stat-icon.purple {
+      background: #f2eefe;
+      color: #8561d7;
+    }
+
+    .stat-icon.green {
+      background: #e8f8ef;
+      color: #26a66b;
+    }
+
+    .stat-icon.orange {
+      background: #fff2e5;
+      color: #e99836;
+    }
+
+    .stat-card span,
+    .stat-card strong {
+      display: block;
+    }
+
+    .stat-card span {
+      color: #8995a6;
+      font-size: 11px;
+    }
+
+    .stat-card strong {
+      margin-top: 7px;
+      color: #25354e;
+      font-size: 23px;
+    }
+
+    .content-card {
+      background: #fff;
+      padding: 23px;
+      border: 1px solid #edf0f5;
+      border-radius: 10px;
+      box-shadow: 0 3px 12px rgba(29,48,77,.035);
+      margin-bottom: 22px;
+    }
+
+    .card-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .card-heading h3 {
+      font-size: 16px;
+      color: #293950;
+    }
+
+    .secondary-button {
+      padding: 9px 13px;
+      border: 1px solid #dce4f0;
+      background: #fff;
+      color: #52647d;
+      border-radius: 6px;
+      font-size: 11px;
+    }
+
+    .secondary-button:hover {
+      background: #f4f7fc;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      gap: 13px;
+      margin-bottom: 22px;
+    }
+
+    .filter-group label,
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #526178;
+    }
+
+    .filter-group input,
+    .filter-group select,
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      height: 40px;
+      border: 1px solid #dfe5ee;
+      border-radius: 6px;
+      padding: 0 11px;
+      background: #fff;
+      color: #39485d;
+      outline: none;
+      font-size: 11px;
+    }
+
+    .filter-group input:focus,
+    .filter-group select:focus,
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: #4284ed;
+      box-shadow: 0 0 0 3px rgba(66,132,237,.1);
+    }
+
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 850px;
+      text-align: left;
+    }
+
+    thead {
+      background: #f7f9fc;
+    }
+
+    th {
+      color: #718096;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 13px 12px;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 14px 12px;
+      font-size: 11px;
+      color: #526178;
+      border-bottom: 1px solid #edf0f5;
+    }
+
+    tbody tr:hover {
+      background: #fafcff;
+    }
+
+    .grade-badge {
+      display: inline-block;
+      min-width: 48px;
+      padding: 6px 9px;
+      border-radius: 20px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .grade-badge.approved {
+      background: #e6f7ee;
+      color: #218b58;
+    }
+
+    .grade-badge.failed {
+      background: #fff0ef;
+      color: #d6534e;
+    }
+
+    .actions-cell {
+      white-space: nowrap;
+    }
+
+    .action-button {
+      padding: 6px 9px;
+      border: 0;
+      border-radius: 5px;
+      font-size: 10px;
+      margin-right: 5px;
+    }
+
+    .action-button.edit {
+      background: #eaf1ff;
+      color: #3478e5;
+    }
+
+    .action-button.delete {
+      background: #fff0ef;
+      color: #d6534e;
+    }
+
+    .loading-cell,
+    .empty-cell,
+    .error-cell {
+      text-align: center;
+      padding: 28px;
+      color: #8491a3;
+    }
+
+    .error-cell {
+      color: #c54b4b;
+    }
+
+    .table-footer {
+      border-top: 1px solid #edf0f5;
+      padding-top: 15px;
+      margin-top: 5px;
+      color: #8995a6;
+      font-size: 10px;
+    }
+
+    .performance-card {
+      padding-bottom: 25px;
+    }
+
+    .performance-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+    }
+
+    .performance-item {
+      background: #f7f9fc;
+      padding: 18px;
+      border-radius: 8px;
+    }
+
+    .performance-item span {
+      display: block;
+      color: #8290a3;
+      font-size: 11px;
+    }
+
+    .performance-item strong {
+      display: block;
+      font-size: 23px;
+      margin-top: 9px;
+      color: #2c3c54;
+    }
+
+    .performance-item .success-text {
+      color: #239a62;
+    }
+
+    .performance-item .danger-text {
+      color: #d6534e;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(17,29,48,.55);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 570px;
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: 0 15px 50px rgba(0,0,0,.15);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 25px;
+    }
+
+    .modal-header h2 {
+      font-size: 19px;
+      color: #26364e;
+    }
+
+    .modal-header p {
+      font-size: 11px;
+      color: #8995a6;
+      margin-top: 6px;
+    }
+
+    .close-button {
+      border: 0;
+      background: transparent;
+      font-size: 25px;
+      color: #8491a3;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 17px;
+    }
+
+    .full-width {
+      grid-column: 1 / -1;
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 25px;
+      padding-top: 18px;
+      border-top: 1px solid #edf0f5;
+    }
+
+    .cancel-button {
+      background: #f0f3f8;
+      color: #526178;
+      border: 0;
+      border-radius: 6px;
+      padding: 11px 17px;
+      font-size: 11px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 25px;
+      right: 25px;
+      z-index: 100;
+      padding: 14px 19px;
+      border-radius: 8px;
+      background: #24364f;
+      color: #fff;
+      font-size: 12px;
+      box-shadow: 0 5px 20px rgba(0,0,0,.15);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: .25s;
+      max-width: min(420px, calc(100vw - 40px));
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast.success {
+      background: #218b58;
+    }
+
+    .toast.error {
+      background: #c94c4c;
+    }
+
+    @media (max-width: 1100px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .filters {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 760px) {
+      .sidebar {
+        transform: translateX(-100%);
+        transition: transform .25s;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .main-content {
+        margin-left: 0;
+      }
+
+      .menu-toggle {
+        display: block;
+      }
+
+      .topbar {
+        padding: 0 17px;
+      }
+
+      .page-content {
+        padding: 23px 16px;
+      }
+
+      .page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .stats-grid {
+        gap: 10px;
+      }
+
+      .stat-card {
+        padding: 14px;
+        gap: 10px;
+      }
+
+      .stat-card strong {
+        font-size: 19px;
+      }
+
+      .stat-card span {
+        font-size: 10px;
+      }
+
+      .content-card {
+        padding: 16px;
+      }
+
+      .performance-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .user-info {
+        display: none;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .stats-grid,
+      .filters,
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .full-width {
+        grid-column: auto;
+      }
+
+      .topbar h1 {
+        font-size: 18px;
+      }
+
+      .modal {
+        padding: 18px;
+      }
+
+      .form-actions {
+        flex-direction: column-reverse;
+      }
+
+      .form-actions button {
+        width: 100%;
+      }
+    }
+  </style>
+</body>
+</html>
+
+

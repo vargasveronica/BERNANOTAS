@@ -1,0 +1,32 @@
+﻿venv/
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+db.sqlite3
+*.sqlite3
+node_modules/
+dist/
+.astro/
+respaldo*/
+backups/
+*.bak
+.DS_Store
+Thumbs.db
+
+# Datos personales de estudiantes
+backend/estudiantes_completo.txt
+backend/incidencias_importacion.csv
+backend/datos_extraidos_revision.py
+
+# Archivos de respaldo
+backend/academico/models_respaldo.py
+backend/api/*respaldo*
+backend/api/views_anterior.txt
+
+# Archivos antiguos del frontend
+frontend/src/pages/index_anterior.astro
+frontend/src/pages/index_respaldo.astro
+frontend/academico/
+frontend/config/

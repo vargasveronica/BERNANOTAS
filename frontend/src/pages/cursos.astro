@@ -1,0 +1,592 @@
+﻿
+---
+const API = "http://localhost:8000";
+---
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Octavo A | BERNA NOTAS</title>
+  <script is:inline src="/auth-guard.js"></script>
+<script is:inline>
+/* BERNANOTAS_SESSION_FETCH */
+(function () {
+  const fetchOriginal = window.fetch.bind(window);
+
+  window.fetch = function (recurso, opciones) {
+    const configuracion = opciones || {};
+    return fetchOriginal(recurso, {
+      ...configuracion,
+      credentials: configuracion.credentials || "include"
+    });
+  };
+})();
+</script></head>
+
+<body>
+  <div class="pagina">
+
+    <header class="encabezado">
+      <a href="/" class="volver">â† Volver al panel principal</a>
+
+      <div class="marca">
+        <div class="logo">B</div>
+        <div>
+          <h2>BERNA NOTAS</h2>
+          <p>Sistema de GestiÃ³n AcadÃ©mica</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="contenido">
+
+      <section class="presentacion">
+        <span class="etiqueta">GESTIÃ“N ACADÃ‰MICA</span>
+        <h1>Octavo de EducaciÃ³n General BÃ¡sica</h1>
+        <p>Listado oficial de estudiantes matriculados.</p>
+      </section>
+
+      <section class="resumen">
+        <div class="icono">â™™</div>
+        <div>
+          <p>ESTUDIANTES MATRICULADOS</p>
+          <h2 id="total">0</h2>
+        </div>
+        <div class="paralelo">
+          <span>Paralelo</span>
+          <strong>A</strong>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-superior">
+          <div>
+            <span class="subtitulo">REGISTRO ACADÃ‰MICO</span>
+            <h2>Lista de estudiantes</h2>
+            <p>Octavo A Â· AÃ±o lectivo 2026â€“2027</p>
+          </div>
+          <span class="estado">MATRÃCULA</span>
+        </div>
+
+        <div id="mensaje" class="mensaje">
+          Cargando estudiantes...
+        </div>
+
+        <div class="tabla-contenedor" id="contenedorTabla" hidden>
+          <table>
+            <thead>
+              <tr>
+                <th class="col-numero">N.Âº</th>
+                <th>Apellidos y nombres</th>
+                <th class="col-estado">Estado</th>
+              </tr>
+            </thead>
+            <tbody id="listaEstudiantes"></tbody>
+          </table>
+        </div>
+
+        <div class="pie-panel">
+          <span>BERNA NOTAS</span>
+          <span>Registro de estudiantes Â· 2026â€“2027</span>
+        </div>
+      </section>
+
+    </main>
+
+    <footer>
+      Â© 2026 BERNA NOTAS Â· Sistema de GestiÃ³n AcadÃ©mica
+    </footer>
+
+  </div>
+
+  <script define:vars={{ API }}>
+    const mensaje = document.getElementById("mensaje");
+    const tabla = document.getElementById("contenedorTabla");
+    const lista = document.getElementById("listaEstudiantes");
+    const total = document.getElementById("total");
+
+    function normalizar(texto) {
+      return String(texto || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+    }
+
+    async function cargarEstudiantes() {
+      try {
+        const respuestaCursos = await fetch(`${API}/api/cursos/`, {
+  method: "GET",
+  credentials: "include",
+  headers: {
+    "Accept": "application/json"
+  }
+});
+
+        if (!respuestaCursos.ok) {
+          throw new Error("No se pudieron cargar los cursos.");
+        }
+
+        const datosCursos = await respuestaCursos.json();
+
+        const cursos = Array.isArray(datosCursos)
+          ? datosCursos
+          : datosCursos.results || [];
+
+        // Buscar Octavo A
+        const curso = cursos.find(item =>
+          ["8vo", "octavo"].includes(normalizar(item.nivel)) &&
+          String(item.paralelo || "").trim().toUpperCase() === "A" &&
+          String(item.anio_lectivo || "").trim() === "2026-2027"
+        );
+
+        if (!curso) {
+          throw new Error("No se encontrÃ³ Octavo A para el aÃ±o lectivo 2026-2027.");
+        }
+
+        // Obtener estudiantes de Octavo A
+        const respuestaEstudiantes = await fetch(
+  `${API}/api/estudiantes/?curso=${curso.id}`,
+  {
+    method: "GET",
+    credentials: "include",
+    headers: {
+      "Accept": "application/json"
+    }
+  }
+);
+
+        if (!respuestaEstudiantes.ok) {
+          throw new Error("No se pudieron cargar los estudiantes.");
+        }
+
+        const datos = await respuestaEstudiantes.json();
+
+        const estudiantes = Array.isArray(datos)
+          ? datos
+          : datos.results || [];
+
+        // Ordenar alfabÃ©ticamente
+        estudiantes.sort((a, b) => {
+          const nombreA = `${a.apellidos || ""} ${a.nombres || ""}`.trim();
+          const nombreB = `${b.apellidos || ""} ${b.nombres || ""}`.trim();
+
+          return nombreA.localeCompare(nombreB, "es");
+        });
+
+        total.textContent = estudiantes.length;
+
+        if (estudiantes.length === 0) {
+          mensaje.textContent = "TodavÃ­a no hay estudiantes registrados en Octavo A.";
+          return;
+        }
+
+        lista.innerHTML = "";
+
+        estudiantes.forEach((estudiante, indice) => {
+          const fila = document.createElement("tr");
+
+          // Unir apellidos y nombres para identificar a Diana
+          const textoEstudiante = normalizar(
+            `${estudiante.apellidos || ""} ${estudiante.nombres || ""}`
+          );
+
+          const esDiana =
+            textoEstudiante.includes("diana") &&
+            textoEstudiante.includes("carolina") &&
+            textoEstudiante.includes("orellana");
+
+          // Resaltar Ãºnicamente a Diana
+          if (esDiana) {
+            fila.classList.add("estudiante-rojo");
+          }
+
+          const numero = document.createElement("td");
+          numero.className = "numero";
+          numero.textContent = String(indice + 1);
+
+          const nombre = document.createElement("td");
+          nombre.className = "nombre";
+          nombre.textContent =
+            `${estudiante.apellidos || ""} ${estudiante.nombres || ""}`.trim();
+
+          const estado = document.createElement("td");
+          estado.className = "estado-celda";
+          estado.innerHTML = '<span class="activo">Matriculado</span>';
+
+          fila.append(numero, nombre, estado);
+          lista.appendChild(fila);
+        });
+
+        mensaje.hidden = true;
+        tabla.hidden = false;
+
+      } catch (error) {
+        mensaje.textContent = error.message;
+        mensaje.classList.add("error");
+        total.textContent = "â€”";
+        console.error(error);
+      }
+    }
+
+    cargarEstudiantes();
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f3f5fa;
+      color: #202b40;
+    }
+
+    .pagina {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .encabezado {
+      background: #ffffff;
+      padding: 18px 7%;
+      border-bottom: 1px solid #e5e9f1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .volver {
+      color: #52627a;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .volver:hover {
+      color: #2455a4;
+    }
+
+    .marca {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 43px;
+      height: 43px;
+      border-radius: 12px;
+      background: #234d91;
+      color: white;
+      display: grid;
+      place-items: center;
+      font-size: 23px;
+      font-weight: bold;
+    }
+
+    .marca h2 {
+      font-size: 17px;
+      letter-spacing: 1px;
+      color: #203b68;
+    }
+
+    .marca p {
+      font-size: 11px;
+      color: #8490a3;
+      margin-top: 4px;
+    }
+
+    .contenido {
+      width: min(1100px, 90%);
+      margin: 45px auto;
+      flex: 1;
+    }
+
+    .presentacion {
+      margin-bottom: 27px;
+    }
+
+    .etiqueta {
+      color: #315fa8;
+      font-weight: bold;
+      font-size: 11px;
+      letter-spacing: 2px;
+    }
+
+    .presentacion h1 {
+      font-size: clamp(24px, 4vw, 34px);
+      color: #1e2d46;
+      margin: 12px 0 9px;
+    }
+
+    .presentacion p {
+      color: #7a879a;
+      font-size: 15px;
+    }
+
+    .resumen {
+      background: #ffffff;
+      border: 1px solid #e7ebf2;
+      border-radius: 13px;
+      padding: 23px 27px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 25px;
+      box-shadow: 0 5px 18px rgba(27, 48, 82, 0.04);
+    }
+
+    .icono {
+      width: 51px;
+      height: 51px;
+      background: #edf3ff;
+      color: #315fa8;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 25px;
+    }
+
+    .resumen p {
+      color: #8591a3;
+      font-size: 10px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      margin-bottom: 5px;
+    }
+
+    .resumen h2 {
+      font-size: 27px;
+      color: #203b68;
+    }
+
+    .paralelo {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #7b8799;
+      font-size: 13px;
+    }
+
+    .paralelo strong {
+      width: 39px;
+      height: 39px;
+      display: grid;
+      place-items: center;
+      background: #234d91;
+      color: white;
+      border-radius: 10px;
+      font-size: 18px;
+    }
+
+    .panel {
+      background: #ffffff;
+      border: 1px solid #e7ebf2;
+      border-radius: 13px;
+      overflow: hidden;
+      box-shadow: 0 5px 18px rgba(27, 48, 82, 0.04);
+    }
+
+    .panel-superior {
+      padding: 25px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      border-bottom: 1px solid #edf0f5;
+    }
+
+    .subtitulo {
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      font-weight: bold;
+      color: #4770ae;
+    }
+
+    .panel-superior h2 {
+      font-size: 21px;
+      color: #253650;
+      margin: 8px 0 6px;
+    }
+
+    .panel-superior p {
+      color: #8792a3;
+      font-size: 13px;
+    }
+
+    .estado {
+      background: #edf3ff;
+      color: #315fa8;
+      padding: 8px 12px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: bold;
+      letter-spacing: .5px;
+    }
+
+    .mensaje {
+      padding: 35px 25px;
+      text-align: center;
+      color: #77849a;
+      font-size: 14px;
+    }
+
+    .mensaje.error {
+      color: #b33d46;
+    }
+
+    .tabla-contenedor {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 520px;
+    }
+
+    thead {
+      background: #f7f9fc;
+    }
+
+    th {
+      padding: 15px 22px;
+      text-align: left;
+      color: #68778e;
+      font-size: 11px;
+      letter-spacing: .7px;
+      text-transform: uppercase;
+    }
+
+    td {
+      padding: 14px 22px;
+      border-bottom: 1px solid #edf0f5;
+      font-size: 13px;
+    }
+
+    tbody tr:hover {
+      background: #f8faff;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .col-numero {
+      width: 75px;
+    }
+
+    .col-estado {
+      width: 150px;
+    }
+
+    .numero {
+      color: #8793a5;
+      font-weight: bold;
+    }
+
+    .nombre {
+      color: #283750;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .activo {
+      background: #eaf7ef;
+      color: #27804b;
+      padding: 6px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    /* Diana Carolina resaltada en rojo */
+    tbody tr.estudiante-rojo,
+    tbody tr.estudiante-rojo:hover {
+      background: #ffe5e5 !important;
+    }
+
+    tbody tr.estudiante-rojo td {
+      color: #c62828 !important;
+      border-bottom: 1px solid #ffcaca;
+    }
+
+    tbody tr.estudiante-rojo .nombre {
+      color: #c62828 !important;
+      font-weight: 800;
+    }
+
+    .pie-panel {
+      background: #fafbfd;
+      border-top: 1px solid #edf0f5;
+      padding: 15px 23px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      color: #8792a3;
+      font-size: 11px;
+      flex-wrap: wrap;
+    }
+
+    .pie-panel span:first-child {
+      font-weight: bold;
+      color: #31558d;
+      letter-spacing: .5px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: #929bad;
+      font-size: 11px;
+      border-top: 1px solid #e6eaf1;
+      background: #ffffff;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 600px) {
+      .encabezado {
+        padding: 15px 5%;
+      }
+
+      .contenido {
+        width: 92%;
+        margin: 30px auto;
+      }
+
+      .resumen {
+        padding: 18px;
+      }
+
+      .panel-superior {
+        padding: 20px;
+      }
+
+      .estado {
+        display: none;
+      }
+
+      th, td {
+        padding: 13px 15px;
+      }
+    }
+  </style>
+</body>
+</html>
+
+

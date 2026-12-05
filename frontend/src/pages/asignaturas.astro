@@ -1,0 +1,987 @@
+﻿
+---
+const menu = [
+  { nombre: "Inicio", icono: "âŒ‚", enlace: "/" },
+  { nombre: "Estudiantes", icono: "â™™", enlace: "/estudiantes" },
+  { nombre: "Profesores", icono: "â™§", enlace: "/profesores" },
+  { nombre: "Cursos", icono: "â–¤", enlace: "/cursos" },
+  { nombre: "Asignaturas", icono: "â–£", enlace: "/asignaturas" },
+  { nombre: "Calificaciones", icono: "â–¥", enlace: "/calificaciones" },
+  { nombre: "Asistencia", icono: "â—·", enlace: "/asistencia" },
+  { nombre: "EstadÃ­sticas", icono: "â–¥", enlace: "/estadisticas" },
+  { nombre: "Reportes", icono: "â–§", enlace: "/reportes" },
+  { nombre: "ConfiguraciÃ³n", icono: "âš™", enlace: "/configuracion" },
+];
+---
+
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f5f2fc" />
+  <title>Asignaturas | BERNANOTAS</title>
+  <script is:inline src="/auth-guard.js"></script>
+<script is:inline>
+/* BERNANOTAS_SESSION_FETCH */
+(function () {
+  const fetchOriginal = window.fetch.bind(window);
+
+  window.fetch = function (recurso, opciones) {
+    const configuracion = opciones || {};
+    return fetchOriginal(recurso, {
+      ...configuracion,
+      credentials: configuracion.credentials || "include"
+    });
+  };
+})();
+</script></head>
+
+<body>
+  <div class="dashboard">
+
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">ðŸ“–</div>
+        <div>
+          <h2>BERNA<span>NOTAS</span></h2>
+          <small>Rendimiento AcadÃ©mico</small>
+        </div>
+      </div>
+
+      <div class="menu-label">MENÃš PRINCIPAL</div>
+
+      <nav>
+        {menu.map(item => (
+          <a
+            href={item.enlace}
+            class:list={["nav-link", { active: item.enlace === "/asignaturas" }]}
+          >
+            <span>{item.icono}</span>
+            {item.nombre}
+          </a>
+        ))}
+      </nav>
+
+      <div class="sidebar-footer">
+        Unidad Educativa Fiscomisional
+        <strong>BernabÃ© de LarraÃºl Fe y AlegrÃ­a</strong>
+      </div>
+    </aside>
+
+    <main class="main-content">
+
+      <header class="topbar">
+        <div>
+          <p class="breadcrumb">BERNANOTAS / <strong>Asignaturas</strong></p>
+          <h1>GestiÃ³n de asignaturas</h1>
+          <p class="welcome">
+            AdministraciÃ³n de las Ã¡reas acadÃ©micas de la instituciÃ³n.
+          </p>
+        </div>
+        <div class="avatar">A</div>
+      </header>
+
+      <section class="stats">
+        <article class="stat-card">
+          <span class="stat-icon">ðŸ“š</span>
+          <div>
+            <p>Total de asignaturas</p>
+            <h2 id="totalSubjects">0</h2>
+          </div>
+        </article>
+
+        <article class="stat-card">
+          <span class="stat-icon">ðŸ“</span>
+          <div>
+            <p>Con descripciÃ³n</p>
+            <h2 id="withDescription">0</h2>
+          </div>
+        </article>
+
+        <article class="stat-card">
+          <span class="stat-icon">ðŸ“–</span>
+          <div>
+            <p>Sin descripciÃ³n</p>
+            <h2 id="withoutDescription">0</h2>
+          </div>
+        </article>
+      </section>
+
+      <section class="content-card">
+        <div class="section-heading">
+          <div>
+            <h2 id="formTitle">Registrar nueva asignatura</h2>
+            <p>Completa los datos del Ã¡rea acadÃ©mica.</p>
+          </div>
+        </div>
+
+        <form id="subjectForm">
+          <div class="form-grid">
+
+            <div class="field">
+              <label for="nombre">Nombre de la asignatura *</label>
+              <input
+                id="nombre"
+                name="nombre"
+                type="text"
+                maxlength="100"
+                required
+                placeholder="Ej. MatemÃ¡tica"
+              />
+            </div>
+
+            <div class="field description-field">
+              <label for="descripcion">DescripciÃ³n</label>
+              <textarea
+                id="descripcion"
+                name="descripcion"
+                rows="3"
+                placeholder="Describe brevemente la asignatura..."
+              ></textarea>
+            </div>
+
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="saveButton" class="btn-primary">
+              + Registrar asignatura
+            </button>
+
+            <button
+              type="button"
+              id="cancelButton"
+              class="btn-secondary"
+              hidden
+            >
+              Cancelar ediciÃ³n
+            </button>
+          </div>
+
+          <p id="message" class="message" role="status"></p>
+        </form>
+      </section>
+
+      <section class="content-card">
+        <div class="table-heading">
+          <div>
+            <h2>Listado de asignaturas</h2>
+            <p>Consulta y administra las asignaturas registradas.</p>
+          </div>
+
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="Buscar asignatura..."
+          />
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>N.Âº</th>
+                <th>Nombre de la asignatura</th>
+                <th>DescripciÃ³n</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+
+            <tbody id="subjectsTable">
+              <tr>
+                <td colspan="4" class="empty">Cargando asignaturas...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer>
+        BERNANOTAS Â· Unidad Educativa Fiscomisional BernabÃ© de LarraÃºl Fe y AlegrÃ­a
+      </footer>
+
+    </main>
+  </div>
+
+  <script>
+    // @ts-nocheck
+
+    const API = "http://localhost:8000/api";
+
+    let subjects = [];
+    let editingId = null;
+
+    const form = document.getElementById("subjectForm");
+    const nameInput = document.getElementById("nombre");
+    const descriptionInput = document.getElementById("descripcion");
+    const table = document.getElementById("subjectsTable");
+    const message = document.getElementById("message");
+    const searchInput = document.getElementById("searchInput");
+    const saveButton = document.getElementById("saveButton");
+    const cancelButton = document.getElementById("cancelButton");
+
+    function showMessage(text, type = "success") {
+      message.textContent = text;
+      message.className = "message " + type;
+    }
+
+    function clearMessage() {
+      message.textContent = "";
+      message.className = "message";
+    }
+
+    async function request(url, options = {}) {
+      const response = await fetch(url, options);
+
+      if (!response.ok) {
+        let detail = "Error del servidor: " + response.status;
+
+        try {
+          const data = await response.json();
+          detail = Object.entries(data)
+            .map(([key, value]) => {
+              return key + ": " + (
+                Array.isArray(value) ? value.join(", ") : value
+              );
+            })
+            .join(" | ");
+        } catch {
+          // Conserva el mensaje HTTP si la respuesta no contiene JSON.
+        }
+
+        throw new Error(detail);
+      }
+
+      if (response.status === 204) {
+        return null;
+      }
+
+      return response.json();
+    }
+
+    async function loadSubjects() {
+      table.innerHTML = "";
+
+      const loadingRow = document.createElement("tr");
+      const loadingCell = document.createElement("td");
+      loadingCell.colSpan = 4;
+      loadingCell.className = "empty";
+      loadingCell.textContent = "Cargando asignaturas...";
+      loadingRow.appendChild(loadingCell);
+      table.appendChild(loadingRow);
+
+      try {
+        const data = await request(`${API}/asignaturas/`);
+
+        subjects = Array.isArray(data) ? data : (data.results || []);
+
+        updateStats();
+        renderSubjects();
+
+      } catch (error) {
+        table.innerHTML = "";
+
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 4;
+        cell.className = "empty error-text";
+        cell.textContent = "No se pudieron cargar las asignaturas: " + error.message;
+        row.appendChild(cell);
+        table.appendChild(row);
+      }
+    }
+
+    function updateStats() {
+      const total = subjects.length;
+      const withDescription = subjects.filter(
+        subject => subject.descripcion && subject.descripcion.trim() !== ""
+      ).length;
+
+      document.getElementById("totalSubjects").textContent = total;
+      document.getElementById("withDescription").textContent = withDescription;
+      document.getElementById("withoutDescription").textContent =
+        total - withDescription;
+    }
+
+    function renderSubjects() {
+      const search = searchInput.value.trim().toLowerCase();
+
+      const filtered = subjects.filter(subject => {
+        const name = (subject.nombre || "").toLowerCase();
+        const description = (subject.descripcion || "").toLowerCase();
+
+        return name.includes(search) || description.includes(search);
+      });
+
+      table.innerHTML = "";
+
+      if (filtered.length === 0) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = 4;
+        cell.className = "empty";
+        cell.textContent = subjects.length === 0
+          ? "TodavÃ­a no hay asignaturas registradas."
+          : "No se encontraron asignaturas.";
+
+        row.appendChild(cell);
+        table.appendChild(row);
+        return;
+      }
+
+      filtered.forEach((subject, index) => {
+        const row = document.createElement("tr");
+
+        const numberCell = document.createElement("td");
+        numberCell.textContent = index + 1;
+
+        const nameCell = document.createElement("td");
+        nameCell.className = "subject-name";
+        nameCell.textContent = subject.nombre || "";
+
+        const descriptionCell = document.createElement("td");
+        descriptionCell.className = "description-cell";
+        descriptionCell.textContent =
+          subject.descripcion || "Sin descripciÃ³n";
+
+        const actionsCell = document.createElement("td");
+        actionsCell.className = "actions-cell";
+
+        const editButton = document.createElement("button");
+        editButton.type = "button";
+        editButton.className = "btn-edit";
+        editButton.textContent = "Editar";
+        editButton.addEventListener("click", () => editSubject(subject.id));
+
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "btn-delete";
+        deleteButton.textContent = "Eliminar";
+        deleteButton.addEventListener("click", () => deleteSubject(subject.id));
+
+        actionsCell.append(editButton, deleteButton);
+        row.append(numberCell, nameCell, descriptionCell, actionsCell);
+        table.appendChild(row);
+      });
+    }
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      clearMessage();
+
+      const nombre = nameInput.value.trim();
+      const descripcion = descriptionInput.value.trim();
+
+      if (!nombre) {
+        showMessage("Escribe el nombre de la asignatura.", "error");
+        return;
+      }
+
+      const duplicated = subjects.some(subject =>
+        subject.nombre.toLowerCase() === nombre.toLowerCase() &&
+        subject.id !== editingId
+      );
+
+      if (duplicated) {
+        showMessage("Ya existe una asignatura con ese nombre.", "error");
+        return;
+      }
+
+      const data = { nombre, descripcion };
+
+      const url = editingId
+        ? `${API}/asignaturas/${editingId}/`
+        : `${API}/asignaturas/`;
+
+      saveButton.disabled = true;
+      saveButton.textContent = "Guardando...";
+
+      try {
+        await request(url, {
+          method: editingId ? "PATCH" : "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(data)
+        });
+
+        showMessage(
+          editingId
+            ? "Asignatura actualizada correctamente."
+            : "Asignatura registrada correctamente."
+        );
+
+        resetForm();
+        await loadSubjects();
+
+      } catch (error) {
+        showMessage(error.message, "error");
+      } finally {
+        saveButton.disabled = false;
+        saveButton.textContent = editingId
+          ? "Guardar cambios"
+          : "+ Registrar asignatura";
+      }
+    });
+
+    function editSubject(id) {
+      const subject = subjects.find(item => item.id === id);
+
+      if (!subject) return;
+
+      editingId = id;
+
+      nameInput.value = subject.nombre || "";
+      descriptionInput.value = subject.descripcion || "";
+
+      document.getElementById("formTitle").textContent =
+        "Editar asignatura";
+
+      saveButton.textContent = "Guardar cambios";
+      cancelButton.hidden = false;
+
+      clearMessage();
+
+      form.scrollIntoView({ behavior: "smooth", block: "center" });
+      nameInput.focus();
+    }
+
+    async function deleteSubject(id) {
+      const subject = subjects.find(item => item.id === id);
+
+      if (!subject) return;
+
+      const confirmed = window.confirm(
+        `Â¿EstÃ¡s segura de que deseas eliminar la asignatura "${subject.nombre}"?`
+      );
+
+      if (!confirmed) return;
+
+      try {
+        await request(`${API}/asignaturas/${id}/`, {
+          method: "DELETE"
+        });
+
+        showMessage("Asignatura eliminada correctamente.");
+
+        if (editingId === id) {
+          resetForm();
+        }
+
+        await loadSubjects();
+
+      } catch (error) {
+        showMessage(
+          "No se pudo eliminar. Puede estar relacionada con cursos, docentes o calificaciones. " +
+          error.message,
+          "error"
+        );
+      }
+    }
+
+    function resetForm() {
+      form.reset();
+      editingId = null;
+
+      document.getElementById("formTitle").textContent =
+        "Registrar nueva asignatura";
+
+      saveButton.textContent = "+ Registrar asignatura";
+      cancelButton.hidden = true;
+    }
+
+    cancelButton.addEventListener("click", () => {
+      resetForm();
+      clearMessage();
+    });
+
+    searchInput.addEventListener("input", renderSubjects);
+
+    loadSubjects();
+  </script>
+</body>
+</html>
+
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #f5f2fc;
+    color: #29243b;
+  }
+
+  .dashboard {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  .sidebar {
+    width: 255px;
+    background: #211b35;
+    color: white;
+    padding: 27px 17px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 8px 30px;
+  }
+
+  .brand-icon {
+    width: 43px;
+    height: 43px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    background: #7654bd;
+    font-size: 23px;
+  }
+
+  .brand h2 {
+    font-size: 20px;
+    letter-spacing: 1px;
+  }
+
+  .brand h2 span {
+    color: #b99bf5;
+  }
+
+  .brand small {
+    display: block;
+    color: #bdb5cf;
+    font-size: 10px;
+    margin-top: 3px;
+  }
+
+  .menu-label {
+    color: #a49bb9;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.3px;
+    padding: 12px 10px;
+  }
+
+  nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 9px;
+    text-decoration: none;
+    color: #d4cde2;
+    font-size: 13px;
+    transition: .2s;
+  }
+
+  .nav-link span {
+    width: 20px;
+    text-align: center;
+    font-size: 17px;
+  }
+
+  .nav-link:hover,
+  .nav-link.active {
+    background: #7654bd;
+    color: white;
+  }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 20px 8px 0;
+    border-top: 1px solid #443b59;
+    color: #bdb5cf;
+    font-size: 10px;
+    line-height: 1.7;
+  }
+
+  .sidebar-footer strong {
+    display: block;
+    color: white;
+    font-size: 11px;
+  }
+
+  .main-content {
+    flex: 1;
+    min-width: 0;
+    padding: 30px 35px;
+  }
+
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+  }
+
+  .breadcrumb {
+    font-size: 11px;
+    color: #9289a5;
+    margin-bottom: 9px;
+  }
+
+  .breadcrumb strong {
+    color: #7654bd;
+  }
+
+  .topbar h1 {
+    font-size: 27px;
+    color: #29243b;
+  }
+
+  .welcome {
+    color: #888196;
+    font-size: 13px;
+    margin-top: 7px;
+  }
+
+  .avatar {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #7654bd;
+    color: white;
+    font-weight: 700;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 23px;
+  }
+
+  .stat-card {
+    background: white;
+    padding: 21px;
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 3px 15px #30234b0b;
+    border: 1px solid #eeeaf5;
+  }
+
+  .stat-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: #f0eafb;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+  }
+
+  .stat-card p {
+    color: #888196;
+    font-size: 12px;
+  }
+
+  .stat-card h2 {
+    color: #30244b;
+    font-size: 25px;
+    margin-top: 5px;
+  }
+
+  .content-card {
+    background: white;
+    border: 1px solid #eeeaf5;
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 22px;
+    box-shadow: 0 3px 15px #30234b08;
+  }
+
+  .section-heading,
+  .table-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 22px;
+  }
+
+  .section-heading h2,
+  .table-heading h2 {
+    font-size: 17px;
+    color: #30244b;
+  }
+
+  .section-heading p,
+  .table-heading p {
+    font-size: 12px;
+    color: #91899e;
+    margin-top: 5px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 19px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .description-field {
+    grid-column: 1 / -1;
+  }
+
+  .field label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #514967;
+  }
+
+  .field input,
+  .field textarea,
+  .search-input {
+    width: 100%;
+    border: 1px solid #e5e0ed;
+    border-radius: 8px;
+    padding: 12px;
+    font-family: inherit;
+    font-size: 13px;
+    color: #30244b;
+    background: #fff;
+    outline: none;
+    transition: .2s;
+  }
+
+  .field textarea {
+    resize: vertical;
+    min-height: 85px;
+  }
+
+  .field input:focus,
+  .field textarea:focus,
+  .search-input:focus {
+    border-color: #8765c9;
+    box-shadow: 0 0 0 3px #8765c91a;
+  }
+
+  .form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  button {
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 600;
+    transition: .2s;
+  }
+
+  button:disabled {
+    opacity: .6;
+    cursor: wait;
+  }
+
+  .btn-primary {
+    background: #7654bd;
+    color: white;
+    padding: 12px 19px;
+    border-radius: 8px;
+    font-size: 12px;
+  }
+
+  .btn-primary:hover {
+    background: #60419f;
+  }
+
+  .btn-secondary {
+    background: #eeeaf5;
+    color: #514967;
+    padding: 12px 17px;
+    border-radius: 8px;
+    font-size: 12px;
+  }
+
+  .message {
+    font-size: 12px;
+    margin-top: 14px;
+  }
+
+  .message:empty {
+    display: none;
+  }
+
+  .message.success {
+    color: #218451;
+  }
+
+  .message.error,
+  .error-text {
+    color: #c33e4c;
+  }
+
+  .search-input {
+    max-width: 260px;
+  }
+
+  .table-container {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+  }
+
+  th {
+    background: #f7f5fb;
+    color: #756d86;
+    text-align: left;
+    font-size: 11px;
+    padding: 14px 12px;
+    font-weight: 700;
+  }
+
+  td {
+    padding: 14px 12px;
+    border-bottom: 1px solid #f0edf5;
+    font-size: 12px;
+    color: #514967;
+    vertical-align: middle;
+  }
+
+  .subject-name {
+    color: #30244b;
+    font-weight: 700;
+  }
+
+  .description-cell {
+    max-width: 390px;
+    line-height: 1.5;
+  }
+
+  .actions-cell {
+    white-space: nowrap;
+  }
+
+  .btn-edit,
+  .btn-delete {
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    margin-right: 5px;
+  }
+
+  .btn-edit {
+    color: #6845a7;
+    background: #f0eafb;
+  }
+
+  .btn-delete {
+    color: #bd3d4c;
+    background: #fff0f1;
+  }
+
+  .btn-edit:hover {
+    background: #e5daf8;
+  }
+
+  .btn-delete:hover {
+    background: #ffe0e3;
+  }
+
+  .empty {
+    text-align: center;
+    padding: 30px;
+    color: #91899e;
+  }
+
+  footer {
+    text-align: center;
+    color: #a29bad;
+    font-size: 10px;
+    padding: 15px 0;
+  }
+
+  @media (max-width: 950px) {
+    .sidebar {
+      width: 220px;
+    }
+
+    .main-content {
+      padding: 25px 20px;
+    }
+  }
+
+  @media (max-width: 700px) {
+    .dashboard {
+      flex-direction: column;
+    }
+
+    .sidebar {
+      width: 100%;
+      padding: 17px;
+    }
+
+    nav {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .sidebar-footer {
+      margin-top: 18px;
+    }
+
+    .main-content {
+      padding: 22px 14px;
+    }
+
+    .stats {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .form-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .description-field {
+      grid-column: auto;
+    }
+
+    .table-heading {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .search-input {
+      max-width: none;
+    }
+
+    .topbar h1 {
+      font-size: 22px;
+    }
+  }
+</style>
+
+

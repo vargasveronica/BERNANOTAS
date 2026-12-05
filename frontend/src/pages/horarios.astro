@@ -1,0 +1,470 @@
+﻿
+---
+const titulo = "Horarios de clases";
+---
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{titulo} | BERNANOTAS</title>
+  <script is:inline src="/auth-guard.js"></script>
+<script is:inline>
+/* BERNANOTAS_SESSION_FETCH */
+(function () {
+  const fetchOriginal = window.fetch.bind(window);
+
+  window.fetch = function (recurso, opciones) {
+    const configuracion = opciones || {};
+    return fetchOriginal(recurso, {
+      ...configuracion,
+      credentials: configuracion.credentials || "include"
+    });
+  };
+})();
+</script></head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">B</div>
+        <div>
+          <strong>BERNANOTAS</strong>
+          <small>Sistema acadÃ©mico</small>
+        </div>
+      </div>
+
+      <div class="institution">
+        <small>UNIDAD EDUCATIVA</small>
+        <strong>BernabÃ© de LarraÃºl</strong>
+        <span>Fe y AlegrÃ­a</span>
+      </div>
+
+      <nav>
+        <a href="/">âŒ‚ Inicio</a>
+        <a href="/estudiantes">â™™ Estudiantes</a>
+        <a href="/profesores">â™§ Profesores</a>
+        <a href="/cursos">â–¤ Cursos</a>
+        <a href="/asignaturas">â–£ Asignaturas</a>
+        <a href="/calificaciones">â–¥ Calificaciones</a>
+        <a href="/asistencia">âœ“ Asistencia</a>
+        <a href="/horarios" class="active">â—· Horarios</a>
+        <a href="/estadisticas">â–¦ EstadÃ­sticas</a>
+        <a href="/reportes">â–¤ Reportes</a>
+        <a href="/configuracion">âš™ ConfiguraciÃ³n</a>
+      </nav>
+
+      <div class="bottom">
+        <div class="year">AÃ‘O LECTIVO<br /><strong>2026â€“2027</strong></div>
+        <small>BERNANOTAS Â© 2026</small>
+      </div>
+    </aside>
+
+    <main>
+      <header>
+        <div>
+          <span class="eyebrow">ORGANIZACIÃ“N ACADÃ‰MICA</span>
+          <h1>Horarios de clases</h1>
+          <p>Consulta los horarios de los cursos, docentes y asignaturas.</p>
+        </div>
+        <div class="admin">
+          <div class="avatar">A</div>
+          <div><strong>Administrador</strong><small>Panel institucional</small></div>
+        </div>
+      </header>
+
+      <section class="banner">
+        <div>
+          <span>PLANIFICACIÃ“N INSTITUCIONAL</span>
+          <h2>OrganizaciÃ³n de horarios</h2>
+          <p>Consulta la distribuciÃ³n de clases durante la jornada escolar.</p>
+        </div>
+        <div class="banner-icon">ðŸ—“ï¸</div>
+      </section>
+
+      <section class="stats">
+        <article class="stat">
+          <span>ðŸ“š</span>
+          <div><small>Clases programadas</small><strong id="totalHorarios">â€”</strong></div>
+        </article>
+        <article class="stat">
+          <span>ðŸ«</span>
+          <div><small>Cursos registrados</small><strong id="totalCursos">â€”</strong></div>
+        </article>
+        <article class="stat">
+          <span>ðŸ‘©â€ðŸ«</span>
+          <div><small>Docentes asignados</small><strong id="totalDocentes">â€”</strong></div>
+        </article>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">
+          <div>
+            <span class="eyebrow">CONSULTA DE HORARIOS</span>
+            <h2>DistribuciÃ³n de clases</h2>
+            <p>Selecciona un curso o un dÃ­a para consultar sus clases.</p>
+          </div>
+          <span id="conexion" class="status">Conectando...</span>
+        </div>
+
+        <div class="filters">
+          <label>
+            Curso
+            <select id="filtroCurso">
+              <option value="todos">Todos los cursos</option>
+            </select>
+          </label>
+
+          <label>
+            DÃ­a
+            <select id="filtroDia">
+              <option value="todos">Todos los dÃ­as</option>
+              <option value="Lunes">Lunes</option>
+              <option value="Martes">Martes</option>
+              <option value="Miercoles">MiÃ©rcoles</option>
+              <option value="Jueves">Jueves</option>
+              <option value="Viernes">Viernes</option>
+            </select>
+          </label>
+
+          <label>
+            Semana
+            <select id="filtroSemana">
+              <option value="todas">Todas las semanas</option>
+              <option value="Todas">Horario permanente</option>
+              <option value="1">Semana 1</option>
+              <option value="2">Semana 2</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="message" id="mensaje">Cargando horarios...</div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">
+          <div>
+            <span class="eyebrow">REGISTROS</span>
+            <h2>Listado de horarios</h2>
+          </div>
+          <span class="count" id="cantidad">0 registros</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Curso</th>
+                <th>DÃ­a</th>
+                <th>Asignatura</th>
+                <th>Docente</th>
+                <th>Hora de inicio</th>
+                <th>Hora de finalizaciÃ³n</th>
+                <th>Semana</th>
+                <th>Tipo</th>
+              </tr>
+            </thead>
+            <tbody id="tabla">
+              <tr><td colspan="8" class="empty">Cargando informaciÃ³n...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer>BERNANOTAS Â· Unidad Educativa Fiscomisional BernabÃ© de LarraÃºl Fe y AlegrÃ­a Â· 2026â€“2027</footer>
+    </main>
+  </div>
+</body>
+</html>
+
+<script>
+  type Horario = {
+    id: number;
+    curso: number;
+    curso_nombre?: string;
+    asignatura: number;
+    asignatura_nombre?: string;
+    docente: number;
+    docente_nombre?: string;
+    dia: string;
+    hora_inicio: string;
+    hora_fin: string;
+    semana: string;
+    es_refuerzo: boolean;
+  };
+
+  type Curso = {
+    id: number;
+    nivel: string;
+    paralelo: string;
+  };
+
+  const API = "http://localhost:8000/api";
+
+  let horarios: Horario[] = [];
+  let cursos: Curso[] = [];
+
+  const $ = <T extends HTMLElement>(selector: string) =>
+    document.querySelector<T>(selector);
+
+  const filtroCurso = $("#filtroCurso") as HTMLSelectElement;
+  const filtroDia = $("#filtroDia") as HTMLSelectElement;
+  const filtroSemana = $("#filtroSemana") as HTMLSelectElement;
+  const tabla = $("#tabla")!;
+
+  function lista(datos: any): any[] {
+    if (Array.isArray(datos)) return datos;
+    if (Array.isArray(datos?.results)) return datos.results;
+    return [];
+  }
+
+  function nombreCurso(id: number): string {
+    const curso = cursos.find(c => Number(c.id) === Number(id));
+    return curso ? `${curso.nivel} ${curso.paralelo}` : "Curso no encontrado";
+  }
+
+  function cargarOpciones(): void {
+    filtroCurso.innerHTML = '<option value="todos">Todos los cursos</option>';
+
+    cursos.forEach(curso => {
+      const opcion = document.createElement("option");
+      opcion.value = String(curso.id);
+      opcion.textContent = `${curso.nivel} ${curso.paralelo}`;
+      filtroCurso.appendChild(opcion);
+    });
+  }
+
+  function mostrar(): void {
+    let resultados = [...horarios];
+
+    if (filtroCurso.value !== "todos") {
+      resultados = resultados.filter(
+        h => String(h.curso) === filtroCurso.value
+      );
+    }
+
+    if (filtroDia.value !== "todos") {
+      resultados = resultados.filter(h => h.dia === filtroDia.value);
+    }
+
+    if (filtroSemana.value !== "todas") {
+      resultados = resultados.filter(h => h.semana === filtroSemana.value);
+    }
+
+    const ordenDias = ["Lunes", "Martes", "Miercoles", "Jueves", "Viernes"];
+
+    resultados.sort((a, b) => {
+      const diferencia = ordenDias.indexOf(a.dia) - ordenDias.indexOf(b.dia);
+      if (diferencia !== 0) return diferencia;
+      return a.hora_inicio.localeCompare(b.hora_inicio);
+    });
+
+    $("#cantidad")!.textContent = `${resultados.length} registros`;
+
+    if (!resultados.length) {
+      tabla.innerHTML = `
+        <tr><td colspan="8" class="empty">
+          No existen horarios para los filtros seleccionados.
+        </td></tr>`;
+      return;
+    }
+
+    tabla.innerHTML = resultados.map(h => `
+      <tr>
+        <td><strong>${nombreCurso(h.curso)}</strong></td>
+        <td>${h.dia}</td>
+        <td>${h.asignatura_nombre ?? "Asignatura " + h.asignatura}</td>
+        <td>${h.docente_nombre ?? "Docente " + h.docente}</td>
+        <td>${h.hora_inicio}</td>
+        <td>${h.hora_fin}</td>
+        <td>${h.semana === "Todas" ? "Todas" : "Semana " + h.semana}</td>
+        <td>
+          <span class="${h.es_refuerzo ? "refuerzo" : "normal"}">
+            ${h.es_refuerzo ? "Refuerzo" : "Clase normal"}
+          </span>
+        </td>
+      </tr>
+    `).join("");
+  }
+
+  async function iniciar(): Promise<void> {
+    try {
+      const [respuestaHorarios, respuestaCursos] = await Promise.all([
+        fetch(`${API}/horarios/`),
+        fetch(`${API}/cursos/`)
+      ]);
+
+      if (!respuestaHorarios.ok || !respuestaCursos.ok) {
+        throw new Error("No se pudieron consultar los datos.");
+      }
+
+      const [datosHorarios, datosCursos] = await Promise.all([
+        respuestaHorarios.json(),
+        respuestaCursos.json()
+      ]);
+
+      horarios = lista(datosHorarios) as Horario[];
+      cursos = lista(datosCursos) as Curso[];
+
+      cargarOpciones();
+
+      $("#totalHorarios")!.textContent = String(horarios.length);
+      $("#totalCursos")!.textContent = String(cursos.length);
+
+      const docentes = new Set(horarios.map(h => h.docente).filter(Boolean));
+      $("#totalDocentes")!.textContent = String(docentes.size);
+
+      $("#conexion")!.textContent = "â— Servidor conectado";
+      $("#conexion")!.classList.add("connected");
+      $("#mensaje")!.textContent = "Horarios cargados correctamente desde la base de datos.";
+
+      mostrar();
+    } catch (error) {
+      console.error(error);
+
+      $("#conexion")!.textContent = "â— Error de conexiÃ³n";
+      $("#mensaje")!.textContent =
+        "No se pudieron cargar los horarios. Comprueba que Django estÃ© funcionando y que exista informaciÃ³n registrada.";
+      tabla.innerHTML = `
+        <tr><td colspan="8" class="empty">
+          Error al consultar el servidor.
+        </td></tr>`;
+    }
+  }
+
+  filtroCurso.addEventListener("change", mostrar);
+  filtroDia.addEventListener("change", mostrar);
+  filtroSemana.addEventListener("change", mostrar);
+
+  iniciar();
+</script>
+
+<style>
+  :global(*) { box-sizing: border-box; }
+
+  :global(body) {
+    margin: 0;
+    background: #f7f6fb;
+    color: #302b40;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+
+  .layout { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 245px;
+    min-width: 245px;
+    background: #29233c;
+    color: white;
+    padding: 27px 17px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .brand { display: flex; align-items: center; gap: 12px; padding: 0 7px 27px; }
+  .logo {
+    width: 43px; height: 43px; display: grid; place-items: center;
+    background: #a995e9; border-radius: 13px; font-size: 23px; font-weight: bold;
+  }
+  .brand strong, .brand small { display: block; }
+  .brand strong { font-size: 16px; }
+  .brand small { color: #c5bddb; font-size: 11px; margin-top: 4px; }
+
+  .institution {
+    border-top: 1px solid #49415e;
+    border-bottom: 1px solid #49415e;
+    padding: 20px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 21px;
+    font-size: 13px;
+  }
+  .institution small { color: #ad9bdc; font-size: 9px; letter-spacing: 1px; }
+  .institution span { color: #c5bddb; font-size: 11px; }
+
+  nav { display: flex; flex-direction: column; gap: 7px; }
+  nav a {
+    color: #d2cce0; text-decoration: none; padding: 12px 13px;
+    border-radius: 9px; font-size: 13px;
+  }
+  nav a:hover, nav a.active { color: white; background: #51436f; }
+  nav a.active { border-left: 3px solid #c1a9ff; }
+
+  .bottom { margin-top: auto; padding: 25px 7px 0; color: #aaa1be; font-size: 10px; }
+  .year { background: #39314f; border-radius: 10px; padding: 13px; line-height: 1.8; margin-bottom: 20px; }
+  .year strong { color: white; font-size: 13px; }
+
+  main { flex: 1; min-width: 0; padding: 30px 35px; }
+
+  header { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 27px; }
+  .eyebrow { color: #8b78bd; font-size: 10px; font-weight: bold; letter-spacing: 1.5px; }
+  h1 { font-size: 27px; margin: 7px 0; }
+  header p, .panel-title p { color: #898397; font-size: 13px; margin: 5px 0 0; }
+
+  .admin { display: flex; align-items: center; gap: 10px; font-size: 12px; }
+  .admin strong, .admin small { display: block; }
+  .admin small { color: #928ba0; margin-top: 4px; }
+  .avatar { background: #e9e1fa; color: #7056a9; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; font-weight: bold; }
+
+  .banner {
+    background: linear-gradient(115deg, #63518e, #927bc1);
+    border-radius: 17px; padding: 27px 30px; color: white;
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 22px;
+  }
+  .banner span { color: #e0d7f5; font-size: 9px; letter-spacing: 1.5px; font-weight: bold; }
+  .banner h2 { font-size: 23px; margin: 9px 0; }
+  .banner p { color: #eee9fa; font-size: 12px; margin: 0; }
+  .banner-icon { font-size: 43px; background: #ffffff20; padding: 14px; border-radius: 16px; }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 22px; }
+  .stat { background: white; border: 1px solid #eeeaf5; border-radius: 13px; padding: 18px; display: flex; gap: 14px; align-items: center; }
+  .stat > span { background: #f0eafd; color: #8567bd; padding: 12px; border-radius: 12px; font-size: 20px; }
+  .stat small, .stat strong { display: block; }
+  .stat small { color: #898397; font-size: 11px; }
+  .stat strong { font-size: 23px; margin-top: 5px; }
+
+  .panel { background: white; border: 1px solid #eeeaf5; border-radius: 15px; padding: 24px; margin-bottom: 20px; }
+  .panel-title { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 22px; }
+  .panel-title h2 { font-size: 19px; margin: 7px 0; }
+
+  .status { background: #fff1ed; color: #c16b52; padding: 9px 12px; border-radius: 20px; font-size: 11px; white-space: nowrap; }
+  .status.connected { background: #e9f7ef; color: #3c9366; }
+
+  .filters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+  label { display: flex; flex-direction: column; gap: 8px; color: #5d566d; font-size: 11px; font-weight: bold; }
+  select { height: 42px; width: 100%; padding: 0 11px; background: #fcfbfe; border: 1px solid #e7e2ef; border-radius: 8px; color: #484155; font-size: 12px; }
+
+  .message { margin-top: 18px; padding: 12px; background: #f8f6fc; color: #766b8e; border-radius: 8px; font-size: 11px; }
+  .count { padding: 8px 12px; border-radius: 20px; background: #f0eafd; color: #7359a7; font-size: 11px; white-space: nowrap; }
+
+  .table-wrap { overflow-x: auto; width: 100%; }
+  table { width: 100%; border-collapse: collapse; font-size: 11px; text-align: left; }
+  th { background: #f5f2fa; color: #665780; padding: 13px 11px; white-space: nowrap; }
+  td { padding: 12px 11px; border-bottom: 1px solid #f0edf5; color: #625c70; white-space: nowrap; }
+  tbody tr:hover { background: #fbfaff; }
+  .empty { text-align: center; padding: 35px; color: #9991a8; }
+  .refuerzo, .normal { padding: 6px 9px; border-radius: 15px; font-size: 10px; }
+  .refuerzo { background: #fff0e3; color: #b97836; }
+  .normal { background: #e9f5ee; color: #4a946a; }
+
+  footer { text-align: center; color: #aaa3b4; font-size: 10px; padding: 15px; }
+
+  @media (max-width: 900px) {
+    .stats { grid-template-columns: 1fr; }
+    main { padding: 22px 15px; }
+  }
+
+  @media (max-width: 650px) {
+    .layout { display: block; }
+    .sidebar { width: 100%; }
+    nav { display: grid; grid-template-columns: repeat(2, 1fr); }
+    .bottom { display: none; }
+    .admin { display: none; }
+    .filters { grid-template-columns: 1fr; }
+    .panel-title { align-items: flex-start; flex-direction: column; }
+  }
+</style>
+

@@ -1,0 +1,521 @@
+﻿
+---
+const menu = [
+  { nombre: "Inicio", icono: "âŒ‚", enlace: "/" },
+  { nombre: "Estudiantes", icono: "â™™", enlace: "/estudiantes" },
+  { nombre: "Profesores", icono: "â™§", enlace: "/profesores" },
+  { nombre: "Cursos", icono: "â–¤", enlace: "/cursos" },
+  { nombre: "Asignaturas", icono: "â–£", enlace: "/asignaturas" },
+  { nombre: "Calificaciones", icono: "âœŽ", enlace: "/calificaciones" },
+  { nombre: "Asistencia", icono: "â˜‘", enlace: "/asistencia" },
+  { nombre: "Reportes", icono: "â–¥", enlace: "/reportes" },
+  { nombre: "ConfiguraciÃ³n", icono: "âš™", enlace: "/configuracion" }
+];
+
+const opciones = [
+  {
+    icono: "ðŸ«",
+    titulo: "InformaciÃ³n institucional",
+    descripcion: "Datos generales de la instituciÃ³n educativa."
+  },
+  {
+    icono: "ðŸ“…",
+    titulo: "Periodo lectivo",
+    descripcion: "AdministraciÃ³n del aÃ±o escolar vigente."
+  },
+  {
+    icono: "ðŸŽ“",
+    titulo: "Niveles educativos",
+    descripcion: "OrganizaciÃ³n de los niveles y paralelos."
+  },
+  {
+    icono: "ðŸ‘¥",
+    titulo: "Usuarios y permisos",
+    descripcion: "Control de acceso y administraciÃ³n de usuarios."
+  },
+  {
+    icono: "ðŸ””",
+    titulo: "Notificaciones",
+    descripcion: "Preferencias de avisos del sistema."
+  },
+  {
+    icono: "ðŸ›¡ï¸",
+    titulo: "Seguridad",
+    descripcion: "ProtecciÃ³n y administraciÃ³n del sistema."
+  }
+];
+---
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="ConfiguraciÃ³n del sistema acadÃ©mico BERNANOTAS" />
+  <title>ConfiguraciÃ³n | BERNANOTAS</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f6f4fc;
+      color: #302943;
+    }
+
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 250px;
+      background: white;
+      padding: 27px 17px;
+      border-right: 1px solid #eee9f5;
+      flex-shrink: 0;
+    }
+
+    .logo {
+      text-align: center;
+      color: #7955bd;
+      font-size: 25px;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #aaa;
+      font-size: 11px;
+      margin-bottom: 35px;
+    }
+
+    .menu-title {
+      font-size: 10px;
+      color: #aaa;
+      letter-spacing: 1.5px;
+      padding: 10px;
+      font-weight: bold;
+    }
+
+    nav a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px;
+      text-decoration: none;
+      color: #77718a;
+      border-radius: 11px;
+      margin: 5px 0;
+      font-size: 14px;
+      transition: .2s;
+    }
+
+    nav a:hover,
+    nav a.active {
+      background: #eee8fb;
+      color: #7550b7;
+      font-weight: bold;
+    }
+
+    main {
+      flex: 1;
+      padding: 35px;
+      min-width: 0;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    header h1 {
+      font-size: 27px;
+    }
+
+    header p {
+      font-size: 13px;
+      color: #999;
+      margin-top: 8px;
+    }
+
+    .admin {
+      background: white;
+      padding: 13px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      border: 1px solid #eeeaf5;
+    }
+
+    .banner {
+      background: linear-gradient(120deg, #7550b8, #a28bdd);
+      padding: 32px;
+      border-radius: 20px;
+      color: white;
+      margin-bottom: 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      box-shadow: 0 10px 25px #7550b822;
+    }
+
+    .banner h2 {
+      font-size: 24px;
+      margin-bottom: 12px;
+    }
+
+    .banner p {
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .banner-icon {
+      font-size: 60px;
+    }
+
+    .section-title {
+      font-size: 19px;
+      margin-bottom: 18px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 19px;
+    }
+
+    .option {
+      background: white;
+      border: 1px solid #eeeaf5;
+      border-radius: 17px;
+      padding: 24px;
+      transition: .2s;
+    }
+
+    .option:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 25px #51408012;
+    }
+
+    .icon {
+      width: 55px;
+      height: 55px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f0eafa;
+      border-radius: 15px;
+      font-size: 27px;
+      margin-bottom: 16px;
+    }
+
+    .option h3 {
+      font-size: 16px;
+      margin-bottom: 9px;
+    }
+
+    .option p {
+      font-size: 13px;
+      color: #918a9d;
+      line-height: 1.6;
+      min-height: 40px;
+    }
+
+    .option button {
+      margin-top: 18px;
+      background: #eee8fb;
+      color: #7049b5;
+      border: 0;
+      border-radius: 9px;
+      padding: 11px 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .option button:hover {
+      background: #dfd3f6;
+    }
+
+    .institution {
+      margin-top: 26px;
+      background: white;
+      padding: 23px;
+      border-radius: 16px;
+      border: 1px solid #eeeaf5;
+      font-size: 13px;
+      color: #817b91;
+      line-height: 1.9;
+    }
+
+    .status {
+      display: inline-block;
+      background: #e5f7ed;
+      color: #26844c;
+      padding: 6px 11px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: bold;
+      margin-top: 12px;
+    }
+
+    footer {
+      text-align: center;
+      color: #aaa;
+      font-size: 12px;
+      padding: 30px;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #17112688;
+      z-index: 10;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .modal.show {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 30px;
+      border-radius: 19px;
+      width: 100%;
+      max-width: 430px;
+      box-shadow: 0 15px 50px #0002;
+    }
+
+    .modal-content h2 {
+      color: #7652b7;
+      margin-bottom: 15px;
+      font-size: 20px;
+    }
+
+    .modal-content p {
+      color: #777;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .close {
+      display: block;
+      margin-top: 22px;
+      background: #7652b7;
+      color: white;
+      border: none;
+      border-radius: 9px;
+      padding: 11px 22px;
+      cursor: pointer;
+    }
+
+    @media(max-width: 750px) {
+      .layout {
+        display: block;
+      }
+
+      .sidebar {
+        width: 100%;
+      }
+
+      nav {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      main {
+        padding: 20px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .banner {
+        padding: 23px;
+      }
+
+      .banner-icon {
+        font-size: 38px;
+      }
+    }
+  </style>
+  <script is:inline src="/auth-guard.js"></script>
+<script is:inline>
+/* BERNANOTAS_SESSION_FETCH */
+(function () {
+  const fetchOriginal = window.fetch.bind(window);
+
+  window.fetch = function (recurso, opciones) {
+    const configuracion = opciones || {};
+    return fetchOriginal(recurso, {
+      ...configuracion,
+      credentials: configuracion.credentials || "include"
+    });
+  };
+})();
+</script></head>
+
+<body>
+
+  <div class="layout">
+
+    <aside class="sidebar">
+      <div class="logo">BERNANOTAS</div>
+      <div class="subtitle">Sistema de gestiÃ³n acadÃ©mica</div>
+
+      <div class="menu-title">MENÃš PRINCIPAL</div>
+
+      <nav>
+        {menu.map(item => (
+          <a
+            href={item.enlace}
+            class={item.nombre === "ConfiguraciÃ³n" ? "active" : ""}
+          >
+            <span>{item.icono}</span>
+            {item.nombre}
+          </a>
+        ))}
+      </nav>
+    </aside>
+
+    <main>
+
+      <header>
+        <div>
+          <h1>ConfiguraciÃ³n del sistema</h1>
+          <p>Administra las preferencias y los datos institucionales.</p>
+        </div>
+
+        <div class="admin">ðŸ‘¤ Administrador</div>
+      </header>
+
+      <section class="banner">
+        <div>
+          <h2>âš™ Panel de configuraciÃ³n</h2>
+          <p>
+            Bienvenido al Ã¡rea de administraciÃ³n de BERNANOTAS.<br />
+            Organiza y consulta los parÃ¡metros generales de tu sistema acadÃ©mico.
+          </p>
+        </div>
+
+        <div class="banner-icon">âš™ï¸</div>
+      </section>
+
+      <h2 class="section-title">AdministraciÃ³n general</h2>
+
+      <section class="grid">
+        {opciones.map((opcion, index) => (
+          <article class="option">
+            <div class="icon">{opcion.icono}</div>
+            <h3>{opcion.titulo}</h3>
+            <p>{opcion.descripcion}</p>
+            <button type="button" data-opcion={index}>
+              Administrar â†’
+            </button>
+          </article>
+        ))}
+      </section>
+
+      <section class="institution">
+        <strong>ðŸ« Unidad Educativa Fiscomisional BernabÃ© de LarraÃºl Fe y AlegrÃ­a</strong>
+        <br />
+        Periodo lectivo: 2026â€“2027
+        <br />
+        Niveles: EducaciÃ³n General BÃ¡sica Superior
+        <br />
+        Cursos: 8.Âº A y B, 9.Âº A y B, 10.Âº A y B.
+        <br />
+        <span class="status">â— Panel de configuraciÃ³n</span>
+      </section>
+
+      <footer>
+        Â© 2026 BERNANOTAS Â· Sistema de gestiÃ³n acadÃ©mica
+      </footer>
+
+    </main>
+  </div>
+
+  <div class="modal" id="modal">
+    <div class="modal-content">
+      <h2 id="modal-title">ConfiguraciÃ³n</h2>
+      <p id="modal-description"></p>
+      <button class="close" id="close-modal">Cerrar</button>
+    </div>
+  </div>
+
+  <script>
+    const opcionesJS: string[] = [
+      "InformaciÃ³n institucional",
+      "Periodo lectivo",
+      "Niveles educativos",
+      "Usuarios y permisos",
+      "Notificaciones",
+      "Seguridad"
+    ];
+
+    const detalles: string[] = [
+      "Unidad Educativa Fiscomisional BernabÃ© de LarraÃºl Fe y AlegrÃ­a. InstituciÃ³n ubicada en San Miguel de los Bancos, Ecuador.",
+      "Periodo lectivo actual: 2026-2027.",
+      "EducaciÃ³n General BÃ¡sica Superior: octavo, noveno y dÃ©cimo, con paralelos A y B.",
+      "Este apartado permitirÃ¡ administrar las cuentas de acceso y los permisos de los usuarios.",
+      "Este apartado permitirÃ¡ organizar los avisos y notificaciones acadÃ©micas.",
+      "Este apartado estarÃ¡ destinado a las opciones de protecciÃ³n y seguridad del sistema."
+    ];
+
+    const modal = document.querySelector<HTMLDivElement>("#modal");
+    const titulo = document.querySelector<HTMLHeadingElement>("#modal-title");
+    const descripcion = document.querySelector<HTMLParagraphElement>("#modal-description");
+    const cerrar = document.querySelector<HTMLButtonElement>("#close-modal");
+
+    document.querySelectorAll<HTMLButtonElement>("[data-opcion]").forEach((boton) => {
+      boton.addEventListener("click", () => {
+        const indice = Number(boton.dataset.opcion);
+
+        if (
+          Number.isInteger(indice) &&
+          indice >= 0 &&
+          indice < opcionesJS.length &&
+          titulo &&
+          descripcion &&
+          modal
+        ) {
+          titulo.textContent = opcionesJS[indice];
+          descripcion.textContent = detalles[indice];
+          modal.classList.add("show");
+        }
+      });
+    });
+
+    cerrar?.addEventListener("click", () => {
+      modal?.classList.remove("show");
+    });
+
+    modal?.addEventListener("click", (evento: MouseEvent) => {
+      if (evento.target === modal) {
+        modal.classList.remove("show");
+      }
+    });
+  </script>
+
+</body>
+</html>
+
+

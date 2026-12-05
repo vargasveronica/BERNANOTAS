@@ -1,0 +1,410 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estudiantes | BERNANOTAS</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #f5f6fb;
+            color: #20263a;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: #171b32;
+            color: white;
+            padding: 30px 20px;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            font-family: 'Manrope', sans-serif;
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 45px;
+            letter-spacing: 1px;
+        }
+
+        .brand span {
+            color: #8d83ff;
+        }
+
+        .menu-title {
+            color: #8990a9;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin: 25px 12px 12px;
+        }
+
+        .menu a {
+            display: block;
+            color: #c5c9d9;
+            text-decoration: none;
+            padding: 13px 14px;
+            border-radius: 10px;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+
+        .menu a:hover,
+        .menu a.active {
+            background: #302e57;
+            color: white;
+        }
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 35px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+            gap: 15px;
+        }
+
+        .topbar h1 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 27px;
+        }
+
+        .topbar p {
+            color: #8990a1;
+            font-size: 14px;
+            margin-top: 6px;
+        }
+
+        .user {
+            background: white;
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .welcome {
+            background: linear-gradient(120deg, #5146df, #8277f5);
+            color: white;
+            padding: 28px;
+            border-radius: 18px;
+            margin-bottom: 28px;
+        }
+
+        .welcome h2 {
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .welcome p {
+            font-size: 14px;
+            opacity: .85;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .actions h2 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 20px;
+        }
+
+        .btn {
+            background: #5146df;
+            color: white;
+            text-decoration: none;
+            padding: 13px 19px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 17px;
+            box-shadow: 0 5px 25px rgba(35, 42, 70, .04);
+        }
+
+        .search {
+            width: 100%;
+            max-width: 350px;
+            padding: 12px 15px;
+            border: 1px solid #e8eaf1;
+            border-radius: 9px;
+            outline: none;
+            font-size: 13px;
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            min-width: 650px;
+        }
+
+        th {
+            text-align: left;
+            color: #8990a1;
+            font-size: 11px;
+            text-transform: uppercase;
+            padding: 16px 12px;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        td {
+            padding: 17px 12px;
+            font-size: 13px;
+            border-bottom: 1px solid #f0f1f5;
+        }
+
+        .estado {
+            background: #e6f8ee;
+            color: #18854e;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .inactivo {
+            background: #ffeded;
+            color: #ce4444;
+        }
+
+        .editar {
+            color: #5146df;
+            text-decoration: none;
+            font-weight: 700;
+            margin-right: 10px;
+        }
+
+        .eliminar {
+            color: #d34b58;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #8990a1;
+        }
+
+        .back {
+            display: inline-block;
+            color: #5146df;
+            text-decoration: none;
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+
+        @media(max-width: 800px) {
+            .sidebar {
+                width: 190px;
+            }
+
+            .main {
+                padding: 22px;
+            }
+        }
+
+        @media(max-width: 600px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main {
+                padding: 18px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .actions {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .welcome {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="brand">BERNA<span>NOTAS</span></div>
+
+        <div class="menu-title">Principal</div>
+
+        <nav class="menu">
+            <a href="{% url 'inicio' %}">⌂ Dashboard</a>
+            <a href="{% url 'lista_estudiantes' %}" class="active">♙ Estudiantes</a>
+        </nav>
+
+        <div class="menu-title">Institución</div>
+
+        <nav class="menu">
+            <a href="#">▤ Cursos</a>
+            <a href="#">▧ Asignaturas</a>
+            <a href="#">▣ Calificaciones</a>
+            <a href="#">◷ Asistencia</a>
+        </nav>
+
+        <div class="menu-title">Sistema</div>
+
+        <nav class="menu">
+            <a href="/admin/">⚙ Administración</a>
+        </nav>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h1>Gestión de estudiantes</h1>
+                <p>Administra y organiza la información estudiantil.</p>
+            </div>
+
+            <div class="user">Administración académica</div>
+        </header>
+
+        <section class="welcome">
+            <h2>Directorio de estudiantes</h2>
+            <p>Consulta, registra y administra los estudiantes de la institución.</p>
+        </section>
+
+        <section class="actions">
+            <h2>Listado de estudiantes</h2>
+
+            <a href="{% url 'crear_estudiante' %}" class="btn">
+                + Registrar estudiante
+            </a>
+        </section>
+
+        <section class="panel">
+
+            <a href="{% url 'inicio' %}" class="back">
+                ← Volver al Dashboard
+            </a>
+
+            <div>
+                <input
+                    type="text"
+                    id="buscar"
+                    class="search"
+                    placeholder="Buscar estudiante..."
+                >
+            </div>
+
+            <div class="table-container">
+                <table id="tablaEstudiantes">
+
+                    <thead>
+                        <tr>
+                            <th>Apellidos</th>
+                            <th>Nombres</th>
+                            <th>Curso</th>
+                            <th>Correo</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for estudiante in estudiantes %}
+                        <tr>
+                            <td>{{ estudiante.apellidos }}</td>
+                            <td>{{ estudiante.nombres }}</td>
+                            <td>{{ estudiante.curso }}</td>
+                            <td>{{ estudiante.correo|default:"Sin correo" }}</td>
+
+                            <td>
+                                {% if estudiante.activo %}
+                                    <span class="estado">Activo</span>
+                                {% else %}
+                                    <span class="estado inactivo">Inactivo</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <a class="editar" href="{% url 'editar_estudiante' estudiante.id %}">Editar</a>
+
+                                <a class="eliminar" href="{% url 'eliminar_estudiante' estudiante.id %}">Eliminar</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="empty">
+                                No hay estudiantes registrados todavía.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script>
+    const buscar = document.getElementById('buscar');
+
+    buscar.addEventListener('input', function() {
+        const filtro = this.value.toLowerCase();
+        const filas = document.querySelectorAll('#tablaEstudiantes tbody tr');
+
+        filas.forEach(fila => {
+            fila.style.display = fila.textContent.toLowerCase().includes(filtro)
+                ? ''
+                : 'none';
+        });
+    });
+</script>
+
+</body>
+</html>
+```

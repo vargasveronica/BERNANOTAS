@@ -1,0 +1,822 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111b3a">
+<title>BERNANOTAS | Panel académico</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --navy:#111b3a;
+    --blue:#4361ee;
+    --cyan:#35c6e8;
+    --ink:#202945;
+    --muted:#7d879f;
+    --line:#e9edf5;
+    --page:#f5f7fc;
+}
+
+* {
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+body {
+    min-height:100vh;
+    background:var(--page);
+    color:var(--ink);
+    font-family:"DM Sans",sans-serif;
+}
+
+.layout {
+    min-height:100vh;
+}
+
+.sidebar {
+    width:258px;
+    position:fixed;
+    inset:0 auto 0 0;
+    z-index:20;
+    display:flex;
+    flex-direction:column;
+    padding:27px 18px 20px;
+    color:white;
+    background:
+        radial-gradient(circle at 10% 0%,rgba(67,97,238,.28),transparent 32%),
+        linear-gradient(180deg,#151f43,#101832);
+}
+
+.brand {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:3px 9px 31px;
+}
+
+.brand-mark {
+    width:45px;
+    height:45px;
+    display:grid;
+    place-items:center;
+    border-radius:15px;
+    color:#132044;
+    background:linear-gradient(135deg,#68e1f2,#83a6ff);
+    font-size:23px;
+    font-weight:800;
+}
+
+.brand-name {
+    font:800 17px "Manrope",sans-serif;
+}
+
+.brand-caption {
+    display:block;
+    margin-top:4px;
+    color:#aab6d5;
+    font-size:9px;
+    font-weight:700;
+    letter-spacing:1.8px;
+}
+
+.menu-label {
+    margin:15px 10px 11px;
+    color:#7f8caf;
+    font-size:9px;
+    font-weight:800;
+    letter-spacing:1.6px;
+}
+
+.menu {
+    display:grid;
+    gap:6px;
+}
+
+.menu a {
+    min-height:46px;
+    display:flex;
+    align-items:center;
+    gap:13px;
+    padding:0 13px;
+    border:1px solid transparent;
+    border-radius:12px;
+    color:#bdc7df;
+    text-decoration:none;
+    font-size:12px;
+    font-weight:600;
+    transition:.2s;
+}
+
+.menu a:hover {
+    color:white;
+    background:rgba(255,255,255,.07);
+}
+
+.menu a.active {
+    color:white;
+    background:linear-gradient(100deg,#4361ee,#467ef0);
+    box-shadow:0 8px 20px rgba(30,70,190,.22);
+}
+
+.menu-icon {
+    width:22px;
+    text-align:center;
+    font-size:19px;
+}
+
+.sidebar-bottom {
+    margin-top:auto;
+    padding:16px 13px 5px;
+}
+
+.school-note {
+    padding:15px;
+    border:1px solid rgba(255,255,255,.1);
+    border-radius:14px;
+    background:rgba(255,255,255,.055);
+}
+
+.school-note strong {
+    display:block;
+    margin-bottom:5px;
+    font-size:11px;
+}
+
+.school-note span {
+    color:#aab6d5;
+    font-size:10px;
+    line-height:1.5;
+}
+
+.main {
+    width:calc(100% - 258px);
+    min-height:100vh;
+    margin-left:258px;
+    padding:30px clamp(20px,4vw,54px) 24px;
+}
+
+.topbar {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:18px;
+    margin-bottom:27px;
+}
+
+.eyebrow {
+    margin-bottom:6px;
+    color:var(--blue);
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:1.6px;
+}
+
+.topbar h1 {
+    color:#182342;
+    font:800 clamp(23px,3vw,30px) "Manrope",sans-serif;
+}
+
+.topbar-subtitle {
+    margin-top:6px;
+    color:var(--muted);
+    font-size:12px;
+}
+
+.profile {
+    display:flex;
+    align-items:center;
+    gap:11px;
+    padding:9px 14px 9px 9px;
+    border:1px solid var(--line);
+    border-radius:15px;
+    background:white;
+}
+
+.avatar {
+    width:39px;
+    height:39px;
+    display:grid;
+    place-items:center;
+    border-radius:12px;
+    color:white;
+    background:linear-gradient(135deg,#4361ee,#35c6e8);
+    font-weight:800;
+}
+
+.profile strong {
+    display:block;
+    font-size:11px;
+}
+
+.profile small {
+    display:block;
+    margin-top:4px;
+    color:var(--muted);
+    font-size:10px;
+}
+
+.welcome {
+    position:relative;
+    isolation:isolate;
+    min-height:205px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:20px;
+    overflow:hidden;
+    margin-bottom:30px;
+    padding:32px 38px;
+    border-radius:22px;
+    color:white;
+    background:linear-gradient(112deg,#253d9b,#365de0 53%,#22a9d0);
+    box-shadow:0 18px 38px rgba(48,82,196,.18);
+}
+
+.welcome::before,
+.welcome::after {
+    position:absolute;
+    z-index:-1;
+    content:"";
+    border:1px solid rgba(255,255,255,.13);
+    border-radius:50%;
+}
+
+.welcome::before {
+    width:310px;
+    height:310px;
+    right:90px;
+    top:-190px;
+}
+
+.welcome::after {
+    width:240px;
+    height:240px;
+    right:-60px;
+    bottom:-160px;
+}
+
+.welcome-content {
+    max-width:590px;
+}
+
+.welcome-tag {
+    display:inline-flex;
+    margin-bottom:13px;
+    padding:7px 11px;
+    border:1px solid rgba(255,255,255,.2);
+    border-radius:30px;
+    color:#e7f5ff;
+    background:rgba(255,255,255,.12);
+    font-size:9px;
+    font-weight:800;
+    letter-spacing:1px;
+}
+
+.welcome h2 {
+    margin-bottom:10px;
+    font:800 clamp(22px,3vw,29px) "Manrope",sans-serif;
+}
+
+.welcome p {
+    max-width:520px;
+    color:#e4edff;
+    font-size:12px;
+    line-height:1.8;
+}
+
+.welcome-symbol {
+    width:112px;
+    height:112px;
+    display:grid;
+    place-items:center;
+    flex:0 0 auto;
+    margin-right:24px;
+    border:1px solid rgba(255,255,255,.25);
+    border-radius:30px;
+    background:rgba(255,255,255,.13);
+    font-size:53px;
+    transform:rotate(5deg);
+}
+
+.section-heading {
+    display:flex;
+    align-items:end;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:15px;
+}
+
+.section-heading h2 {
+    font:800 16px "Manrope",sans-serif;
+}
+
+.section-heading p {
+    margin-top:5px;
+    color:var(--muted);
+    font-size:11px;
+}
+
+.section-kicker {
+    color:#98a2b8;
+    font-size:10px;
+    font-weight:700;
+}
+
+.stats {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:17px;
+    margin-bottom:31px;
+}
+
+.stat-card {
+    position:relative;
+    overflow:hidden;
+    min-height:160px;
+    padding:20px 21px;
+    border:1px solid var(--line);
+    border-radius:17px;
+    background:white;
+    box-shadow:0 7px 22px rgba(25,39,82,.035);
+    transition:.2s;
+}
+
+.stat-card:hover {
+    transform:translateY(-4px);
+    box-shadow:0 14px 38px rgba(25,39,82,.07);
+}
+
+.stat-card::after {
+    position:absolute;
+    right:-26px;
+    bottom:-42px;
+    width:105px;
+    height:105px;
+    border-radius:50%;
+    background:var(--orb);
+    content:"";
+    opacity:.45;
+}
+
+.blue-card {
+    --orb:#dce6ff;
+    --tone:#4361ee;
+    --tint:#edf1ff;
+}
+
+.green-card {
+    --orb:#d5f7ed;
+    --tone:#16a47b;
+    --tint:#e8faf4;
+}
+
+.purple-card {
+    --orb:#eee1ff;
+    --tone:#8755d8;
+    --tint:#f4edff;
+}
+
+.stat-top {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+}
+
+.stat-label {
+    color:#7c879f;
+    font-size:9px;
+    font-weight:800;
+    letter-spacing:1.15px;
+}
+
+.stat-icon {
+    width:42px;
+    height:42px;
+    display:grid;
+    place-items:center;
+    border-radius:13px;
+    color:var(--tone);
+    background:var(--tint);
+    font-size:20px;
+}
+
+.stat-number {
+    margin-top:17px;
+    color:#1b2747;
+    font:800 31px "Manrope",sans-serif;
+}
+
+.stat-description {
+    margin-top:3px;
+    color:#929bb0;
+    font-size:10px;
+}
+
+.quick-section {
+    margin-top:3px;
+}
+
+.quick-grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:15px;
+}
+
+.quick-card {
+    position:relative;
+    display:flex;
+    align-items:flex-start;
+    gap:15px;
+    min-height:126px;
+    padding:19px;
+    border:1px solid var(--line);
+    border-radius:16px;
+    color:var(--ink);
+    background:white;
+    text-decoration:none;
+    box-shadow:0 6px 20px rgba(25,39,82,.03);
+    transition:.2s;
+}
+
+.quick-card:hover {
+    transform:translateY(-3px);
+    border-color:#d6defc;
+    box-shadow:0 14px 38px rgba(25,39,82,.07);
+}
+
+.quick-icon {
+    width:45px;
+    height:45px;
+    display:grid;
+    place-items:center;
+    flex:0 0 auto;
+    border-radius:14px;
+    color:#4361ee;
+    background:#edf1ff;
+    font-size:21px;
+}
+
+.quick-card:nth-child(2) .quick-icon {
+    color:#139b78;
+    background:#e8faf4;
+}
+
+.quick-card:nth-child(3) .quick-icon {
+    color:#8755d8;
+    background:#f4edff;
+}
+
+.quick-card:nth-child(4) .quick-icon {
+    color:#d18a24;
+    background:#fff5e5;
+}
+
+.quick-copy {
+    min-width:0;
+}
+
+.quick-copy h3 {
+    margin:2px 0 6px;
+    font:800 13px "Manrope",sans-serif;
+}
+
+.quick-copy p {
+    color:var(--muted);
+    font-size:10px;
+    line-height:1.65;
+}
+
+.quick-link {
+    display:inline-block;
+    margin-top:10px;
+    color:var(--blue);
+    font-size:10px;
+    font-weight:800;
+}
+
+.arrow {
+    margin-left:auto;
+    color:#a5aec1;
+    font-size:18px;
+}
+
+.footer {
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    margin-top:32px;
+    padding:17px 2px 5px;
+    border-top:1px solid var(--line);
+    color:#9aa3b5;
+    font-size:10px;
+}
+
+@media(max-width:1050px) {
+    .main {
+        padding-right:25px;
+        padding-left:25px;
+    }
+    .stats {
+        gap:12px;
+    }
+    .stat-card {
+        padding:17px;
+    }
+    .welcome-symbol {
+        margin-right:0;
+    }
+}
+
+@media(max-width:780px) {
+    .sidebar {
+        width:76px;
+        padding:22px 10px 16px;
+    }
+    .brand {
+        justify-content:center;
+        padding:3px 0 28px;
+    }
+    .brand-copy,
+    .menu-label,
+    .menu-text,
+    .school-note {
+        display:none;
+    }
+    .menu a {
+        justify-content:center;
+        padding:0;
+    }
+    .main {
+        width:calc(100% - 76px);
+        margin-left:76px;
+        padding:25px 20px;
+    }
+    .stats {
+        grid-template-columns:1fr;
+    }
+    .stat-card {
+        min-height:135px;
+    }
+}
+
+@media(max-width:560px) {
+    .main {
+        padding:20px 14px;
+    }
+    .topbar {
+        align-items:flex-start;
+    }
+    .topbar-subtitle {
+        max-width:220px;
+        line-height:1.5;
+    }
+    .profile {
+        padding:7px;
+    }
+    .profile-copy {
+        display:none;
+    }
+    .welcome {
+        min-height:185px;
+        padding:25px 21px;
+        border-radius:18px;
+    }
+    .welcome-symbol {
+        display:none;
+    }
+    .welcome h2 {
+        font-size:22px;
+    }
+    .quick-grid {
+        grid-template-columns:1fr;
+    }
+    .section-heading {
+        align-items:flex-start;
+        flex-direction:column;
+    }
+    .footer {
+        flex-direction:column;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-mark">B</div>
+            <div class="brand-copy">
+                <div class="brand-name">BERNANOTAS</div>
+                <span class="brand-caption">PLATAFORMA ACADÉMICA</span>
+            </div>
+        </div>
+
+        <div class="menu-label">MENÚ PRINCIPAL</div>
+
+        <nav class="menu" aria-label="Navegación principal">
+
+            <a href="/" class="active">
+                <span class="menu-icon">⌂</span>
+                <span class="menu-text">Panel principal</span>
+            </a>
+
+            <a href="/admin/academico/curso/">
+                <span class="menu-icon">▦</span>
+                <span class="menu-text">Cursos</span>
+            </a>
+
+            <a href="/admin/academico/estudiante/">
+                <span class="menu-icon">♙</span>
+                <span class="menu-text">Estudiantes</span>
+            </a>
+
+            <a href="/admin/academico/asignatura/">
+                <span class="menu-icon">▤</span>
+                <span class="menu-text">Asignaturas</span>
+            </a>
+
+            <a href="/admin/academico/calificacion/">
+                <span class="menu-icon">▣</span>
+                <span class="menu-text">Calificaciones</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="school-note">
+                <strong>BERNANOTAS</strong>
+                <span>Organización y seguimiento de la información académica.</span>
+            </div>
+        </div>
+
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <div class="eyebrow">INSTITUCIÓN EDUCATIVA</div>
+                <h1>Panel principal</h1>
+                <p class="topbar-subtitle">
+                    Gestiona la información académica desde un solo lugar.
+                </p>
+            </div>
+
+            <div class="profile">
+                <div class="avatar">A</div>
+                <div class="profile-copy">
+                    <strong>Administrador</strong>
+                    <small>Gestión académica</small>
+                </div>
+            </div>
+        </header>
+
+        <section class="welcome">
+            <div class="welcome-content">
+                <span class="welcome-tag">✦ TU ESPACIO DE GESTIÓN ESCOLAR</span>
+
+                <h2>¡Bienvenido a BERNANOTAS!</h2>
+
+                <p>
+                    Una plataforma para organizar y consultar la información académica
+                    de manera sencilla. Administra cursos, estudiantes, asignaturas
+                    y calificaciones desde un mismo espacio.
+                </p>
+            </div>
+
+            <div class="welcome-symbol" aria-hidden="true">🎓</div>
+        </section>
+
+        <section aria-labelledby="summary-title">
+
+            <div class="section-heading">
+                <div>
+                    <h2 id="summary-title">Resumen académico</h2>
+                    <p>Vista general de los registros de la institución.</p>
+                </div>
+                <span class="section-kicker">DATOS DEL SISTEMA</span>
+            </div>
+
+            <div class="stats">
+
+                <article class="stat-card blue-card">
+                    <div class="stat-top">
+                        <span class="stat-label">TOTAL DE CURSOS</span>
+                        <span class="stat-icon">▦</span>
+                    </div>
+
+                    <div class="stat-number">
+                        {{ total_cursos|default:"0" }}
+                    </div>
+
+                    <p class="stat-description">
+                        Cursos registrados en el sistema
+                    </p>
+                </article>
+
+                <article class="stat-card green-card">
+                    <div class="stat-top">
+                        <span class="stat-label">TOTAL DE ESTUDIANTES</span>
+                        <span class="stat-icon">♙</span>
+                    </div>
+
+                    <div class="stat-number">
+                        {{ total_estudiantes|default:"0" }}
+                    </div>
+
+                    <p class="stat-description">
+                        Estudiantes registrados
+                    </p>
+                </article>
+
+                <article class="stat-card purple-card">
+                    <div class="stat-top">
+                        <span class="stat-label">TOTAL DE ASIGNATURAS</span>
+                        <span class="stat-icon">▤</span>
+                    </div>
+
+                    <div class="stat-number">
+                        {{ total_asignaturas|default:"0" }}
+                    </div>
+
+                    <p class="stat-description">
+                        Asignaturas disponibles
+                    </p>
+                </article>
+
+            </div>
+        </section>
+
+        <section class="quick-section" aria-labelledby="quick-title">
+
+            <div class="section-heading">
+                <div>
+                    <h2 id="quick-title">Accesos rápidos</h2>
+                    <p>Entra directamente al módulo que necesitas administrar.</p>
+                </div>
+            </div>
+
+            <div class="quick-grid">
+
+                <a href="/admin/academico/curso/" class="quick-card">
+                    <span class="quick-icon">▦</span>
+                    <span class="quick-copy">
+                        <h3>Gestión de cursos</h3>
+                        <p>Consulta y administra los cursos de la institución educativa.</p>
+                        <span class="quick-link">Administrar cursos →</span>
+                    </span>
+                    <span class="arrow">›</span>
+                </a>
+
+                <a href="/admin/academico/estudiante/" class="quick-card">
+                    <span class="quick-icon">♙</span>
+                    <span class="quick-copy">
+                        <h3>Gestión de estudiantes</h3>
+                        <p>Registra y consulta la información de los estudiantes.</p>
+                        <span class="quick-link">Administrar estudiantes →</span>
+                    </span>
+                    <span class="arrow">›</span>
+                </a>
+
+                <a href="/admin/academico/asignatura/" class="quick-card">
+                    <span class="quick-icon">▤</span>
+                    <span class="quick-copy">
+                        <h3>Gestión de asignaturas</h3>
+                        <p>Organiza las materias y su información académica.</p>
+                        <span class="quick-link">Administrar asignaturas →</span>
+                    </span>
+                    <span class="arrow">›</span>
+                </a>
+
+                <a href="/admin/academico/calificacion/" class="quick-card">
+                    <span class="quick-icon">▣</span>
+                    <span class="quick-copy">
+                        <h3>Gestión de calificaciones</h3>
+                        <p>Accede al módulo para administrar los registros de notas.</p>
+                        <span class="quick-link">Administrar calificaciones →</span>
+                    </span>
+                    <span class="arrow">›</span>
+                </a>
+
+            </div>
+        </section>
+
+        <footer class="footer">
+            <span>© 2026 BERNANOTAS · Plataforma de gestión académica</span>
+            <span>Organización · Seguimiento · Aprendizaje</span>
+        </footer>
+
+    </main>
+</div>
+</body>
+</html>

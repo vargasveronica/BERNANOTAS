@@ -1,0 +1,1067 @@
+﻿---
+---
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EstadÃ­sticas | BERNANOTAS</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f6f4fc;
+      color: #263449;
+    }
+
+    .app { display: flex; min-height: 100vh; }
+
+    .sidebar {
+      width: 245px;
+      min-width: 245px;
+      background: #fff;
+      border-right: 1px solid #eeeaf6;
+      padding: 25px 16px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 8px 35px;
+    }
+
+    .brand-icon {
+      width: 43px;
+      height: 43px;
+      display: grid;
+      place-items: center;
+      background: #eee8ff;
+      color: #7656c7;
+      border-radius: 12px;
+      font-size: 23px;
+      font-weight: bold;
+    }
+
+    .brand h2 { margin: 0 0 5px; font-size: 17px; color: #6245a6; }
+    .brand small { color: #9991ad; font-size: 11px; }
+
+    .menu-label {
+      color: #aaa3b8;
+      font-size: 10px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      padding: 0 12px 12px;
+    }
+
+    nav { display: grid; gap: 7px; }
+
+    nav a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px;
+      border-radius: 10px;
+      color: #77728b;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: bold;
+      transition: .2s;
+    }
+
+    nav a:hover, nav a.active {
+      background: #eee8ff;
+      color: #7253bd;
+    }
+
+    .sidebar-bottom { margin-top: auto; padding: 20px 7px 0; }
+
+    .sidebar-note {
+      background: #f6f2ff;
+      border: 1px solid #e9e1ff;
+      padding: 15px;
+      border-radius: 12px;
+    }
+
+    .sidebar-note strong { font-size: 12px; color: #6245a6; }
+    .sidebar-note p { font-size: 11px; color: #89809f; line-height: 1.5; }
+
+    .main { flex: 1; min-width: 0; padding: 30px; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .topbar h1 { margin: 0 0 7px; font-size: 26px; color: #43336d; }
+    .topbar p { margin: 0; color: #918aa4; font-size: 13px; }
+
+    .period {
+      background: white;
+      border: 1px solid #ebe5f5;
+      padding: 12px 15px;
+      border-radius: 10px;
+      color: #68548f;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .welcome {
+      padding: 27px 30px;
+      border-radius: 17px;
+      background: linear-gradient(110deg, #e9ddff, #e0edff);
+      margin-bottom: 23px;
+    }
+
+    .welcome small {
+      color: #8065b9;
+      font-size: 10px;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+
+    .welcome h2 { color: #514078; font-size: 22px; margin: 12px 0 8px; }
+    .welcome p { color: #7d7497; font-size: 13px; margin: 0; line-height: 1.6; }
+
+    .connection {
+      display: block;
+      padding: 12px 15px;
+      border-radius: 9px;
+      font-size: 12px;
+      margin-bottom: 22px;
+      background: #fff4d9;
+      color: #92630b;
+    }
+
+    .connection.connected { background: #e1f6e9; color: #207447; }
+    .connection.error { background: #fee8e8; color: #a33333; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      background: white;
+      border: 1px solid #eeeaf5;
+      border-radius: 14px;
+      padding: 19px;
+      box-shadow: 0 3px 10px rgba(60, 40, 100, .03);
+    }
+
+    .stat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .stat-icon {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      font-size: 20px;
+    }
+
+    .purple { background: #eee7ff; color: #7954c6; }
+    .blue { background: #e1efff; color: #3479c9; }
+    .green { background: #e0f6e9; color: #26945a; }
+    .pink { background: #ffe7f1; color: #cf5b91; }
+
+    .stat-label { color: #9290a3; font-size: 12px; }
+    .stat-card h2 { margin: 0 0 6px; font-size: 27px; color: #44376d; }
+    .stat-card p { margin: 0; font-size: 11px; color: #a09aaf; }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 19px;
+      margin-bottom: 20px;
+    }
+
+    .panel {
+      background: white;
+      border: 1px solid #eeeaf5;
+      border-radius: 15px;
+      padding: 23px;
+      margin-bottom: 20px;
+      box-shadow: 0 3px 10px rgba(60, 40, 100, .025);
+      min-width: 0;
+    }
+
+    .panel-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .panel-heading h2 { margin: 0 0 6px; font-size: 16px; color: #514078; }
+    .panel-heading p { margin: 0; color: #a09aaf; font-size: 11px; }
+
+    .panel-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: #f2edff;
+      color: #7656bd;
+      font-size: 18px;
+    }
+
+    .chart-list { display: grid; gap: 19px; }
+
+    .chart-item { display: grid; gap: 8px; }
+
+    .chart-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: #68617c;
+    }
+
+    .chart-label strong { color: #514078; }
+
+    .bar-bg {
+      height: 11px;
+      background: #f0edf5;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .bar {
+      height: 100%;
+      width: 0;
+      border-radius: 20px;
+      transition: width .5s;
+      background: linear-gradient(90deg, #9b7be1, #c0a8f4);
+    }
+
+    .bar.blue-bar { background: linear-gradient(90deg, #68a6ed, #a2ccfa); }
+    .bar.green-bar { background: linear-gradient(90deg, #54bd83, #a2e1bb); }
+    .bar.pink-bar { background: linear-gradient(90deg, #e58bb5, #f4b8d2); }
+
+    .attendance-summary {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .donut {
+      width: 155px;
+      height: 155px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: conic-gradient(#53bd82 0deg, #e9e5ef 0deg);
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .donut::before {
+      content: "";
+      width: 110px;
+      height: 110px;
+      background: white;
+      border-radius: 50%;
+      position: absolute;
+    }
+
+    .donut-content { position: relative; text-align: center; }
+    .donut-content strong { display: block; font-size: 25px; color: #493c70; }
+    .donut-content span { font-size: 10px; color: #9992a9; }
+
+    .legend { flex: 1; min-width: 140px; display: grid; gap: 13px; }
+
+    .legend-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      font-size: 12px;
+      color: #777187;
+    }
+
+    .legend-name { display: flex; align-items: center; gap: 8px; }
+
+    .dot { width: 9px; height: 9px; border-radius: 50%; }
+    .dot-present { background: #53bd82; }
+    .dot-absent { background: #ef7777; }
+    .dot-late { background: #efa34d; }
+    .dot-justified { background: #76a9e9; }
+
+    .filter {
+      border: 1px solid #e8e1f1;
+      background: white;
+      border-radius: 8px;
+      padding: 9px 12px;
+      color: #66577e;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+
+    table { width: 100%; border-collapse: collapse; min-width: 550px; }
+
+    th {
+      text-align: left;
+      padding: 13px 12px;
+      background: #faf8fd;
+      color: #938ba4;
+      font-size: 11px;
+    }
+
+    td {
+      padding: 14px 12px;
+      border-bottom: 1px solid #f0edf5;
+      font-size: 12px;
+      color: #68617c;
+    }
+
+    td strong { color: #514078; }
+
+    .grade-pill {
+      display: inline-block;
+      border-radius: 20px;
+      padding: 6px 10px;
+      background: #eee8ff;
+      color: #7656bd;
+      font-weight: bold;
+      font-size: 11px;
+    }
+
+    .empty { text-align: center; padding: 25px; color: #aaa3b8; }
+
+    .note {
+      font-size: 11px;
+      color: #a19bad;
+      margin-top: 13px;
+      line-height: 1.5;
+    }
+
+    .refresh {
+      border: 0;
+      background: #eee8ff;
+      color: #7152b7;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .refresh:hover { background: #e2d8ff; }
+
+    footer {
+      text-align: center;
+      padding: 20px 0 5px;
+      color: #aaa3b8;
+      font-size: 11px;
+    }
+
+    @media(max-width: 1100px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .grid-main { grid-template-columns: 1fr; }
+    }
+
+    @media(max-width: 700px) {
+      .app { display: block; }
+      .sidebar { width: 100%; min-width: 0; padding: 15px; }
+      .brand { padding-bottom: 15px; }
+      .menu-label, .sidebar-bottom { display: none; }
+      nav { display: flex; overflow-x: auto; }
+      nav a { flex-shrink: 0; padding: 10px; font-size: 11px; }
+      .main { padding: 18px 12px; }
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .topbar h1 { font-size: 22px; }
+      .stats { gap: 9px; }
+      .stat-card { padding: 13px; }
+      .stat-card h2 { font-size: 22px; }
+      .stat-label { font-size: 10px; }
+      .panel { padding: 16px 12px; }
+      .attendance-summary { justify-content: center; }
+    }
+  </style>
+  <script is:inline src="/auth-guard.js"></script>
+<script is:inline>
+/* BERNANOTAS_SESSION_FETCH */
+(function () {
+  const fetchOriginal = window.fetch.bind(window);
+
+  window.fetch = function (recurso, opciones) {
+    const configuracion = opciones || {};
+    return fetchOriginal(recurso, {
+      ...configuracion,
+      credentials: configuracion.credentials || "include"
+    });
+  };
+})();
+</script></head>
+
+<body>
+  <div class="app">
+
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">B</div>
+        <div>
+          <h2>BERNANOTAS</h2>
+          <small>Rendimiento AcadÃ©mico</small>
+        </div>
+      </div>
+
+      <div class="menu-label">MENÃš PRINCIPAL</div>
+
+      <nav>
+        <a href="/">âŒ‚ <span>Inicio</span></a>
+        <a href="/estudiantes">â™™ <span>Estudiantes</span></a>
+        <a href="/profesores">â™§ <span>Profesores</span></a>
+        <a href="/cursos">â–¤ <span>Cursos</span></a>
+        <a href="/asignaturas">â–£ <span>Asignaturas</span></a>
+        <a href="/calificaciones">â–¥ <span>Calificaciones</span></a>
+        <a href="/asistencia">â—· <span>Asistencia</span></a>
+        <a href="/estadisticas" class="active">â–¥ <span>EstadÃ­sticas</span></a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-note">
+          <strong>BERNANOTAS</strong>
+          <p>InformaciÃ³n acadÃ©mica para una mejor gestiÃ³n institucional.</p>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+
+      <header class="topbar">
+        <div>
+          <h1>EstadÃ­sticas acadÃ©micas</h1>
+          <p>Panel de anÃ¡lisis y seguimiento del rendimiento institucional.</p>
+        </div>
+
+        <div class="period">AÃ‘O LECTIVO 2026â€“2027</div>
+      </header>
+
+      <section class="welcome">
+        <small>SISTEMA DE ANÃLISIS ACADÃ‰MICO</small>
+        <h2>Â¡Bienvenido al panel de estadÃ­sticas! ðŸ“Š</h2>
+        <p>Consulta los indicadores de estudiantes, cursos, asistencia y rendimiento acadÃ©mico de EducaciÃ³n General BÃ¡sica Superior.</p>
+      </section>
+
+      <div id="connectionStatus" class="connection">
+        Conectando con la base de datos...
+      </div>
+
+      <section class="stats">
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Estudiantes registrados</span>
+            <div class="stat-icon purple">â™™</div>
+          </div>
+          <h2 id="totalStudents">â€”</h2>
+          <p>MatrÃ­cula institucional</p>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Cursos registrados</span>
+            <div class="stat-icon blue">â–¤</div>
+          </div>
+          <h2 id="totalCourses">â€”</h2>
+          <p>Octavo, Noveno y DÃ©cimo</p>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Docentes registrados</span>
+            <div class="stat-icon green">â™§</div>
+          </div>
+          <h2 id="totalTeachers">â€”</h2>
+          <p>Personal docente</p>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Promedio institucional</span>
+            <div class="stat-icon pink">â˜…</div>
+          </div>
+          <h2 id="institutionalAverage">â€”</h2>
+          <p>Escala de calificaciÃ³n sobre 10</p>
+        </article>
+
+      </section>
+
+      <div class="grid-main">
+
+        <section class="panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Estudiantes por curso</h2>
+              <p>DistribuciÃ³n de la matrÃ­cula institucional.</p>
+            </div>
+            <div class="panel-icon">â–¥</div>
+          </div>
+
+          <div id="courseChart" class="chart-list">
+            <div class="empty">Cargando informaciÃ³n...</div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Resumen de asistencia</h2>
+              <p>DistribuciÃ³n de los registros disponibles.</p>
+            </div>
+            <div class="panel-icon">âœ“</div>
+          </div>
+
+          <div class="attendance-summary">
+            <div class="donut" id="attendanceDonut">
+              <div class="donut-content">
+                <strong id="attendancePercentage">0%</strong>
+                <span>Presentes</span>
+              </div>
+            </div>
+
+            <div class="legend">
+              <div class="legend-item">
+                <span class="legend-name"><i class="dot dot-present"></i>Presentes</span>
+                <strong id="presentCount">0</strong>
+              </div>
+
+              <div class="legend-item">
+                <span class="legend-name"><i class="dot dot-absent"></i>Ausentes</span>
+                <strong id="absentCount">0</strong>
+              </div>
+
+              <div class="legend-item">
+                <span class="legend-name"><i class="dot dot-late"></i>Atrasados</span>
+                <strong id="lateCount">0</strong>
+              </div>
+
+              <div class="legend-item">
+                <span class="legend-name"><i class="dot dot-justified"></i>Justificados</span>
+                <strong id="justifiedCount">0</strong>
+              </div>
+            </div>
+          </div>
+
+          <p class="note" id="attendanceNote">
+            Se mostrarÃ¡n los resultados de los registros de asistencia guardados.
+          </p>
+        </section>
+
+      </div>
+
+      <div class="grid-main">
+
+        <section class="panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Rendimiento por perÃ­odo</h2>
+              <p>Promedio de calificaciones registradas en cada perÃ­odo.</p>
+            </div>
+            <div class="panel-icon">â˜…</div>
+          </div>
+
+          <div id="periodChart" class="chart-list">
+            <div class="empty">Cargando calificaciones...</div>
+          </div>
+
+          <p class="note">Los promedios se calculan a partir de las calificaciones disponibles en Django.</p>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Indicadores generales</h2>
+              <p>Resumen de los datos registrados.</p>
+            </div>
+            <div class="panel-icon">â—ˆ</div>
+          </div>
+
+          <div class="chart-list">
+            <div class="chart-item">
+              <div class="chart-label">
+                <span>Asignaturas registradas</span>
+                <strong id="totalSubjects">â€”</strong>
+              </div>
+            </div>
+
+            <div class="chart-item">
+              <div class="chart-label">
+                <span>Registros de calificaciones</span>
+                <strong id="totalGrades">â€”</strong>
+              </div>
+            </div>
+
+            <div class="chart-item">
+              <div class="chart-label">
+                <span>Registros de asistencia</span>
+                <strong id="totalAttendances">â€”</strong>
+              </div>
+            </div>
+
+            <div class="chart-item">
+              <div class="chart-label">
+                <span>Estudiantes activos</span>
+                <strong id="activeStudents">â€”</strong>
+              </div>
+            </div>
+          </div>
+
+          <p class="note">Estos indicadores corresponden a los datos recuperados de la API institucional.</p>
+        </section>
+
+      </div>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Resumen acadÃ©mico por curso</h2>
+            <p>Cantidad de estudiantes y promedio de calificaciones.</p>
+          </div>
+
+          <button class="refresh" id="refreshButton" type="button">
+            â†» Actualizar datos
+          </button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Curso y paralelo</th>
+                <th>Estudiantes</th>
+                <th>Promedio acadÃ©mico</th>
+                <th>Calificaciones</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+
+            <tbody id="courseTable">
+              <tr>
+                <td colspan="5" class="empty">Cargando informaciÃ³n...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer>
+        BERNANOTAS Â© 2026â€“2027 | Sistema de gestiÃ³n acadÃ©mica
+      </footer>
+
+    </main>
+  </div>
+
+  <script is:inline>
+    "use strict";
+
+    const API = "http://localhost:8000/api";
+
+    let courses = [];
+    let students = [];
+    let teachers = [];
+    let subjects = [];
+    let grades = [];
+    let attendances = [];
+
+    function getResults(data) {
+      if (Array.isArray(data)) return data;
+      if (Array.isArray(data?.results)) return data.results;
+      return [];
+    }
+
+    async function getAPI(endpoint) {
+      const response = await fetch(`${API}/${endpoint}/`);
+
+      if (!response.ok) {
+        throw new Error(`${endpoint}: HTTP ${response.status}`);
+      }
+
+      return await response.json();
+    }
+
+    async function getOptionalAPI(endpoints) {
+      for (const endpoint of endpoints) {
+        try {
+          return await getAPI(endpoint);
+        } catch (error) {
+          console.warn(`No se pudo consultar ${endpoint}:`, error.message);
+        }
+      }
+
+      return [];
+    }
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      })[char]);
+    }
+
+    function getCourseId(student) {
+      if (student?.curso && typeof student.curso === "object") {
+        return student.curso.id;
+      }
+      return student?.curso;
+    }
+
+    function getGradeStudentId(grade) {
+      if (grade?.estudiante && typeof grade.estudiante === "object") {
+        return grade.estudiante.id;
+      }
+      return grade?.estudiante;
+    }
+
+    function getCourseName(course) {
+      const levels = {
+        "8vo": "Octavo",
+        "9no": "Noveno",
+        "10mo": "DÃ©cimo"
+      };
+
+      const level = String(course?.nivel || "");
+      return `${levels[level.toLowerCase()] || level} ${course?.paralelo || ""}`.trim();
+    }
+
+    function getGradeValue(grade) {
+      const value = Number(grade?.nota);
+      return Number.isFinite(value) ? value : null;
+    }
+
+    function average(values) {
+      const valid = values.filter(value =>
+        Number.isFinite(value)
+      );
+
+      if (!valid.length) return null;
+
+      return valid.reduce((sum, value) => sum + value, 0) / valid.length;
+    }
+
+    function formatAverage(value) {
+      return value === null ? "Sin notas" : `${value.toFixed(2)} / 10`;
+    }
+
+    function setText(id, value) {
+      const element = document.getElementById(id);
+      if (element) element.textContent = String(value);
+    }
+
+    function renderCourseChart() {
+      const container = document.getElementById("courseChart");
+
+      if (!courses.length) {
+        container.innerHTML = '<div class="empty">No hay cursos registrados.</div>';
+        return;
+      }
+
+      const data = courses.map(course => ({
+        name: getCourseName(course),
+        total: students.filter(student =>
+          String(getCourseId(student)) === String(course.id) &&
+          student.activo !== false
+        ).length
+      }));
+
+      const maximum = Math.max(...data.map(item => item.total), 1);
+
+      const colors = ["", "blue-bar", "green-bar", "pink-bar", ""];
+
+      container.innerHTML = data.map((item, index) => `
+        <div class="chart-item">
+          <div class="chart-label">
+            <span>${escapeHTML(item.name)}</span>
+            <strong>${item.total} estudiantes</strong>
+          </div>
+          <div class="bar-bg">
+            <div class="bar ${colors[index % colors.length]}"
+              style="width:${(item.total / maximum) * 100}%">
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderAttendance() {
+      const totals = {
+        Presente: 0,
+        Ausente: 0,
+        Atrasado: 0,
+        Justificado: 0
+      };
+
+      attendances.forEach(record => {
+        const status = String(record.estado || "");
+        if (Object.prototype.hasOwnProperty.call(totals, status)) {
+          totals[status]++;
+        }
+      });
+
+      const total = Object.values(totals).reduce((a, b) => a + b, 0);
+
+      const percentage = total
+        ? Math.round((totals.Presente / total) * 100)
+        : 0;
+
+      const presentDegrees = total
+        ? (totals.Presente / total) * 360
+        : 0;
+
+      const absentDegrees = total
+        ? (totals.Ausente / total) * 360
+        : 0;
+
+      const lateDegrees = total
+        ? (totals.Atrasado / total) * 360
+        : 0;
+
+      const justifiedDegrees = total
+        ? (totals.Justificado / total) * 360
+        : 0;
+
+      const endPresent = presentDegrees;
+      const endAbsent = endPresent + absentDegrees;
+      const endLate = endAbsent + lateDegrees;
+      const endJustified = endLate + justifiedDegrees;
+
+      document.getElementById("attendanceDonut").style.background =
+        total
+          ? `conic-gradient(
+              #53bd82 0deg ${endPresent}deg,
+              #ef7777 ${endPresent}deg ${endAbsent}deg,
+              #efa34d ${endAbsent}deg ${endLate}deg,
+              #76a9e9 ${endLate}deg ${endJustified}deg
+            )`
+          : "#e9e5ef";
+
+      setText("attendancePercentage", `${percentage}%`);
+      setText("presentCount", totals.Presente);
+      setText("absentCount", totals.Ausente);
+      setText("lateCount", totals.Atrasado);
+      setText("justifiedCount", totals.Justificado);
+
+      setText(
+        "attendanceNote",
+        total
+          ? `Se analizaron ${total} registros de asistencia guardados.`
+          : "TodavÃ­a no existen registros de asistencia guardados."
+      );
+    }
+
+    function renderPeriodChart() {
+      const container = document.getElementById("periodChart");
+
+      const periods = [
+        { id: "1", name: "Primer perÃ­odo", color: "" },
+        { id: "2", name: "Segundo perÃ­odo", color: "blue-bar" },
+        { id: "3", name: "Tercer perÃ­odo", color: "pink-bar" }
+      ];
+
+      const data = periods.map(period => {
+        const values = grades
+          .filter(grade => String(grade.periodo) === period.id)
+          .map(getGradeValue)
+          .filter(value => value !== null);
+
+        return {
+          ...period,
+          average: average(values),
+          count: values.length
+        };
+      });
+
+      container.innerHTML = data.map(item => `
+        <div class="chart-item">
+          <div class="chart-label">
+            <span>${item.name}</span>
+            <strong>${item.average === null ? "Sin notas" : item.average.toFixed(2) + " / 10"}</strong>
+          </div>
+          <div class="bar-bg">
+            <div class="bar ${item.color}"
+              style="width:${item.average === null ? 0 : Math.max(0, Math.min(100, item.average * 10))}%">
+            </div>
+          </div>
+          <span style="font-size:10px;color:#aaa3b8">${item.count} calificaciones</span>
+        </div>
+      `).join("");
+    }
+
+    function renderCourseTable() {
+      const table = document.getElementById("courseTable");
+
+      if (!courses.length) {
+        table.innerHTML = '<tr><td colspan="5" class="empty">No existen cursos registrados.</td></tr>';
+        return;
+      }
+
+      table.innerHTML = courses.map(course => {
+        const courseStudents = students.filter(student =>
+          String(getCourseId(student)) === String(course.id) &&
+          student.activo !== false
+        );
+
+        const studentIds = courseStudents.map(student => String(student.id));
+
+        const courseGrades = grades.filter(grade =>
+          studentIds.includes(String(getGradeStudentId(grade)))
+        );
+
+        const courseAverage = average(
+          courseGrades.map(getGradeValue).filter(value => value !== null)
+        );
+
+        const status = courseGrades.length
+          ? "Con calificaciones"
+          : "Pendiente de notas";
+
+        return `
+          <tr>
+            <td><strong>${escapeHTML(getCourseName(course))}</strong></td>
+            <td>${courseStudents.length}</td>
+            <td>${formatAverage(courseAverage)}</td>
+            <td>${courseGrades.length}</td>
+            <td><span class="grade-pill">${status}</span></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderStatistics() {
+      const activeStudents = students.filter(student =>
+        student.activo !== false
+      );
+
+      const validGrades = grades
+        .map(getGradeValue)
+        .filter(value => value !== null);
+
+      const institutionAverage = average(validGrades);
+
+      setText("totalStudents", students.length);
+      setText("totalCourses", courses.length);
+      setText("totalTeachers", teachers.length);
+      setText("institutionalAverage", institutionAverage === null
+        ? "Sin notas"
+        : institutionAverage.toFixed(2));
+
+      setText("totalSubjects", subjects.length);
+      setText("totalGrades", grades.length);
+      setText("totalAttendances", attendances.length);
+      setText("activeStudents", activeStudents.length);
+
+      renderCourseChart();
+      renderAttendance();
+      renderPeriodChart();
+      renderCourseTable();
+    }
+
+    async function loadStatistics() {
+      const connection = document.getElementById("connectionStatus");
+      const refreshButton = document.getElementById("refreshButton");
+
+      refreshButton.disabled = true;
+      refreshButton.textContent = "Cargando...";
+
+      connection.className = "connection";
+      connection.textContent = "Consultando la base de datos de BERNANOTAS...";
+
+      try {
+        const results = await Promise.allSettled([
+          getAPI("cursos"),
+          getAPI("estudiantes"),
+          getOptionalAPI(["docentes", "profesores"]),
+          getAPI("asignaturas"),
+          getAPI("calificaciones"),
+          getAPI("asistencias")
+        ]);
+
+        const names = [
+          "cursos",
+          "estudiantes",
+          "docentes",
+          "asignaturas",
+          "calificaciones",
+          "asistencias"
+        ];
+
+        const data = results.map((result, index) => {
+          if (result.status === "fulfilled") {
+            return getResults(result.value);
+          }
+
+          console.error(`Error cargando ${names[index]}:`, result.reason);
+          return [];
+        });
+
+        courses = data[0];
+        students = data[1];
+        teachers = data[2];
+        subjects = data[3];
+        grades = data[4];
+        attendances = data[5];
+
+        renderStatistics();
+
+        const failures = results.filter(
+          result => result.status === "rejected"
+        ).length;
+
+        if (failures === 0) {
+          connection.className = "connection connected";
+          connection.textContent =
+            "âœ“ ConexiÃ³n correcta: informaciÃ³n recibida desde Django.";
+        } else {
+          connection.className = "connection error";
+          connection.textContent =
+            `Se cargaron los datos disponibles, pero ${failures} consultas presentaron errores. Revisa la consola de Visual Studio Code.`;
+        }
+
+      } catch (error) {
+        console.error("Error general:", error);
+
+        connection.className = "connection error";
+        connection.textContent =
+          "No se pudo conectar con Django. Comprueba que el servidor estÃ© activo.";
+
+      } finally {
+        refreshButton.disabled = false;
+        refreshButton.textContent = "â†» Actualizar datos";
+      }
+    }
+
+    document.getElementById("refreshButton")
+      .addEventListener("click", loadStatistics);
+
+    loadStatistics();
+  </script>
+
+</body>
+</html>
+

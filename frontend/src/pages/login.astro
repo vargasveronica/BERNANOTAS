@@ -1,0 +1,471 @@
+﻿
+---
+---
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#7655b5" />
+  <title>Iniciar sesiÃ³n | BERNANOTAS</title>
+<script is:inline>
+/* BERNANOTAS_SESSION_FETCH */
+(function () {
+  const fetchOriginal = window.fetch.bind(window);
+
+  window.fetch = function (recurso, opciones) {
+    const configuracion = opciones || {};
+    return fetchOriginal(recurso, {
+      ...configuracion,
+      credentials: configuracion.credentials || "include"
+    });
+  };
+})();
+</script></head>
+
+<body>
+  <main class="contenedor">
+    <section class="panel">
+      <div class="marca">
+        <div class="logo">B</div>
+        <h1>BERNANOTAS</h1>
+        <p>Sistema de GestiÃ³n AcadÃ©mica</p>
+      </div>
+
+      <div class="decoracion">
+        <span>ðŸŽ“</span>
+      </div>
+
+      <h2>Â¡Bienvenido!</h2>
+      <p class="descripcion">
+        Ingresa tus credenciales para acceder al sistema acadÃ©mico.
+      </p>
+
+      <form id="form-login">
+        <div class="campo">
+          <label for="username">Usuario</label>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            placeholder="Escribe tu usuario"
+            autocomplete="username"
+            required
+          />
+        </div>
+
+        <div class="campo">
+          <label for="password">ContraseÃ±a</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Escribe tu contraseÃ±a"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+
+        <p id="mensaje" role="status" aria-live="polite"></p>
+
+        <button type="submit" id="btn-login">
+          Iniciar sesiÃ³n
+        </button>
+      </form>
+
+      <div class="pie">
+        <p>Unidad Educativa Fiscomisional</p>
+        <strong>BernabÃ© de LarraÃºl Fe y AlegrÃ­a</strong>
+        <small>Periodo lectivo 2026 â€“ 2027</small>
+      </div>
+    </section>
+
+    <section class="panel-lateral">
+      <div class="contenido-lateral">
+        <span class="icono-grande">ðŸ“š</span>
+        <h2>Organiza. Aprende. Avanza.</h2>
+        <p>
+          Una plataforma diseÃ±ada para facilitar la gestiÃ³n acadÃ©mica,
+          el seguimiento estudiantil y la organizaciÃ³n institucional.
+        </p>
+        <div class="linea"></div>
+        <span class="texto-institucion">BERNANOTAS Â· 2026â€“2027</span>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
+
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f5f1fc;
+    color: #302747;
+  }
+
+  .contenedor {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: stretch;
+  }
+
+  .panel {
+    width: 100%;
+    max-width: 570px;
+    margin: auto;
+    padding: 45px 55px;
+  }
+
+  .marca {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .logo {
+    width: 62px;
+    height: 62px;
+    margin: 0 auto 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #9875d4, #6744a9);
+    color: white;
+    font-size: 32px;
+    font-weight: bold;
+    box-shadow: 0 8px 20px #7655b533;
+  }
+
+  .marca h1 {
+    margin: 0;
+    color: #6949a4;
+    font-size: 27px;
+    letter-spacing: 2px;
+  }
+
+  .marca p {
+    color: #8a8198;
+    font-size: 13px;
+    margin-top: 7px;
+  }
+
+  .decoracion {
+    text-align: center;
+    margin: 15px 0;
+  }
+
+  .decoracion span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 68px;
+    height: 68px;
+    border-radius: 22px;
+    background: #eee6fb;
+    font-size: 32px;
+  }
+
+  h2 {
+    text-align: center;
+    font-size: 29px;
+    margin: 18px 0 8px;
+    color: #34264c;
+  }
+
+  .descripcion {
+    text-align: center;
+    color: #898195;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0 auto 30px;
+    max-width: 340px;
+  }
+
+  .campo {
+    margin-bottom: 20px;
+  }
+
+  label {
+    display: block;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 9px;
+    color: #514467;
+  }
+
+  input {
+    width: 100%;
+    height: 49px;
+    border: 1px solid #ded5ed;
+    border-radius: 11px;
+    padding: 0 15px;
+    font-size: 14px;
+    outline: none;
+    background: white;
+    color: #302747;
+    transition: 0.2s;
+  }
+
+  input:focus {
+    border-color: #8663c2;
+    box-shadow: 0 0 0 3px #8663c21c;
+  }
+
+  input::placeholder {
+    color: #aaa3b5;
+  }
+
+  #mensaje {
+    min-height: 20px;
+    margin: 0 0 12px;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  #mensaje.error {
+    color: #c03952;
+  }
+
+  #mensaje.correcto {
+    color: #27834f;
+  }
+
+  button {
+    width: 100%;
+    height: 51px;
+    border: none;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #9270ce, #6949a4);
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 7px 16px #7655b533;
+    transition: 0.2s;
+  }
+
+  button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px #7655b544;
+  }
+
+  button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .pie {
+    text-align: center;
+    margin-top: 38px;
+    color: #898195;
+    font-size: 12px;
+    line-height: 1.7;
+  }
+
+  .pie p {
+    margin: 0;
+  }
+
+  .pie strong {
+    display: block;
+    color: #69518c;
+  }
+
+  .pie small {
+    display: block;
+    margin-top: 5px;
+  }
+
+  .panel-lateral {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 50px;
+    background: linear-gradient(145deg, #8c6bc5, #563789);
+    color: white;
+    text-align: center;
+  }
+
+  .contenido-lateral {
+    max-width: 420px;
+  }
+
+  .icono-grande {
+    font-size: 85px;
+  }
+
+  .contenido-lateral h2 {
+    color: white;
+    font-size: 35px;
+    line-height: 1.3;
+    margin: 25px 0 15px;
+  }
+
+  .contenido-lateral p {
+    color: #eee7fa;
+    font-size: 16px;
+    line-height: 1.8;
+  }
+
+  .linea {
+    width: 65px;
+    height: 4px;
+    border-radius: 5px;
+    background: #d7c4fa;
+    margin: 35px auto;
+  }
+
+  .texto-institucion {
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: #e6dcf7;
+  }
+
+  @media (max-width: 850px) {
+    .contenedor {
+      grid-template-columns: 1fr;
+    }
+
+    .panel {
+      padding: 35px 25px;
+    }
+
+    .panel-lateral {
+      display: none;
+    }
+  }
+
+  @media (max-width: 400px) {
+    .panel {
+      padding: 25px 18px;
+    }
+
+    .marca h1 {
+      font-size: 23px;
+    }
+  }
+</style>
+
+<script>
+  const API = "http://localhost:8000/api";
+
+  const formulario =
+    document.querySelector<HTMLFormElement>("#form-login");
+
+  const mensaje =
+    document.querySelector<HTMLParagraphElement>("#mensaje");
+
+  const boton =
+    document.querySelector<HTMLButtonElement>("#btn-login");
+
+  const campoUsuario =
+    document.querySelector<HTMLInputElement>("#username");
+
+  const campoClave =
+    document.querySelector<HTMLInputElement>("#password");
+
+  if (!formulario || !mensaje || !boton || !campoUsuario || !campoClave) {
+    throw new Error("No se encontraron todos los elementos del formulario.");
+  }
+
+  function obtenerCSRF(): string | null {
+    const cookie = document.cookie
+      .split("; ")
+      .find((fila) => fila.startsWith("csrftoken="));
+
+    return cookie
+      ? decodeURIComponent(cookie.split("=")[1])
+      : null;
+  }
+
+  async function prepararCSRF(): Promise<string> {
+    const respuesta = await fetch(`${API}/auth/csrf/`, {
+      method: "GET",
+      credentials: "include"
+    });
+
+    if (!respuesta.ok) {
+      throw new Error("No se pudo preparar la conexiÃ³n segura.");
+    }
+
+    const token = obtenerCSRF();
+
+    if (!token) {
+      throw new Error("No se recibiÃ³ el cÃ³digo de seguridad CSRF.");
+    }
+
+    return token;
+  }
+
+  formulario.addEventListener("submit", async (evento: SubmitEvent) => {
+    evento.preventDefault();
+
+    mensaje.textContent = "";
+    mensaje.className = "";
+
+    boton.disabled = true;
+    boton.textContent = "Verificando...";
+
+    const username = campoUsuario.value.trim();
+    const password = campoClave.value;
+
+    try {
+      const token = await prepararCSRF();
+
+      const respuesta = await fetch(`${API}/auth/login/`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": token
+        },
+        body: JSON.stringify({
+          username,
+          password
+        })
+      });
+
+      const datos: {
+        ok?: boolean;
+        mensaje?: string;
+        username?: string;
+        error?: string;
+      } = await respuesta.json();
+
+      if (!respuesta.ok || !datos.ok) {
+        throw new Error(
+          datos.mensaje || datos.error || "Usuario o contraseÃ±a incorrectos."
+        );
+      }
+
+      mensaje.textContent = "Acceso correcto. Entrando al sistema...";
+      mensaje.className = "correcto";
+
+      window.location.href = "/";
+
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        mensaje.textContent = error.message;
+      } else {
+        mensaje.textContent = "Error de conexiÃ³n con el servidor.";
+      }
+
+      mensaje.className = "error";
+
+    } finally {
+      boton.disabled = false;
+      boton.textContent = "Iniciar sesiÃ³n";
+    }
+  });
+</script>
+
