@@ -1,4 +1,4 @@
-﻿
+
 ---
 const anioLectivo = "2026-2027";
 ---
@@ -8,7 +8,7 @@ const anioLectivo = "2026-2027";
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Calendario acadÃ©mico | BERNANOTAS</title>
+  <title>Calendario académico | BERNANOTAS</title>
   <script is:inline src="/auth-guard.js"></script>
 <script is:inline>
 /* BERNANOTAS_SESSION_FETCH */
@@ -32,46 +32,46 @@ const anioLectivo = "2026-2027";
         <div class="logo">B</div>
         <div>
           <strong>BERNANOTAS</strong>
-          <small>Sistema acadÃ©mico</small>
+          <small>Sistema académico</small>
         </div>
       </div>
 
       <div class="institution">
         <small>UNIDAD EDUCATIVA</small>
-        <strong>BernabÃ© de LarraÃºl</strong>
-        <span>Fe y AlegrÃ­a</span>
+        <strong>Bernabé de Larraúl</strong>
+        <span>Fe y Alegría</span>
       </div>
 
       <nav>
-        <a href="/">âŒ‚ Inicio</a>
-        <a href="/estudiantes">â™™ Estudiantes</a>
-        <a href="/profesores">â™§ Profesores</a>
-        <a href="/cursos">â–¤ Cursos</a>
-        <a href="/asignaturas">â–£ Asignaturas</a>
-        <a href="/calificaciones">â–¥ Calificaciones</a>
-        <a href="/asistencia">âœ“ Asistencia</a>
-        <a href="/horarios">â—· Horarios</a>
-        <a href="/calendario" class="active">â–¦ Calendario</a>
-        <a href="/estadisticas">â–§ EstadÃ­sticas</a>
-        <a href="/reportes">â–¤ Reportes</a>
-        <a href="/configuracion">âš™ ConfiguraciÃ³n</a>
+        <a href="/">⌂ Inicio</a>
+        <a href="/estudiantes">♙ Estudiantes</a>
+        <a href="/profesores">♧ Profesores</a>
+        <a href="/cursos">▤ Cursos</a>
+        <a href="/asignaturas">▣ Asignaturas</a>
+        <a href="/calificaciones">▥ Calificaciones</a>
+        <a href="/asistencia">✓ Asistencia</a>
+        <a href="/horarios">◷ Horarios</a>
+        <a href="/calendario" class="active">▦ Calendario</a>
+        <a href="/estadisticas">▧ Estadísticas</a>
+        <a href="/reportes">▤ Reportes</a>
+        <a href="/configuracion">⚙ Configuración</a>
       </nav>
 
       <div class="bottom">
         <div class="year">
-          AÃ‘O LECTIVO
+          AÑO LECTIVO
           <strong>{anioLectivo}</strong>
         </div>
-        <small>BERNANOTAS Â© 2026</small>
+        <small>BERNANOTAS © 2026</small>
       </div>
     </aside>
 
     <main>
       <header>
         <div>
-          <span class="eyebrow">PLANIFICACIÃ“N INSTITUCIONAL</span>
-          <h1>Calendario acadÃ©mico</h1>
-          <p>Organiza y consulta las actividades y fechas importantes de la instituciÃ³n.</p>
+          <span class="eyebrow">PLANIFICACIÓN INSTITUCIONAL</span>
+          <h1>Calendario académico</h1>
+          <p>Organiza y consulta las actividades y fechas importantes de la institución.</p>
         </div>
 
         <div class="admin">
@@ -85,16 +85,16 @@ const anioLectivo = "2026-2027";
 
       <section class="welcome">
         <div>
-          <span class="welcome-tag">ORGANIZACIÃ“N ESCOLAR</span>
-          <h2>Un aÃ±o acadÃ©mico organizado</h2>
+          <span class="welcome-tag">ORGANIZACIÓN ESCOLAR</span>
+          <h2>Un año académico organizado</h2>
           <p>Consulta las fechas importantes y registra las actividades de nuestra comunidad educativa.</p>
         </div>
-        <div class="welcome-icon">ðŸ“…</div>
+        <div class="welcome-icon">📅</div>
       </section>
 
       <section class="stats">
         <article class="stat-card">
-          <div class="stat-icon purple">ðŸ“…</div>
+          <div class="stat-icon purple">📅</div>
           <div>
             <span>Mes seleccionado</span>
             <strong id="mesResumen">Junio de 2026</strong>
@@ -102,7 +102,7 @@ const anioLectivo = "2026-2027";
         </article>
 
         <article class="stat-card">
-          <div class="stat-icon blue">ðŸ“</div>
+          <div class="stat-icon blue">📝</div>
           <div>
             <span>Eventos registrados</span>
             <strong id="totalEventos">0</strong>
@@ -110,9 +110,9 @@ const anioLectivo = "2026-2027";
         </article>
 
         <article class="stat-card">
-          <div class="stat-icon pink">ðŸŽ“</div>
+          <div class="stat-icon pink">🎓</div>
           <div>
-            <span>AÃ±o lectivo</span>
+            <span>Año lectivo</span>
             <strong>{anioLectivo}</strong>
           </div>
         </article>
@@ -125,36 +125,36 @@ const anioLectivo = "2026-2027";
               <span class="eyebrow">AGENDA INSTITUCIONAL</span>
               <h2>Calendario de actividades</h2>
             </div>
-            <span class="calendar-label">ðŸ“† Calendario</span>
+            <span class="calendar-label">📆 Calendario</span>
           </div>
 
           <div class="calendar-toolbar">
             <div>
               <h3 id="tituloMes">Junio 2026</h3>
-              <p>Selecciona un dÃ­a para consultar sus actividades</p>
+              <p>Selecciona un día para consultar sus actividades</p>
             </div>
             <div class="month-buttons">
-              <button type="button" id="mesAnterior" aria-label="Mes anterior">â€¹</button>
-              <button type="button" id="mesSiguiente" aria-label="Mes siguiente">â€º</button>
+              <button type="button" id="mesAnterior" aria-label="Mes anterior">‹</button>
+              <button type="button" id="mesSiguiente" aria-label="Mes siguiente">›</button>
             </div>
           </div>
 
           <div class="weekdays">
             <span>Lun</span>
             <span>Mar</span>
-            <span>MiÃ©</span>
+            <span>Mié</span>
             <span>Jue</span>
             <span>Vie</span>
-            <span>SÃ¡b</span>
+            <span>Sáb</span>
             <span>Dom</span>
           </div>
 
           <div id="calendario" class="calendar-grid"></div>
 
           <div class="legend">
-            <span><i class="dot purple-dot"></i> AcadÃ©mico</span>
+            <span><i class="dot purple-dot"></i> Académico</span>
             <span><i class="dot blue-dot"></i> Institucional</span>
-            <span><i class="dot pink-dot"></i> ReuniÃ³n</span>
+            <span><i class="dot pink-dot"></i> Reunión</span>
             <span><i class="dot green-dot"></i> Otro</span>
           </div>
         </section>
@@ -162,10 +162,10 @@ const anioLectivo = "2026-2027";
         <aside class="right-column">
           <section class="day-card">
             <span class="eyebrow">FECHA SELECCIONADA</span>
-            <h2 id="tituloDia">DÃ­a seleccionado</h2>
+            <h2 id="tituloDia">Día seleccionado</h2>
             <div id="eventosDia" class="events-list">
               <div class="empty-state">
-                <span>ðŸ“­</span>
+                <span>📭</span>
                 <p>No hay actividades para esta fecha.</p>
               </div>
             </div>
@@ -177,7 +177,7 @@ const anioLectivo = "2026-2027";
                 <span class="eyebrow">NUEVA ACTIVIDAD</span>
                 <h2>Registrar evento</h2>
               </div>
-              <div class="form-icon">âœŽ</div>
+              <div class="form-icon">✎</div>
             </div>
 
             <form id="formulario">
@@ -185,7 +185,7 @@ const anioLectivo = "2026-2027";
               <input
                 id="tituloEvento"
                 type="text"
-                placeholder="Ej. ReuniÃ³n de docentes"
+                placeholder="Ej. Reunión de docentes"
                 maxlength="100"
                 required
               />
@@ -193,15 +193,15 @@ const anioLectivo = "2026-2027";
               <label for="fechaEvento">Fecha del evento</label>
               <input id="fechaEvento" type="date" required />
 
-              <label for="categoriaEvento">CategorÃ­a</label>
+              <label for="categoriaEvento">Categoría</label>
               <select id="categoriaEvento" required>
-                <option value="Academico">AcadÃ©mico</option>
+                <option value="Academico">Académico</option>
                 <option value="Institucional">Institucional</option>
-                <option value="Reunion">ReuniÃ³n</option>
+                <option value="Reunion">Reunión</option>
                 <option value="Otro">Otro</option>
               </select>
 
-              <label for="descripcionEvento">DescripciÃ³n</label>
+              <label for="descripcionEvento">Descripción</label>
               <textarea
                 id="descripcionEvento"
                 rows="3"
@@ -210,7 +210,7 @@ const anioLectivo = "2026-2027";
               ></textarea>
 
               <button type="submit" class="save-button">
-                <span>ï¼‹</span> Guardar actividad
+                <span>+</span> Guardar actividad
               </button>
               <p id="mensaje" class="message" aria-live="polite"></p>
             </form>
@@ -219,8 +219,8 @@ const anioLectivo = "2026-2027";
       </div>
 
       <footer>
-        <span>BERNANOTAS Â· Sistema de gestiÃ³n acadÃ©mica</span>
-        <span>Unidad Educativa Fiscomisional BernabÃ© de LarraÃºl Fe y AlegrÃ­a</span>
+        <span>BERNANOTAS · Sistema de gestión académica</span>
+        <span>Unidad Educativa Fiscomisional Bernabé de Larraúl Fe y Alegría</span>
       </footer>
     </main>
   </div>
@@ -1011,9 +1011,9 @@ const anioLectivo = "2026-2027";
   ];
 
   const nombresCategoria = {
-    Academico: "AcadÃ©mico",
+    Academico: "Académico",
     Institucional: "Institucional",
-    Reunion: "ReuniÃ³n",
+    Reunion: "Reunión",
     Otro: "Otro"
   };
 
@@ -1176,7 +1176,7 @@ const anioLectivo = "2026-2027";
     if (lista.length === 0) {
       const vacio = document.createElement("div");
       vacio.className = "empty-state";
-      vacio.innerHTML = "<span>ðŸ“­</span><p>No hay actividades para esta fecha.</p>";
+      vacio.innerHTML = "<span>📭</span><p>No hay actividades para esta fecha.</p>";
       eventosDia.appendChild(vacio);
       return;
     }
@@ -1212,7 +1212,7 @@ const anioLectivo = "2026-2027";
 
       eliminar.addEventListener("click", () => {
         const confirmar = window.confirm(
-          "Â¿Seguro que deseas eliminar esta actividad?"
+          "¿Seguro que deseas eliminar esta actividad?"
         );
 
         if (!confirmar) return;
@@ -1273,7 +1273,7 @@ const anioLectivo = "2026-2027";
 
     formulario.reset();
     fechaEvento.value = fechaSeleccionada;
-    mensaje.textContent = "Â¡Actividad registrada correctamente!";
+    mensaje.textContent = "¡Actividad registrada correctamente!";
 
     renderizarCalendario();
     renderizarEventosDia();

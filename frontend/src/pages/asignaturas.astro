@@ -1,16 +1,16 @@
-﻿
+
 ---
 const menu = [
-  { nombre: "Inicio", icono: "âŒ‚", enlace: "/" },
-  { nombre: "Estudiantes", icono: "â™™", enlace: "/estudiantes" },
-  { nombre: "Profesores", icono: "â™§", enlace: "/profesores" },
-  { nombre: "Cursos", icono: "â–¤", enlace: "/cursos" },
-  { nombre: "Asignaturas", icono: "â–£", enlace: "/asignaturas" },
-  { nombre: "Calificaciones", icono: "â–¥", enlace: "/calificaciones" },
-  { nombre: "Asistencia", icono: "â—·", enlace: "/asistencia" },
-  { nombre: "EstadÃ­sticas", icono: "â–¥", enlace: "/estadisticas" },
-  { nombre: "Reportes", icono: "â–§", enlace: "/reportes" },
-  { nombre: "ConfiguraciÃ³n", icono: "âš™", enlace: "/configuracion" },
+  { nombre: "Inicio", icono: "⌂", enlace: "/" },
+  { nombre: "Estudiantes", icono: "♙", enlace: "/estudiantes" },
+  { nombre: "Profesores", icono: "♧", enlace: "/profesores" },
+  { nombre: "Cursos", icono: "▤", enlace: "/cursos" },
+  { nombre: "Asignaturas", icono: "▣", enlace: "/asignaturas" },
+  { nombre: "Calificaciones", icono: "▥", enlace: "/calificaciones" },
+  { nombre: "Asistencia", icono: "◷", enlace: "/asistencia" },
+  { nombre: "Estadísticas", icono: "▥", enlace: "/estadisticas" },
+  { nombre: "Reportes", icono: "▧", enlace: "/reportes" },
+  { nombre: "Configuración", icono: "⚙", enlace: "/configuracion" },
 ];
 ---
 
@@ -41,14 +41,14 @@ const menu = [
 
     <aside class="sidebar">
       <div class="brand">
-        <div class="brand-icon">ðŸ“–</div>
+        <div class="brand-icon">📖</div>
         <div>
           <h2>BERNA<span>NOTAS</span></h2>
-          <small>Rendimiento AcadÃ©mico</small>
+          <small>Rendimiento Académico</small>
         </div>
       </div>
 
-      <div class="menu-label">MENÃš PRINCIPAL</div>
+      <div class="menu-label">MENÚ PRINCIPAL</div>
 
       <nav>
         {menu.map(item => (
@@ -64,7 +64,7 @@ const menu = [
 
       <div class="sidebar-footer">
         Unidad Educativa Fiscomisional
-        <strong>BernabÃ© de LarraÃºl Fe y AlegrÃ­a</strong>
+        <strong>Bernabé de Larraúl Fe y Alegría</strong>
       </div>
     </aside>
 
@@ -73,9 +73,9 @@ const menu = [
       <header class="topbar">
         <div>
           <p class="breadcrumb">BERNANOTAS / <strong>Asignaturas</strong></p>
-          <h1>GestiÃ³n de asignaturas</h1>
+          <h1>Gestión de asignaturas</h1>
           <p class="welcome">
-            AdministraciÃ³n de las Ã¡reas acadÃ©micas de la instituciÃ³n.
+            Administración de las áreas académicas de la institución.
           </p>
         </div>
         <div class="avatar">A</div>
@@ -83,7 +83,7 @@ const menu = [
 
       <section class="stats">
         <article class="stat-card">
-          <span class="stat-icon">ðŸ“š</span>
+          <span class="stat-icon">📚</span>
           <div>
             <p>Total de asignaturas</p>
             <h2 id="totalSubjects">0</h2>
@@ -91,17 +91,17 @@ const menu = [
         </article>
 
         <article class="stat-card">
-          <span class="stat-icon">ðŸ“</span>
+          <span class="stat-icon">📝</span>
           <div>
-            <p>Con descripciÃ³n</p>
+            <p>Con descripción</p>
             <h2 id="withDescription">0</h2>
           </div>
         </article>
 
         <article class="stat-card">
-          <span class="stat-icon">ðŸ“–</span>
+          <span class="stat-icon">📖</span>
           <div>
-            <p>Sin descripciÃ³n</p>
+            <p>Sin descripción</p>
             <h2 id="withoutDescription">0</h2>
           </div>
         </article>
@@ -111,7 +111,7 @@ const menu = [
         <div class="section-heading">
           <div>
             <h2 id="formTitle">Registrar nueva asignatura</h2>
-            <p>Completa los datos del Ã¡rea acadÃ©mica.</p>
+            <p>Completa los datos del área académica.</p>
           </div>
         </div>
 
@@ -126,12 +126,12 @@ const menu = [
                 type="text"
                 maxlength="100"
                 required
-                placeholder="Ej. MatemÃ¡tica"
+                placeholder="Ej. Matemática"
               />
             </div>
 
             <div class="field description-field">
-              <label for="descripcion">DescripciÃ³n</label>
+              <label for="descripcion">Descripción</label>
               <textarea
                 id="descripcion"
                 name="descripcion"
@@ -153,7 +153,7 @@ const menu = [
               class="btn-secondary"
               hidden
             >
-              Cancelar ediciÃ³n
+              Cancelar edición
             </button>
           </div>
 
@@ -180,9 +180,9 @@ const menu = [
           <table>
             <thead>
               <tr>
-                <th>N.Âº</th>
+                <th>N.º</th>
                 <th>Nombre de la asignatura</th>
-                <th>DescripciÃ³n</th>
+                <th>Descripción</th>
                 <th>Acciones</th>
               </tr>
             </thead>
@@ -197,7 +197,7 @@ const menu = [
       </section>
 
       <footer>
-        BERNANOTAS Â· Unidad Educativa Fiscomisional BernabÃ© de LarraÃºl Fe y AlegrÃ­a
+        BERNANOTAS · Unidad Educativa Fiscomisional Bernabé de Larraúl Fe y Alegría
       </footer>
 
     </main>
@@ -322,7 +322,7 @@ const menu = [
         cell.colSpan = 4;
         cell.className = "empty";
         cell.textContent = subjects.length === 0
-          ? "TodavÃ­a no hay asignaturas registradas."
+          ? "Todavía no hay asignaturas registradas."
           : "No se encontraron asignaturas.";
 
         row.appendChild(cell);
@@ -343,7 +343,7 @@ const menu = [
         const descriptionCell = document.createElement("td");
         descriptionCell.className = "description-cell";
         descriptionCell.textContent =
-          subject.descripcion || "Sin descripciÃ³n";
+          subject.descripcion || "Sin descripción";
 
         const actionsCell = document.createElement("td");
         actionsCell.className = "actions-cell";
@@ -453,7 +453,7 @@ const menu = [
       if (!subject) return;
 
       const confirmed = window.confirm(
-        `Â¿EstÃ¡s segura de que deseas eliminar la asignatura "${subject.nombre}"?`
+        `¿Estás segura de que deseas eliminar la asignatura "${subject.nombre}"?`
       );
 
       if (!confirmed) return;

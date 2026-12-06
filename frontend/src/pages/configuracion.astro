@@ -1,47 +1,47 @@
-﻿
+
 ---
 const menu = [
-  { nombre: "Inicio", icono: "âŒ‚", enlace: "/" },
-  { nombre: "Estudiantes", icono: "â™™", enlace: "/estudiantes" },
-  { nombre: "Profesores", icono: "â™§", enlace: "/profesores" },
-  { nombre: "Cursos", icono: "â–¤", enlace: "/cursos" },
-  { nombre: "Asignaturas", icono: "â–£", enlace: "/asignaturas" },
-  { nombre: "Calificaciones", icono: "âœŽ", enlace: "/calificaciones" },
-  { nombre: "Asistencia", icono: "â˜‘", enlace: "/asistencia" },
-  { nombre: "Reportes", icono: "â–¥", enlace: "/reportes" },
-  { nombre: "ConfiguraciÃ³n", icono: "âš™", enlace: "/configuracion" }
+  { nombre: "Inicio", icono: "⌂", enlace: "/" },
+  { nombre: "Estudiantes", icono: "♙", enlace: "/estudiantes" },
+  { nombre: "Profesores", icono: "♧", enlace: "/profesores" },
+  { nombre: "Cursos", icono: "▤", enlace: "/cursos" },
+  { nombre: "Asignaturas", icono: "▣", enlace: "/asignaturas" },
+  { nombre: "Calificaciones", icono: "✎", enlace: "/calificaciones" },
+  { nombre: "Asistencia", icono: "☑", enlace: "/asistencia" },
+  { nombre: "Reportes", icono: "▥", enlace: "/reportes" },
+  { nombre: "Configuración", icono: "⚙", enlace: "/configuracion" }
 ];
 
 const opciones = [
   {
-    icono: "ðŸ«",
-    titulo: "InformaciÃ³n institucional",
-    descripcion: "Datos generales de la instituciÃ³n educativa."
+    icono: "🏫",
+    titulo: "Información institucional",
+    descripcion: "Datos generales de la institución educativa."
   },
   {
-    icono: "ðŸ“…",
+    icono: "📅",
     titulo: "Periodo lectivo",
-    descripcion: "AdministraciÃ³n del aÃ±o escolar vigente."
+    descripcion: "Administración del año escolar vigente."
   },
   {
-    icono: "ðŸŽ“",
+    icono: "🎓",
     titulo: "Niveles educativos",
-    descripcion: "OrganizaciÃ³n de los niveles y paralelos."
+    descripcion: "Organización de los niveles y paralelos."
   },
   {
-    icono: "ðŸ‘¥",
+    icono: "👥",
     titulo: "Usuarios y permisos",
-    descripcion: "Control de acceso y administraciÃ³n de usuarios."
+    descripcion: "Control de acceso y administración de usuarios."
   },
   {
-    icono: "ðŸ””",
+    icono: "🔔",
     titulo: "Notificaciones",
     descripcion: "Preferencias de avisos del sistema."
   },
   {
-    icono: "ðŸ›¡ï¸",
+    icono: "🛡️",
     titulo: "Seguridad",
-    descripcion: "ProtecciÃ³n y administraciÃ³n del sistema."
+    descripcion: "Protección y administración del sistema."
   }
 ];
 ---
@@ -51,8 +51,8 @@ const opciones = [
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="ConfiguraciÃ³n del sistema acadÃ©mico BERNANOTAS" />
-  <title>ConfiguraciÃ³n | BERNANOTAS</title>
+  <meta name="description" content="Configuración del sistema académico BERNANOTAS" />
+  <title>Configuración | BERNANOTAS</title>
 
   <style>
     * {
@@ -379,15 +379,15 @@ const opciones = [
 
     <aside class="sidebar">
       <div class="logo">BERNANOTAS</div>
-      <div class="subtitle">Sistema de gestiÃ³n acadÃ©mica</div>
+      <div class="subtitle">Sistema de gestión académica</div>
 
-      <div class="menu-title">MENÃš PRINCIPAL</div>
+      <div class="menu-title">MENÚ PRINCIPAL</div>
 
       <nav>
         {menu.map(item => (
           <a
             href={item.enlace}
-            class={item.nombre === "ConfiguraciÃ³n" ? "active" : ""}
+            class={item.nombre === "Configuración" ? "active" : ""}
           >
             <span>{item.icono}</span>
             {item.nombre}
@@ -400,26 +400,26 @@ const opciones = [
 
       <header>
         <div>
-          <h1>ConfiguraciÃ³n del sistema</h1>
+          <h1>Configuración del sistema</h1>
           <p>Administra las preferencias y los datos institucionales.</p>
         </div>
 
-        <div class="admin">ðŸ‘¤ Administrador</div>
+        <div class="admin">👤 Administrador</div>
       </header>
 
       <section class="banner">
         <div>
-          <h2>âš™ Panel de configuraciÃ³n</h2>
+          <h2>⚙ Panel de configuración</h2>
           <p>
-            Bienvenido al Ã¡rea de administraciÃ³n de BERNANOTAS.<br />
-            Organiza y consulta los parÃ¡metros generales de tu sistema acadÃ©mico.
+            Bienvenido al área de administración de BERNANOTAS.<br />
+            Organiza y consulta los parámetros generales de tu sistema académico.
           </p>
         </div>
 
-        <div class="banner-icon">âš™ï¸</div>
+        <div class="banner-icon">⚙️</div>
       </section>
 
-      <h2 class="section-title">AdministraciÃ³n general</h2>
+      <h2 class="section-title">Administración general</h2>
 
       <section class="grid">
         {opciones.map((opcion, index) => (
@@ -428,26 +428,26 @@ const opciones = [
             <h3>{opcion.titulo}</h3>
             <p>{opcion.descripcion}</p>
             <button type="button" data-opcion={index}>
-              Administrar â†’
+              Administrar →
             </button>
           </article>
         ))}
       </section>
 
       <section class="institution">
-        <strong>ðŸ« Unidad Educativa Fiscomisional BernabÃ© de LarraÃºl Fe y AlegrÃ­a</strong>
+        <strong>🏫 Unidad Educativa Fiscomisional Bernabé de Larraúl Fe y Alegría</strong>
         <br />
-        Periodo lectivo: 2026â€“2027
+        Periodo lectivo: 2026–2027
         <br />
-        Niveles: EducaciÃ³n General BÃ¡sica Superior
+        Niveles: Educación General Básica Superior
         <br />
-        Cursos: 8.Âº A y B, 9.Âº A y B, 10.Âº A y B.
+        Cursos: 8.º A y B, 9.º A y B, 10.º A y B.
         <br />
-        <span class="status">â— Panel de configuraciÃ³n</span>
+        <span class="status">● Panel de configuración</span>
       </section>
 
       <footer>
-        Â© 2026 BERNANOTAS Â· Sistema de gestiÃ³n acadÃ©mica
+        © 2026 BERNANOTAS · Sistema de gestión académica
       </footer>
 
     </main>
@@ -455,7 +455,7 @@ const opciones = [
 
   <div class="modal" id="modal">
     <div class="modal-content">
-      <h2 id="modal-title">ConfiguraciÃ³n</h2>
+      <h2 id="modal-title">Configuración</h2>
       <p id="modal-description"></p>
       <button class="close" id="close-modal">Cerrar</button>
     </div>
@@ -463,7 +463,7 @@ const opciones = [
 
   <script>
     const opcionesJS: string[] = [
-      "InformaciÃ³n institucional",
+      "Información institucional",
       "Periodo lectivo",
       "Niveles educativos",
       "Usuarios y permisos",
@@ -472,12 +472,12 @@ const opciones = [
     ];
 
     const detalles: string[] = [
-      "Unidad Educativa Fiscomisional BernabÃ© de LarraÃºl Fe y AlegrÃ­a. InstituciÃ³n ubicada en San Miguel de los Bancos, Ecuador.",
+      "Unidad Educativa Fiscomisional Bernabé de Larraúl Fe y Alegría. Institución ubicada en San Miguel de los Bancos, Ecuador.",
       "Periodo lectivo actual: 2026-2027.",
-      "EducaciÃ³n General BÃ¡sica Superior: octavo, noveno y dÃ©cimo, con paralelos A y B.",
-      "Este apartado permitirÃ¡ administrar las cuentas de acceso y los permisos de los usuarios.",
-      "Este apartado permitirÃ¡ organizar los avisos y notificaciones acadÃ©micas.",
-      "Este apartado estarÃ¡ destinado a las opciones de protecciÃ³n y seguridad del sistema."
+      "Educación General Básica Superior: octavo, noveno y décimo, con paralelos A y B.",
+      "Este apartado permitirá administrar las cuentas de acceso y los permisos de los usuarios.",
+      "Este apartado permitirá organizar los avisos y notificaciones académicas.",
+      "Este apartado estará destinado a las opciones de protección y seguridad del sistema."
     ];
 
     const modal = document.querySelector<HTMLDivElement>("#modal");

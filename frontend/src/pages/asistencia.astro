@@ -1,4 +1,4 @@
-﻿
+
 ---
 ---
 
@@ -638,25 +638,25 @@
         <div class="brand-icon">B</div>
         <div>
           <h2>BERNANOTAS</h2>
-          <small>Sistema acadÃ©mico</small>
+          <small>Sistema académico</small>
         </div>
       </div>
 
-      <div class="menu-label">MENÃš PRINCIPAL</div>
+      <div class="menu-label">MENÚ PRINCIPAL</div>
 
       <nav>
-        <a href="/">âŒ‚ <span>Inicio</span></a>
-        <a href="/estudiantes">â™™ <span>Estudiantes</span></a>
-        <a href="/profesores">â™§ <span>Docentes</span></a>
-        <a href="/calificaciones">â–¤ <span>Calificaciones</span></a>
-        <a href="/horarios">â—· <span>Horarios</span></a>
-        <a href="/asistencia" class="active">âœ“ <span>Asistencias</span></a>
+        <a href="/">⌂ <span>Inicio</span></a>
+        <a href="/estudiantes">♙ <span>Estudiantes</span></a>
+        <a href="/profesores">♧ <span>Docentes</span></a>
+        <a href="/calificaciones">▤ <span>Calificaciones</span></a>
+        <a href="/horarios">◷ <span>Horarios</span></a>
+        <a href="/asistencia" class="active">✓ <span>Asistencias</span></a>
       </nav>
 
       <div class="sidebar-bottom">
         <div class="sidebar-note">
           <strong>BERNANOTAS</strong>
-          <p>GestiÃ³n acadÃ©mica institucional</p>
+          <p>Gestión académica institucional</p>
         </div>
       </div>
     </aside>
@@ -674,7 +674,7 @@
       <section class="stats">
 
         <article class="stat-card">
-          <div class="stat-icon blue">â™™</div>
+          <div class="stat-icon blue">♙</div>
           <div>
             <p>Estudiantes del curso</p>
             <h2 id="totalStudents">0</h2>
@@ -682,7 +682,7 @@
         </article>
 
         <article class="stat-card">
-          <div class="stat-icon green">âœ“</div>
+          <div class="stat-icon green">✓</div>
           <div>
             <p>Presentes</p>
             <h2 id="totalPresent">0</h2>
@@ -690,7 +690,7 @@
         </article>
 
         <article class="stat-card">
-          <div class="stat-icon red">âœ•</div>
+          <div class="stat-icon red">✕</div>
           <div>
             <p>Ausentes</p>
             <h2 id="totalAbsent">0</h2>
@@ -698,7 +698,7 @@
         </article>
 
         <article class="stat-card">
-          <div class="stat-icon orange">â—·</div>
+          <div class="stat-icon orange">◷</div>
           <div>
             <p>Atrasados</p>
             <h2 id="totalLate">0</h2>
@@ -736,7 +736,7 @@
             <input
               type="search"
               id="searchInput"
-              placeholder="Nombre o nÃºmero de cÃ©dula..."
+              placeholder="Nombre o número de cédula..."
             />
           </div>
 
@@ -749,7 +749,7 @@
           </div>
 
           <button type="button" class="btn-secondary" id="markAllButton">
-            âœ“ Marcar todos presentes
+            ✓ Marcar todos presentes
           </button>
         </div>
 
@@ -759,9 +759,9 @@
               <tr>
                 <th>#</th>
                 <th>Estudiante</th>
-                <th>CÃ©dula</th>
+                <th>Cédula</th>
                 <th>Estado de asistencia</th>
-                <th>ObservaciÃ³n</th>
+                <th>Observación</th>
               </tr>
             </thead>
 
@@ -828,7 +828,7 @@
                 <th>Estudiante</th>
                 <th>Curso</th>
                 <th>Estado</th>
-                <th>ObservaciÃ³n</th>
+                <th>Observación</th>
               </tr>
             </thead>
 
@@ -845,7 +845,7 @@
       <div id="messageBox" class="message-box" role="status"></div>
 
       <footer>
-        BERNANOTAS Â© 2026 - Sistema de gestiÃ³n acadÃ©mica
+        BERNANOTAS © 2026 - Sistema de gestión académica
       </footer>
 
     </main>
@@ -1002,7 +1002,7 @@
       const niveles = {
         "8vo": "Octavo",
         "9no": "Noveno",
-        "10mo": "DÃ©cimo"
+        "10mo": "Décimo"
       };
 
       const nivelOriginal = String(course.nivel || "");
@@ -1106,11 +1106,11 @@
       } catch (error) {
         console.error("Error al cargar datos:", error);
 
-        connectionStatus.textContent = "Error de conexiÃ³n";
+        connectionStatus.textContent = "Error de conexión";
         connectionStatus.className = "connection disconnected";
 
         attendanceTable.innerHTML =
-          '<tr><td colspan="5" class="empty">No se pudo conectar con Django. Comprueba que el servidor estÃ© funcionando y que las rutas de la API sean correctas.</td></tr>';
+          '<tr><td colspan="5" class="empty">No se pudo conectar con Django. Comprueba que el servidor esté funcionando y que las rutas de la API sean correctas.</td></tr>';
 
         showMessage(
           "No se pudieron cargar los datos: " + error.message,
@@ -1204,7 +1204,7 @@
               <strong>${escapeHtml(getStudentName(student))}</strong>
             </td>
 
-            <td>${escapeHtml(student.cedula || "â€”")}</td>
+            <td>${escapeHtml(student.cedula || "—")}</td>
 
             <td>
               <select class="status-select" aria-label="Estado de asistencia">
@@ -1220,7 +1220,7 @@
                 class="observation-input"
                 type="text"
                 maxlength="500"
-                placeholder="Agregar observaciÃ³n..."
+                placeholder="Agregar observación..."
                 value="${escapeHtml(observation)}"
               />
             </td>
@@ -1396,7 +1396,7 @@
         console.error("Error general al guardar:", error);
 
         showMessage(
-          "OcurriÃ³ un error al guardar: " + error.message,
+          "Ocurrió un error al guardar: " + error.message,
           "error"
         );
 
@@ -1465,11 +1465,11 @@
 
         const courseName = student
           ? getCourseName(getCourseId(student))
-          : "â€”";
+          : "—";
 
         const studentName = student
           ? getStudentName(student)
-          : `Estudiante #${studentId ?? "â€”"}`;
+          : `Estudiante #${studentId ?? "—"}`;
 
         return `
           <tr>
@@ -1487,7 +1487,7 @@
               </span>
             </td>
 
-            <td>${escapeHtml(record.observacion || "â€”")}</td>
+            <td>${escapeHtml(record.observacion || "—")}</td>
           </tr>
         `;
       }).join("");
@@ -1516,7 +1516,7 @@
         updateStatistics();
 
         showMessage(
-          "Todos los estudiantes estÃ¡n marcados como presentes."
+          "Todos los estudiantes están marcados como presentes."
         );
       });
 

@@ -1,15 +1,15 @@
-﻿---
+---
 const menu = [
-  { nombre: "Inicio", icono: "âŒ‚", enlace: "/" },
-  { nombre: "Estudiantes", icono: "â™™", enlace: "/estudiantes" },
-  { nombre: "Profesores", icono: "â™§", enlace: "/profesores" },
-  { nombre: "Cursos", icono: "â–¤", enlace: "/cursos" },
-  { nombre: "Asignaturas", icono: "â–£", enlace: "/asignaturas" },
-  { nombre: "Calificaciones", icono: "â–¥", enlace: "/calificaciones" },
-  { nombre: "Asistencia", icono: "â—·", enlace: "/asistencia" },
-  { nombre: "EstadÃ­sticas", icono: "â–¥", enlace: "/estadisticas" },
-  { nombre: "Reportes", icono: "â–§", enlace: "/reportes" },
-  { nombre: "ConfiguraciÃ³n", icono: "âš™", enlace: "/configuracion" },
+  { nombre: "Inicio", icono: "⌂", enlace: "/" },
+  { nombre: "Estudiantes", icono: "♙", enlace: "/estudiantes" },
+  { nombre: "Profesores", icono: "♧", enlace: "/profesores" },
+  { nombre: "Cursos", icono: "▤", enlace: "/cursos" },
+  { nombre: "Asignaturas", icono: "▣", enlace: "/asignaturas" },
+  { nombre: "Calificaciones", icono: "▥", enlace: "/calificaciones" },
+  { nombre: "Asistencia", icono: "◷", enlace: "/asistencia" },
+  { nombre: "Estadísticas", icono: "▥", enlace: "/estadisticas" },
+  { nombre: "Reportes", icono: "▧", enlace: "/reportes" },
+  { nombre: "Configuración", icono: "⚙", enlace: "/configuracion" },
 ];
 ---
 
@@ -40,14 +40,14 @@ const menu = [
 
     <aside class="sidebar">
       <div class="brand">
-        <div class="brand-icon">ðŸ“–</div>
+        <div class="brand-icon">📖</div>
         <div>
           <h2>BERNA<span>NOTAS</span></h2>
-          <small>Rendimiento AcadÃ©mico</small>
+          <small>Rendimiento Académico</small>
         </div>
       </div>
 
-      <div class="menu-label">MENÃš PRINCIPAL</div>
+      <div class="menu-label">MENÚ PRINCIPAL</div>
 
       <nav>
         {menu.map(item => (
@@ -63,7 +63,7 @@ const menu = [
 
       <div class="sidebar-footer">
         Unidad Educativa Fiscomisional
-        <strong>BernabÃ© de LarraÃºl Fe y AlegrÃ­a</strong>
+        <strong>Bernabé de Larraúl Fe y Alegría</strong>
       </div>
     </aside>
 
@@ -72,15 +72,15 @@ const menu = [
       <header class="topbar">
         <div>
           <p class="breadcrumb">BERNANOTAS / <strong>Profesores</strong></p>
-          <h1>GestiÃ³n de profesores</h1>
-          <p class="welcome">AdministraciÃ³n del personal docente de la instituciÃ³n.</p>
+          <h1>Gestión de profesores</h1>
+          <p class="welcome">Administración del personal docente de la institución.</p>
         </div>
         <div class="avatar">A</div>
       </header>
 
       <section class="stats">
         <article class="stat-card">
-          <span class="stat-icon">ðŸ‘©â€ðŸ«</span>
+          <span class="stat-icon">👩‍🏫</span>
           <div>
             <p>Total de docentes</p>
             <h2 id="totalTeachers">0</h2>
@@ -88,7 +88,7 @@ const menu = [
         </article>
 
         <article class="stat-card">
-          <span class="stat-icon">âœ…</span>
+          <span class="stat-icon">✅</span>
           <div>
             <p>Docentes activos</p>
             <h2 id="activeTeachers">0</h2>
@@ -96,7 +96,7 @@ const menu = [
         </article>
 
         <article class="stat-card">
-          <span class="stat-icon">ðŸ“š</span>
+          <span class="stat-icon">📚</span>
           <div>
             <p>Asignaturas disponibles</p>
             <h2 id="totalSubjects">0</h2>
@@ -108,7 +108,7 @@ const menu = [
         <div class="section-heading">
           <div>
             <h2 id="formTitle">Registrar nuevo docente</h2>
-            <p>Completa la informaciÃ³n del profesor.</p>
+            <p>Completa la información del profesor.</p>
           </div>
         </div>
 
@@ -128,29 +128,29 @@ const menu = [
             </div>
 
             <div class="field">
-              <label for="cedula">NÃºmero de cÃ©dula *</label>
+              <label for="cedula">Número de cédula *</label>
               <input id="cedula" name="cedula" type="text"
                 maxlength="10" minlength="10" pattern="[0-9]{10}"
                 required placeholder="Ej. 1700000000" />
             </div>
 
             <div class="field">
-              <label for="correo">Correo electrÃ³nico *</label>
+              <label for="correo">Correo electrónico *</label>
               <input id="correo" name="correo" type="email"
                 maxlength="254" required placeholder="correo@ejemplo.com" />
             </div>
 
             <div class="field">
-              <label for="telefono">TelÃ©fono</label>
+              <label for="telefono">Teléfono</label>
               <input id="telefono" name="telefono" type="tel"
-                maxlength="15" placeholder="NÃºmero de contacto" />
+                maxlength="15" placeholder="Número de contacto" />
             </div>
 
             <div class="field">
               <label for="asignaturas">Asignaturas que imparte</label>
               <select id="asignaturas" name="asignaturas" multiple>
               </select>
-              <small>MantÃ©n presionada la tecla Ctrl para seleccionar varias.</small>
+              <small>Mantén presionada la tecla Ctrl para seleccionar varias.</small>
             </div>
 
             <div class="field checkbox-field">
@@ -167,7 +167,7 @@ const menu = [
               + Registrar docente
             </button>
             <button type="button" id="cancelButton" class="btn-secondary" hidden>
-              Cancelar ediciÃ³n
+              Cancelar edición
             </button>
           </div>
 
@@ -186,7 +186,7 @@ const menu = [
             type="search"
             id="searchInput"
             class="search-input"
-            placeholder="Buscar por nombre o cÃ©dula..."
+            placeholder="Buscar por nombre o cédula..."
           />
         </div>
 
@@ -195,9 +195,9 @@ const menu = [
             <thead>
               <tr>
                 <th>Docente</th>
-                <th>CÃ©dula</th>
+                <th>Cédula</th>
                 <th>Correo</th>
-                <th>TelÃ©fono</th>
+                <th>Teléfono</th>
                 <th>Asignaturas</th>
                 <th>Estado</th>
                 <th>Acciones</th>
@@ -214,7 +214,7 @@ const menu = [
       </section>
 
       <footer>
-        BERNANOTAS Â· Unidad Educativa Fiscomisional BernabÃ© de LarraÃºl Fe y AlegrÃ­a
+        BERNANOTAS · Unidad Educativa Fiscomisional Bernabé de Larraúl Fe y Alegría
       </footer>
 
     </main>
@@ -416,7 +416,7 @@ const menu = [
       });
 
       document.querySelector("#formTitle").textContent =
-        "Editar informaciÃ³n del docente";
+        "Editar información del docente";
 
       saveButton.textContent = "Guardar cambios";
       cancelButton.hidden = false;
@@ -505,7 +505,7 @@ const menu = [
 
       if (action === "delete") {
         if (!confirm(
-          `Â¿Deseas eliminar el registro de ${teacher.nombres} ${teacher.apellidos}?`
+          `¿Deseas eliminar el registro de ${teacher.nombres} ${teacher.apellidos}?`
         )) return;
 
         try {
@@ -569,7 +569,7 @@ const menu = [
         console.error(error);
 
         showMessage(
-          "No se pudo conectar con Django. Comprueba que el servidor estÃ© funcionando.",
+          "No se pudo conectar con Django. Comprueba que el servidor esté funcionando.",
           "error"
         );
 

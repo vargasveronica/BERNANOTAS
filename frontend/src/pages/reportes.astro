@@ -1,10 +1,11 @@
-﻿
+
 ---
 const titulo = "Reportes académicos | BERNANOTAS";
 ---
 
 <html lang="es">
 <head>
+  <script is:inline src="/auth-guard.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#f7f3ff" />
@@ -51,6 +52,7 @@ const titulo = "Reportes académicos | BERNANOTAS";
 
     <main class="main">
       <header class="topbar">
+  <script is:inline src="/auth-guard.js"></script>
         <div>
           <span class="eyebrow">GESTIÓN ACADÉMICA</span>
           <h1>Reportes académicos</h1>
@@ -198,7 +200,7 @@ const titulo = "Reportes académicos | BERNANOTAS";
       valores: (item: Registro) => string[];
     };
 
-    const API = "http://127.0.0.1:8000/api";
+    const API = "http://localhost:8000/api";
 
     const tiposReporte: TipoReporte[] = [
       "estudiantes",
@@ -340,12 +342,58 @@ const titulo = "Reportes académicos | BERNANOTAS";
     }
 
     function obtenerCursoEstudiante(item: Registro): string {
-      return buscarNombre(item, [
+      const sinDato = texto(null);
+
+      const directo = buscarNombre(item, [
         "curso_nombre",
-        "nombre_curso",
-        "curso",
-        "paralelo"
+        "nombre_curso"
       ]);
+
+      if (directo !== sinDato) return directo;
+
+      const curso = item.curso;
+
+      if (esObjeto(curso)) {
+        const nombre = nombreCurso(curso);
+        if (nombre !== "Curso sin nombre") return nombre;
+      }
+
+      if (curso !== null && curso !== undefined && String(curso).trim() !== "") {
+        const id = String(curso);
+
+        const encontrado = datos.cursos.find(actual =>
+          obtenerId(actual) === id
+        );
+
+        if (encontrado) return nombreCurso(encontrado);
+
+        const nombre = texto(curso);
+        if (nombre !== sinDato) return nombre;
+      }
+
+      const cursoId = buscarNombre(item, ["curso_id"]);
+
+      if (cursoId !== sinDato) {
+        const encontrado = datos.cursos.find(actual =>
+          obtenerId(actual) === cursoId
+        );
+
+        if (encontrado) return nombreCurso(encontrado);
+      }
+
+      const nivel = buscarNombre(item, [
+        "curso_nivel",
+        "nivel_curso",
+        "nivel"
+      ]);
+
+      const paralelo = buscarNombre(item, ["paralelo"]);
+
+      if (nivel !== sinDato) {
+        return `${nivel} ${paralelo === sinDato ? "" : paralelo}`.trim();
+      }
+
+      return paralelo !== sinDato ? paralelo : sinDato;
     }
 
     function obtenerCursoId(item: Registro): string {
@@ -354,6 +402,68 @@ const titulo = "Reportes académicos | BERNANOTAS";
       if (esObjeto(curso)) return obtenerId(curso);
 
       return buscarNombre(item, ["curso_id"]);
+    }
+
+    function obtenerInformacionCurso(item: Registro): Registro {
+      const curso = item.curso;
+
+      if (esObjeto(curso)) {
+        return curso;
+      }
+
+      const id = obtenerCursoId(item);
+      const nombre = obtenerCursoEstudiante(item);
+
+      const encontrado = datos.cursos.find(actual =>
+        (id !== "—" && obtenerId(actual) === id) ||
+        (nombre !== "—" && nombreCurso(actual) === nombre)
+      );
+
+      return encontrado ?? item;
+    }
+
+    function ordenarCursos(cursos: Registro[]): Registro[] {
+      return [...cursos].sort((a, b) => {
+        const nombreA = nombreCurso(a);
+        const nombreB = nombreCurso(b);
+
+        const extraer = (nombre: string) => {
+          const normalizado = nombre
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase();
+
+          const nivel = normalizado.match(
+            /(?:^|\b)(8vo|octavo|9no|noveno|10mo|decimo)(?:\b|$)/
+          );
+
+          const paralelo = normalizado.match(/\b([ab])\b/);
+
+          const ordenNivel: Record<string, number> = {
+            "8vo": 8,
+            "octavo": 8,
+            "9no": 9,
+            "noveno": 9,
+            "10mo": 10,
+            "decimo": 10
+          };
+
+          return {
+            nivel: nivel ? ordenNivel[nivel[1]] ?? 99 : 99,
+            paralelo: paralelo ? paralelo[1] : "z",
+            nombre: normalizado
+          };
+        };
+
+        const cursoA = extraer(nombreA);
+        const cursoB = extraer(nombreB);
+
+        return (
+          cursoA.nivel - cursoB.nivel ||
+          cursoA.paralelo.localeCompare(cursoB.paralelo) ||
+          cursoA.nombre.localeCompare(cursoB.nombre, "es")
+        );
+      });
     }
 
     function obtenerCSRF(): string {
@@ -413,7 +523,7 @@ const titulo = "Reportes académicos | BERNANOTAS";
       primeraOpcion.textContent = "Todos los cursos";
       selector.appendChild(primeraOpcion);
 
-      datos.cursos.forEach(curso => {
+      ordenarCursos(datos.cursos).forEach(curso => {
         const opcion = document.createElement("option");
         opcion.value = obtenerId(curso) !== "—"
           ? obtenerId(curso)
@@ -576,6 +686,47 @@ const titulo = "Reportes académicos | BERNANOTAS";
         );
       }
 
+      // ORDENAR ESTUDIANTES POR CURSO Y DESPUES ALFABETICAMENTE
+      if (tipo === "estudiantes") {
+        const obtenerOrdenCurso = (item: Registro) => {
+          const nombre = obtenerCursoEstudiante(item)
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase();
+
+          let nivel = 99;
+
+          if (/\b(8vo|octavo)\b/.test(nombre)) nivel = 8;
+          else if (/\b(9no|noveno)\b/.test(nombre)) nivel = 9;
+          else if (/\b(10mo|decimo)\b/.test(nombre)) nivel = 10;
+
+          const paralelo = nombre.match(/\b([ab])\b/);
+
+          return {
+            nivel,
+            paralelo: paralelo ? paralelo[1] : "z",
+            nombre
+          };
+        };
+
+        registros.sort((a, b) => {
+          const cursoA = obtenerOrdenCurso(a);
+          const cursoB = obtenerOrdenCurso(b);
+
+          const ordenCurso =
+            cursoA.nivel - cursoB.nivel ||
+            cursoA.paralelo.localeCompare(cursoB.paralelo);
+
+          if (ordenCurso !== 0) return ordenCurso;
+
+          return nombreEstudiante(a).localeCompare(
+            nombreEstudiante(b),
+            "es",
+            { sensitivity: "base" }
+          );
+        });
+      }
+
       registrosActuales = registros;
 
       porId("tituloTabla").textContent = configuracion.titulo;
@@ -590,7 +741,7 @@ const titulo = "Reportes académicos | BERNANOTAS";
 
       const filaEncabezado = document.createElement("tr");
 
-      configuracion.columnas.forEach(columna => {
+      ["N.?", ...configuracion.columnas].forEach(columna => {
         const th = document.createElement("th");
         th.textContent = columna;
         filaEncabezado.appendChild(th);
@@ -611,8 +762,13 @@ const titulo = "Reportes académicos | BERNANOTAS";
         return;
       }
 
-      registros.forEach(item => {
+      registros.forEach((item, indice) => {
         const fila = document.createElement("tr");
+
+        const celdaNumero = document.createElement("td");
+        celdaNumero.className = "numero-fila";
+        celdaNumero.textContent = String(indice + 1);
+        fila.appendChild(celdaNumero);
 
         configuracion.valores(item).forEach(valor => {
           const celda = document.createElement("td");
@@ -638,8 +794,11 @@ const titulo = "Reportes académicos | BERNANOTAS";
       const configuracion = configuracionReporte(tipo);
 
       const filas: string[][] = [
-        configuracion.columnas,
-        ...registrosActuales.map(item => configuracion.valores(item))
+        ["N.?", ...configuracion.columnas],
+        ...registrosActuales.map((item, indice) => [
+          String(indice + 1),
+          ...configuracion.valores(item)
+        ])
       ];
 
       const contenido = filas
@@ -686,14 +845,17 @@ const titulo = "Reportes académicos | BERNANOTAS";
       const tipo = porId<HTMLSelectElement>("tipoReporte").value as TipoReporte;
       const configuracion = configuracionReporte(tipo);
 
-      const encabezados = configuracion.columnas
+      const encabezados = ["N.?", ...configuracion.columnas]
         .map(columna => `<th>${escaparHTML(columna)}</th>`)
         .join("");
 
-      const filas = registrosActuales.map(item => {
-        const celdas = configuracion.valores(item)
-          .map(valor => `<td>${escaparHTML(valor)}</td>`)
-          .join("");
+      const filas = registrosActuales.map((item, indice) => {
+        const celdas = [
+          `<td class="numero-fila">${indice + 1}</td>`,
+          ...configuracion.valores(item).map(
+            valor => `<td>${escaparHTML(valor)}</td>`
+          )
+        ].join("");
 
         return `<tr>${celdas}</tr>`;
       }).join("");
@@ -711,6 +873,7 @@ const titulo = "Reportes académicos | BERNANOTAS";
         <!DOCTYPE html>
         <html lang="es">
         <head>
+
           <meta charset="UTF-8">
           <title>${escaparHTML(configuracion.titulo)}</title>
           <style>
@@ -1133,6 +1296,39 @@ const titulo = "Reportes académicos | BERNANOTAS";
     }
 
     footer strong { color: #8061b8; }
+
+
+    /* ORGANIZACION DE REPORTES POR CURSO */
+
+    .fila-grupo td {
+      background: #eee7fa;
+      color: #65449e;
+      font-weight: bold;
+      font-size: 13px;
+      padding: 16px 14px;
+      border-top: 2px solid #d9c9ef;
+    }
+
+    .fila-subtotal td {
+      background: #f8f5fc;
+      color: #7452b1;
+      font-weight: bold;
+      text-align: right;
+      padding: 12px 14px;
+      border-bottom: 2px solid #e8e0f2;
+    }
+
+    .numero-fila {
+      width: 55px;
+      text-align: center;
+      color: #8063ad;
+      font-weight: bold;
+    }
+
+    .table-wrap tbody tr:not(.fila-grupo):not(.fila-subtotal):nth-child(even) {
+      background: #fcfaff;
+    }
+
 
     @media (max-width: 1150px) {
       .main { padding: 25px 22px; }

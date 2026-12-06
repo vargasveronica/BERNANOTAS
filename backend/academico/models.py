@@ -6,11 +6,62 @@ from django.utils import timezone
 
 
 # ==========================================
+# VALIDACIÓN DE CÉDULA ECUATORIANA
+# ==========================================
+
+def validar_cedula_ecuatoriana(valor):
+    cedula = str(valor or '').strip()
+
+    if not cedula:
+        return
+
+    if len(cedula) != 10 or not cedula.isdigit():
+        raise ValidationError(
+            'La cédula debe contener exactamente 10 dígitos.'
+        )
+
+    provincia = int(cedula[:2])
+    tercer_digito = int(cedula[2])
+
+    if not 1 <= provincia <= 24:
+        raise ValidationError(
+            'El código de provincia de la cédula no es válido.'
+        )
+
+    if tercer_digito >= 6:
+        raise ValidationError(
+            'El tercer dígito de la cédula no es válido.'
+        )
+
+    suma = 0
+
+    for posicion in range(9):
+        digito = int(cedula[posicion])
+
+        if posicion % 2 == 0:
+            digito *= 2
+
+            if digito > 9:
+                digito -= 9
+
+        suma += digito
+
+    digito_verificador = (10 - suma % 10) % 10
+
+    if digito_verificador != int(cedula[9]):
+        raise ValidationError(
+            'La cédula ecuatoriana no es válida.'
+        )
+
+
+# ==========================================
 # 1. ASIGNATURAS
 # ==========================================
 
 class Asignatura(models.Model):
+
     nombre = models.CharField(max_length=100, unique=True)
+
     descripcion = models.TextField(blank=True)
 
     class Meta:
@@ -39,9 +90,15 @@ class Curso(models.Model):
         ('B', 'Paralelo B'),
     ]
 
-    nivel = models.CharField(max_length=4, choices=NIVELES)
+    nivel = models.CharField(
+        max_length=4,
+        choices=NIVELES
+    )
 
-    paralelo = models.CharField(max_length=1, choices=PARALELOS)
+    paralelo = models.CharField(
+        max_length=1,
+        choices=PARALELOS
+    )
 
     anio_lectivo = models.CharField(
         max_length=9,
@@ -86,6 +143,7 @@ class Estudiante(models.Model):
         unique=True,
         null=True,
         blank=True,
+        validators=[validar_cedula_ecuatoriana],
         verbose_name='Número de cédula'
     )
 
@@ -127,12 +185,16 @@ class Docente(models.Model):
     cedula = models.CharField(
         max_length=10,
         unique=True,
+        validators=[validar_cedula_ecuatoriana],
         verbose_name='Número de cédula'
     )
 
     correo = models.EmailField(unique=True)
 
-    telefono = models.CharField(max_length=15, blank=True)
+    telefono = models.CharField(
+        max_length=15,
+        blank=True
+    )
 
     asignaturas = models.ManyToManyField(
         Asignatura,
@@ -183,11 +245,20 @@ class Calificacion(models.Model):
         related_name='calificaciones'
     )
 
-    periodo = models.CharField(max_length=1, choices=PERIODOS)
+    periodo = models.CharField(
+        max_length=1,
+        choices=PERIODOS
+    )
 
-    tipo = models.CharField(max_length=20, choices=TIPOS)
+    tipo = models.CharField(
+        max_length=20,
+        choices=TIPOS
+    )
 
-    descripcion = models.CharField(max_length=200, blank=True)
+    descripcion = models.CharField(
+        max_length=200,
+        blank=True
+    )
 
     nota = models.DecimalField(
         max_digits=4,
@@ -198,7 +269,9 @@ class Calificacion(models.Model):
         ]
     )
 
-    fecha = models.DateField(default=timezone.localdate)
+    fecha = models.DateField(
+        default=timezone.localdate
+    )
 
     class Meta:
         ordering = ['-fecha']
@@ -247,7 +320,10 @@ class HorarioClase(models.Model):
         related_name='horarios'
     )
 
-    dia = models.CharField(max_length=10, choices=DIAS)
+    dia = models.CharField(
+        max_length=10,
+        choices=DIAS
+    )
 
     hora_inicio = models.TimeField()
 
@@ -317,18 +393,23 @@ class HorarioClase(models.Model):
                     semana__in=['Todas', self.semana]
                 )
 
-            if conflictos.filter(curso_id=self.curso_id).exists():
+            if conflictos.filter(
+                curso_id=self.curso_id
+            ).exists():
                 errores['curso'] = (
                     'Este curso ya tiene otra clase en ese horario.'
                 )
 
-            if conflictos.filter(docente_id=self.docente_id).exists():
+            if conflictos.filter(
+                docente_id=self.docente_id
+            ).exists():
                 errores['docente'] = (
                     'Este docente ya tiene otra clase en ese horario.'
                 )
 
         if errores:
             raise ValidationError(errores)
+
 
 # ==========================================
 # 7. ASISTENCIA
@@ -349,7 +430,9 @@ class Asistencia(models.Model):
         related_name='asistencias'
     )
 
-    fecha = models.DateField(default=timezone.localdate)
+    fecha = models.DateField(
+        default=timezone.localdate
+    )
 
     estado = models.CharField(
         max_length=15,
@@ -371,6 +454,7 @@ class Asistencia(models.Model):
         ordering = ['-fecha']
         verbose_name = 'Asistencia'
         verbose_name_plural = 'Asistencias'
+
         constraints = [
             models.UniqueConstraint(
                 fields=['estudiante', 'fecha'],

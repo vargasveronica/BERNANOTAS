@@ -1,5 +1,4 @@
-﻿
----
+﻿---
 ---
 
 <!DOCTYPE html>
@@ -8,21 +7,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#7655b5" />
-  <title>Iniciar sesiÃ³n | BERNANOTAS</title>
-<script is:inline>
-/* BERNANOTAS_SESSION_FETCH */
-(function () {
-  const fetchOriginal = window.fetch.bind(window);
+  <title>Iniciar sesión | BERNANOTAS</title>
 
-  window.fetch = function (recurso, opciones) {
-    const configuracion = opciones || {};
-    return fetchOriginal(recurso, {
-      ...configuracion,
-      credentials: configuracion.credentials || "include"
-    });
-  };
-})();
-</script></head>
+  <script is:inline>
+    (function () {
+      const fetchOriginal = window.fetch.bind(window);
+
+      window.fetch = function (recurso, opciones) {
+        const configuracion = opciones || {};
+        return fetchOriginal(recurso, {
+          ...configuracion,
+          credentials: configuracion.credentials || "include"
+        });
+      };
+    })();
+  </script>
+</head>
 
 <body>
   <main class="contenedor">
@@ -30,16 +30,16 @@
       <div class="marca">
         <div class="logo">B</div>
         <h1>BERNANOTAS</h1>
-        <p>Sistema de GestiÃ³n AcadÃ©mica</p>
+        <p>Sistema de Gestión Académica</p>
       </div>
 
       <div class="decoracion">
-        <span>ðŸŽ“</span>
+        <span>🎓</span>
       </div>
 
-      <h2>Â¡Bienvenido!</h2>
+      <h2>¡Bienvenido!</h2>
       <p class="descripcion">
-        Ingresa tus credenciales para acceder al sistema acadÃ©mico.
+        Ingresa tus credenciales para acceder al sistema académico.
       </p>
 
       <form id="form-login">
@@ -56,12 +56,12 @@
         </div>
 
         <div class="campo">
-          <label for="password">ContraseÃ±a</label>
+          <label for="password">Contraseña</label>
           <input
             type="password"
             id="password"
             name="password"
-            placeholder="Escribe tu contraseÃ±a"
+            placeholder="Escribe tu contraseña"
             autocomplete="current-password"
             required
           />
@@ -70,27 +70,27 @@
         <p id="mensaje" role="status" aria-live="polite"></p>
 
         <button type="submit" id="btn-login">
-          Iniciar sesiÃ³n
+          Iniciar sesión
         </button>
       </form>
 
       <div class="pie">
         <p>Unidad Educativa Fiscomisional</p>
-        <strong>BernabÃ© de LarraÃºl Fe y AlegrÃ­a</strong>
-        <small>Periodo lectivo 2026 â€“ 2027</small>
+        <strong>Bernabé de Larraúl Fe y Alegría</strong>
+        <small>Periodo lectivo 2026–2027</small>
       </div>
     </section>
 
     <section class="panel-lateral">
       <div class="contenido-lateral">
-        <span class="icono-grande">ðŸ“š</span>
+        <span class="icono-grande">📚</span>
         <h2>Organiza. Aprende. Avanza.</h2>
         <p>
-          Una plataforma diseÃ±ada para facilitar la gestiÃ³n acadÃ©mica,
-          el seguimiento estudiantil y la organizaciÃ³n institucional.
+          Una plataforma diseñada para facilitar la gestión académica,
+          el seguimiento estudiantil y la organización institucional.
         </p>
         <div class="linea"></div>
-        <span class="texto-institucion">BERNANOTAS Â· 2026â€“2027</span>
+        <span class="texto-institucion">BERNANOTAS · 2026–2027</span>
       </div>
     </section>
   </main>
@@ -395,13 +395,13 @@
     });
 
     if (!respuesta.ok) {
-      throw new Error("No se pudo preparar la conexiÃ³n segura.");
+      throw new Error("No se pudo preparar la conexión segura.");
     }
 
     const token = obtenerCSRF();
 
     if (!token) {
-      throw new Error("No se recibiÃ³ el cÃ³digo de seguridad CSRF.");
+      throw new Error("No se recibió el código de seguridad CSRF.");
     }
 
     return token;
@@ -438,13 +438,13 @@
       const datos: {
         ok?: boolean;
         mensaje?: string;
-        username?: string;
+        usuario?: string;
         error?: string;
       } = await respuesta.json();
 
       if (!respuesta.ok || !datos.ok) {
         throw new Error(
-          datos.mensaje || datos.error || "Usuario o contraseÃ±a incorrectos."
+          datos.mensaje || datos.error || "Usuario o contraseña incorrectos."
         );
       }
 
@@ -457,15 +457,14 @@
       if (error instanceof Error) {
         mensaje.textContent = error.message;
       } else {
-        mensaje.textContent = "Error de conexiÃ³n con el servidor.";
+        mensaje.textContent = "Error de conexión con el servidor.";
       }
 
       mensaje.className = "error";
 
     } finally {
       boton.disabled = false;
-      boton.textContent = "Iniciar sesiÃ³n";
+      boton.textContent = "Iniciar sesión";
     }
   });
 </script>
-

@@ -1,4 +1,4 @@
-﻿
+
 ---
 const titulo = "Horarios de clases";
 ---
@@ -31,40 +31,40 @@ const titulo = "Horarios de clases";
         <div class="logo">B</div>
         <div>
           <strong>BERNANOTAS</strong>
-          <small>Sistema acadÃ©mico</small>
+          <small>Sistema académico</small>
         </div>
       </div>
 
       <div class="institution">
         <small>UNIDAD EDUCATIVA</small>
-        <strong>BernabÃ© de LarraÃºl</strong>
-        <span>Fe y AlegrÃ­a</span>
+        <strong>Bernabé de Larraúl</strong>
+        <span>Fe y Alegría</span>
       </div>
 
       <nav>
-        <a href="/">âŒ‚ Inicio</a>
-        <a href="/estudiantes">â™™ Estudiantes</a>
-        <a href="/profesores">â™§ Profesores</a>
-        <a href="/cursos">â–¤ Cursos</a>
-        <a href="/asignaturas">â–£ Asignaturas</a>
-        <a href="/calificaciones">â–¥ Calificaciones</a>
-        <a href="/asistencia">âœ“ Asistencia</a>
-        <a href="/horarios" class="active">â—· Horarios</a>
-        <a href="/estadisticas">â–¦ EstadÃ­sticas</a>
-        <a href="/reportes">â–¤ Reportes</a>
-        <a href="/configuracion">âš™ ConfiguraciÃ³n</a>
+        <a href="/">⌂ Inicio</a>
+        <a href="/estudiantes">♙ Estudiantes</a>
+        <a href="/profesores">♧ Profesores</a>
+        <a href="/cursos">▤ Cursos</a>
+        <a href="/asignaturas">▣ Asignaturas</a>
+        <a href="/calificaciones">▥ Calificaciones</a>
+        <a href="/asistencia">✓ Asistencia</a>
+        <a href="/horarios" class="active">◷ Horarios</a>
+        <a href="/estadisticas">▦ Estadísticas</a>
+        <a href="/reportes">▤ Reportes</a>
+        <a href="/configuracion">⚙ Configuración</a>
       </nav>
 
       <div class="bottom">
-        <div class="year">AÃ‘O LECTIVO<br /><strong>2026â€“2027</strong></div>
-        <small>BERNANOTAS Â© 2026</small>
+        <div class="year">AÑO LECTIVO<br /><strong>2026–2027</strong></div>
+        <small>BERNANOTAS © 2026</small>
       </div>
     </aside>
 
     <main>
       <header>
         <div>
-          <span class="eyebrow">ORGANIZACIÃ“N ACADÃ‰MICA</span>
+          <span class="eyebrow">ORGANIZACIÓN ACADÉMICA</span>
           <h1>Horarios de clases</h1>
           <p>Consulta los horarios de los cursos, docentes y asignaturas.</p>
         </div>
@@ -76,25 +76,25 @@ const titulo = "Horarios de clases";
 
       <section class="banner">
         <div>
-          <span>PLANIFICACIÃ“N INSTITUCIONAL</span>
-          <h2>OrganizaciÃ³n de horarios</h2>
-          <p>Consulta la distribuciÃ³n de clases durante la jornada escolar.</p>
+          <span>PLANIFICACIÓN INSTITUCIONAL</span>
+          <h2>Organización de horarios</h2>
+          <p>Consulta la distribución de clases durante la jornada escolar.</p>
         </div>
-        <div class="banner-icon">ðŸ—“ï¸</div>
+        <div class="banner-icon">🗓️</div>
       </section>
 
       <section class="stats">
         <article class="stat">
-          <span>ðŸ“š</span>
-          <div><small>Clases programadas</small><strong id="totalHorarios">â€”</strong></div>
+          <span>📚</span>
+          <div><small>Clases programadas</small><strong id="totalHorarios">—</strong></div>
         </article>
         <article class="stat">
-          <span>ðŸ«</span>
-          <div><small>Cursos registrados</small><strong id="totalCursos">â€”</strong></div>
+          <span>🏫</span>
+          <div><small>Cursos registrados</small><strong id="totalCursos">—</strong></div>
         </article>
         <article class="stat">
-          <span>ðŸ‘©â€ðŸ«</span>
-          <div><small>Docentes asignados</small><strong id="totalDocentes">â€”</strong></div>
+          <span>👩‍🏫</span>
+          <div><small>Docentes asignados</small><strong id="totalDocentes">—</strong></div>
         </article>
       </section>
 
@@ -102,8 +102,8 @@ const titulo = "Horarios de clases";
         <div class="panel-title">
           <div>
             <span class="eyebrow">CONSULTA DE HORARIOS</span>
-            <h2>DistribuciÃ³n de clases</h2>
-            <p>Selecciona un curso o un dÃ­a para consultar sus clases.</p>
+            <h2>Distribución de clases</h2>
+            <p>Selecciona un curso o un día para consultar sus clases.</p>
           </div>
           <span id="conexion" class="status">Conectando...</span>
         </div>
@@ -117,12 +117,12 @@ const titulo = "Horarios de clases";
           </label>
 
           <label>
-            DÃ­a
+            Día
             <select id="filtroDia">
-              <option value="todos">Todos los dÃ­as</option>
+              <option value="todos">Todos los días</option>
               <option value="Lunes">Lunes</option>
               <option value="Martes">Martes</option>
-              <option value="Miercoles">MiÃ©rcoles</option>
+              <option value="Miercoles">Miércoles</option>
               <option value="Jueves">Jueves</option>
               <option value="Viernes">Viernes</option>
             </select>
@@ -156,23 +156,23 @@ const titulo = "Horarios de clases";
             <thead>
               <tr>
                 <th>Curso</th>
-                <th>DÃ­a</th>
+                <th>Día</th>
                 <th>Asignatura</th>
                 <th>Docente</th>
                 <th>Hora de inicio</th>
-                <th>Hora de finalizaciÃ³n</th>
+                <th>Hora de finalización</th>
                 <th>Semana</th>
                 <th>Tipo</th>
               </tr>
             </thead>
             <tbody id="tabla">
-              <tr><td colspan="8" class="empty">Cargando informaciÃ³n...</td></tr>
+              <tr><td colspan="8" class="empty">Cargando información...</td></tr>
             </tbody>
           </table>
         </div>
       </section>
 
-      <footer>BERNANOTAS Â· Unidad Educativa Fiscomisional BernabÃ© de LarraÃºl Fe y AlegrÃ­a Â· 2026â€“2027</footer>
+      <footer>BERNANOTAS · Unidad Educativa Fiscomisional Bernabé de Larraúl Fe y Alegría · 2026–2027</footer>
     </main>
   </div>
 </body>
@@ -315,7 +315,7 @@ const titulo = "Horarios de clases";
       const docentes = new Set(horarios.map(h => h.docente).filter(Boolean));
       $("#totalDocentes")!.textContent = String(docentes.size);
 
-      $("#conexion")!.textContent = "â— Servidor conectado";
+      $("#conexion")!.textContent = "● Servidor conectado";
       $("#conexion")!.classList.add("connected");
       $("#mensaje")!.textContent = "Horarios cargados correctamente desde la base de datos.";
 
@@ -323,9 +323,9 @@ const titulo = "Horarios de clases";
     } catch (error) {
       console.error(error);
 
-      $("#conexion")!.textContent = "â— Error de conexiÃ³n";
+      $("#conexion")!.textContent = "● Error de conexión";
       $("#mensaje")!.textContent =
-        "No se pudieron cargar los horarios. Comprueba que Django estÃ© funcionando y que exista informaciÃ³n registrada.";
+        "No se pudieron cargar los horarios. Comprueba que Django esté funcionando y que exista información registrada.";
       tabla.innerHTML = `
         <tr><td colspan="8" class="empty">
           Error al consultar el servidor.

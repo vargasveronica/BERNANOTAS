@@ -1,0 +1,403 @@
+---
+---
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asistente IA | BERNANOTAS</title>
+  <script is:inline src="/auth-guard.js"></script>
+  <style>
+    :root {
+      font-family: Inter, Arial, sans-serif;
+      color: #28243b;
+      background: #f7f6fc;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    .layout { min-height: 100vh; display: flex; }
+    aside {
+      width: 235px; background: #30234b; color: white;
+      padding: 26px 17px; flex-shrink: 0;
+    }
+    .brand { font-size: 21px; font-weight: 800; margin: 4px 10px 5px; }
+    .brand small { display: block; font-size: 10px; color: #c9bce2; letter-spacing: 2px; margin-top: 5px; }
+    .nav-title { color: #b9aaca; font-size: 10px; margin: 32px 10px 12px; letter-spacing: 1.5px; }
+    nav a {
+      display: block; color: #e8e0f2; text-decoration: none;
+      padding: 12px 13px; margin: 5px 0; border-radius: 10px; font-size: 13px;
+    }
+    nav a:hover, nav a.active { background: #594477; color: white; }
+    main { flex: 1; min-width: 0; padding: 30px 35px 50px; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap; }
+    h1 { font-size: 27px; margin: 0 0 7px; }
+    .muted { color: #858096; font-size: 13px; }
+    .button {
+      border: 0; border-radius: 10px; background: #7654a5; color: white;
+      padding: 12px 17px; cursor: pointer; font-weight: 700;
+    }
+    .button:hover { background: #62418e; }
+    .hero {
+      margin: 25px 0; padding: 25px; border-radius: 18px;
+      color: white; background: linear-gradient(115deg, #493366, #8966b7);
+      display: flex; justify-content: space-between; align-items: center; gap: 20px;
+    }
+    .hero h2 { margin: 0 0 9px; font-size: 21px; }
+    .hero p { margin: 0; color: #eee5fa; font-size: 13px; line-height: 1.6; max-width: 650px; }
+    .spark { font-size: 48px; }
+    .section-title { font-size: 17px; margin: 28px 0 14px; }
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(130px, 1fr)); gap: 13px; }
+    .metric, .panel {
+      background: white; border: 1px solid #eeeaf4; border-radius: 15px;
+      padding: 18px; box-shadow: 0 3px 14px #30234b08;
+    }
+    .metric span { display: block; color: #817b90; font-size: 12px; }
+    .metric strong { display: block; font-size: 25px; margin-top: 9px; color: #4b3769; }
+    .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .panel h3 { font-size: 15px; margin: 0 0 7px; }
+    .panel p { font-size: 12px; color: #858096; margin: 0 0 15px; }
+    .suggestion {
+      border: 1px solid #eeeaf4; border-left: 4px solid #9675c3;
+      border-radius: 11px; padding: 14px; margin-top: 10px; background: #fdfcff;
+    }
+    .suggestion.high { border-left-color: #e39b45; }
+    .suggestion.medium { border-left-color: #628bd5; }
+    .suggestion h4 { margin: 0 0 6px; font-size: 13px; }
+    .suggestion p { margin: 0; line-height: 1.5; font-size: 12px; color: #625d70; }
+    .priority { display: inline-block; font-size: 10px; margin-top: 9px; padding: 4px 8px; border-radius: 20px; background: #f0eaf8; color: #694c91; }
+    .bar-item { margin: 15px 0; }
+    .bar-head { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; margin-bottom: 7px; }
+    .track { height: 9px; background: #eeeaf4; border-radius: 20px; overflow: hidden; }
+    .fill { height: 100%; background: linear-gradient(90deg,#9874c2,#68458f); border-radius: 20px; }
+    .empty { padding: 18px; text-align: center; color: #858096; font-size: 12px; background: #faf9fc; border-radius: 10px; }
+    .status { font-size: 12px; color: #777187; margin-top: 12px; }
+    .error { color: #a33d45; background: #fff0f0; padding: 13px; border-radius: 10px; font-size: 13px; display: none; margin-top: 15px; }
+    footer { color: #9993a5; font-size: 11px; margin-top: 30px; }
+    @media(max-width:850px) {
+      aside { width: 190px; }
+      main { padding: 22px 18px; }
+      .metrics { grid-template-columns: repeat(2,1fr); }
+    }
+    @media(max-width:600px) {
+      .layout { display: block; }
+      aside { width: 100%; padding: 15px; }
+      .nav-title { margin-top: 15px; }
+      nav { display: flex; flex-wrap: wrap; }
+      nav a { padding: 9px; }
+      .columns { grid-template-columns: 1fr; }
+      .hero { padding: 18px; }
+      .spark { display: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <div class="brand">BERNANOTAS<small>SISTEMA ACADÉMICO</small></div>
+    <div class="nav-title">MENÚ PRINCIPAL</div>
+    <nav>
+      <a href="/">Inicio</a>
+      <a href="/estudiantes">Estudiantes</a>
+      <a href="/profesores">Profesores</a>
+      <a href="/cursos">Cursos</a>
+      <a href="/asignaturas">Asignaturas</a>
+      <a href="/calificaciones">Calificaciones</a>
+      <a href="/asistencia">Asistencia</a>
+      <a href="/estadisticas">Estadísticas</a>
+      <a href="/reportes">Reportes</a>
+      <a href="/ia" class="active">✦ Asistente IA</a>
+      <a href="/configuracion">Configuración</a>
+    </nav>
+  </aside>
+
+  <main>
+    <div class="top">
+      <div>
+        <h1>Asistente inteligente</h1>
+        <div class="muted">Análisis académico y recomendaciones para la institución</div>
+      </div>
+      <button class="button" id="actualizar">↻ Actualizar análisis</button>
+    </div>
+
+    <section class="hero">
+      <div>
+        <h2>✦ Inteligencia académica BERNANOTAS</h2>
+        <p>Analiza la información registrada y genera alertas y sugerencias para apoyar a docentes y directivos en la toma de decisiones.</p>
+        <div class="status" id="estado">Conectando con el motor de análisis...</div>
+      </div>
+      <div class="spark">✧</div>
+    </section>
+
+    <h2 class="section-title">Resumen institucional</h2>
+    <section class="metrics">
+      <div class="metric"><span>Estudiantes activos</span><strong id="m-estudiantes">—</strong></div>
+      <div class="metric"><span>Cursos registrados</span><strong id="m-cursos">—</strong></div>
+      <div class="metric"><span>Calificaciones</span><strong id="m-notas">—</strong></div>
+      <div class="metric"><span>Promedio general</span><strong id="m-promedio">—</strong></div>
+    </section>
+
+    <h2 class="section-title">Sugerencias inteligentes</h2>
+    <section class="panel">
+      <h3>Recomendaciones generadas por el análisis</h3>
+      <p>Se actualizan según la información académica disponible.</p>
+      <div id="sugerencias"><div class="empty">Esperando los resultados del análisis...</div></div>
+    </section>
+
+    <h2 class="section-title">Rendimiento académico</h2>
+    <section class="columns">
+      <div class="panel">
+        <h3>Rendimiento por curso</h3>
+        <p>Promedio registrado en cada curso.</p>
+        <div id="cursos"><div class="empty">Cargando información...</div></div>
+      </div>
+      <div class="panel">
+        <h3>Rendimiento por asignatura</h3>
+        <p>Promedio registrado en cada asignatura.</p>
+        <div id="asignaturas"><div class="empty">Cargando información...</div></div>
+      </div>
+    </section>
+
+    <h2 class="section-title">Alertas y seguimiento</h2>
+    <section class="columns">
+      <div class="panel">
+        <h3>Alertas académicas</h3>
+        <p>Situaciones que requieren atención.</p>
+        <div id="alertas"><div class="empty">Cargando alertas...</div></div>
+      </div>
+      <div class="panel">
+        <h3>Asistencia institucional</h3>
+        <p>Distribución de los registros de asistencia.</p>
+        <div id="asistencia"><div class="empty">Cargando asistencia...</div></div>
+        <div class="status" id="seguimiento"></div>
+      </div>
+    </section>
+
+    <footer>BERNANOTAS · Asistente de análisis académico · Las recomendaciones dependen de los datos registrados.</footer>
+    <div class="error" id="error"></div>
+  </main>
+</div>
+
+<script is:inline>
+(() => {
+  const API = "http://localhost:8000/api/ia/analisis/";
+  const $ = id => document.getElementById(id);
+
+  function numero(valor) {
+    const n = Number(valor);
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function texto(valor, alternativo = "Sin información") {
+    return valor === null || valor === undefined || String(valor).trim() === ""
+      ? alternativo : String(valor);
+  }
+
+  function elemento(tag, clase, contenido) {
+    const nodo = document.createElement(tag);
+    if (clase) nodo.className = clase;
+    if (contenido !== undefined) nodo.textContent = contenido;
+    return nodo;
+  }
+
+  function mostrarSugerencias(data) {
+    const contenedor = $("sugerencias");
+    contenedor.replaceChildren();
+
+    const sugerencias = [];
+    (data.recomendaciones || []).forEach(item => {
+      sugerencias.push({
+        titulo: "Recomendación institucional",
+        mensaje: String(item),
+        nivel: "medium"
+      });
+    });
+
+    const indicadores = data.indicadores || {};
+    const sinNotas = numero(indicadores.estudiantes_sin_calificaciones);
+    const sinAsistencia = numero(indicadores.estudiantes_sin_asistencia);
+    const ausencias = numero(indicadores.estudiantes_con_ausencias_recurrentes);
+    const atrasos = numero(indicadores.estudiantes_con_atrasos_recurrentes);
+
+    if (sinNotas > 0) {
+      sugerencias.unshift({
+        titulo: "Seguimiento de calificaciones",
+        mensaje: "Hay " + sinNotas + " estudiantes sin calificaciones registradas. Se recomienda revisar los registros por curso y completar la información pendiente.",
+        nivel: "high"
+      });
+    }
+
+    if (ausencias > 0) {
+      sugerencias.push({
+        titulo: "Seguimiento de asistencia",
+        mensaje: "Se identificaron " + ausencias + " estudiantes con ausencias recurrentes. Se recomienda revisar sus casos y coordinar el acompañamiento correspondiente.",
+        nivel: "high"
+      });
+    }
+
+    if (atrasos > 0) {
+      sugerencias.push({
+        titulo: "Puntualidad estudiantil",
+        mensaje: "Se identificaron " + atrasos + " estudiantes con atrasos recurrentes. Se recomienda realizar seguimiento y conversar con los representantes.",
+        nivel: "medium"
+      });
+    }
+
+    if (sinAsistencia > 0) {
+      sugerencias.push({
+        titulo: "Completar registros de asistencia",
+        mensaje: "Hay " + sinAsistencia + " estudiantes sin registros de asistencia. Se recomienda verificar que los docentes estén registrando la asistencia.",
+        nivel: "medium"
+      });
+    }
+
+    if (sugerencias.length === 0) {
+      sugerencias.push({
+        titulo: "Buen seguimiento académico",
+        mensaje: "No se han detectado alertas con los datos actuales. Continúa registrando calificaciones y asistencia para mantener actualizado el análisis.",
+        nivel: "medium"
+      });
+    }
+
+    sugerencias.forEach(item => {
+      const tarjeta = elemento("article", "suggestion " + item.nivel);
+      tarjeta.appendChild(elemento("h4", "", item.titulo));
+      tarjeta.appendChild(elemento("p", "", item.mensaje));
+      tarjeta.appendChild(elemento("span", "priority", item.nivel === "high" ? "Prioridad alta" : "Recomendación"));
+      contenedor.appendChild(tarjeta);
+    });
+  }
+
+  function mostrarBarras(id, lista, campo) {
+    const contenedor = $(id);
+    contenedor.replaceChildren();
+
+    if (!Array.isArray(lista) || lista.length === 0) {
+      contenedor.appendChild(elemento("div", "empty", "Todavía no hay calificaciones suficientes para generar este análisis."));
+      return;
+    }
+
+    lista.forEach(item => {
+      const promedio = Math.max(0, Math.min(10, numero(item.promedio)));
+      const fila = elemento("div", "bar-item");
+      const cabecera = elemento("div", "bar-head");
+      cabecera.appendChild(elemento("span", "", texto(item[campo])));
+      cabecera.appendChild(elemento("strong", "", promedio.toFixed(2) + " / 10"));
+      const pista = elemento("div", "track");
+      const relleno = elemento("div", "fill");
+      relleno.style.width = (promedio * 10) + "%";
+      pista.appendChild(relleno);
+      fila.append(cabecera, pista);
+      contenedor.appendChild(fila);
+    });
+  }
+
+  function mostrarAlertas(lista) {
+    const contenedor = $("alertas");
+    contenedor.replaceChildren();
+
+    if (!Array.isArray(lista) || lista.length === 0) {
+      contenedor.appendChild(elemento("div", "empty", "No hay alertas académicas registradas."));
+      return;
+    }
+
+    lista.forEach(alerta => {
+      const tarjeta = elemento("article", "suggestion " + (String(alerta.nivel).toLowerCase() === "alto" ? "high" : "medium"));
+      tarjeta.appendChild(elemento("h4", "", texto(alerta.tipo, "Alerta académica") + " · " + numero(alerta.cantidad)));
+      tarjeta.appendChild(elemento("p", "", texto(alerta.mensaje)));
+      tarjeta.appendChild(elemento("span", "priority", "Nivel: " + texto(alerta.nivel, "Informativo")));
+      contenedor.appendChild(tarjeta);
+    });
+  }
+
+  function mostrarAsistencia(data) {
+    const contenedor = $("asistencia");
+    contenedor.replaceChildren();
+    const registros = data.asistencia || {};
+    const total = Object.values(registros).reduce((suma, valor) => suma + numero(valor), 0);
+
+    if (!total) {
+      contenedor.appendChild(elemento("div", "empty", "Todavía no hay registros de asistencia."));
+    } else {
+      Object.entries(registros).forEach(([nombre, valor]) => {
+        const cantidad = numero(valor);
+        const fila = elemento("div", "bar-item");
+        const cabecera = elemento("div", "bar-head");
+        cabecera.appendChild(elemento("span", "", nombre));
+        cabecera.appendChild(elemento("strong", "", cantidad + " (" + Math.round(cantidad / total * 100) + "%)"));
+        const pista = elemento("div", "track");
+        const relleno = elemento("div", "fill");
+        relleno.style.width = (cantidad / total * 100) + "%";
+        pista.appendChild(relleno);
+        fila.append(cabecera, pista);
+        contenedor.appendChild(fila);
+      });
+    }
+
+    const porcentaje = numero(data.indicadores && data.indicadores.porcentaje_presentes);
+    $("seguimiento").textContent = "Porcentaje de presentes: " + porcentaje.toFixed(1) + "%";
+  }
+
+  function pintar(data) {
+    const i = data.indicadores || {};
+    $("m-estudiantes").textContent = numero(i.estudiantes_activos);
+    $("m-cursos").textContent = numero(i.cursos);
+    $("m-notas").textContent = numero(i.calificaciones);
+    $("m-promedio").textContent = i.promedio_general === null || i.promedio_general === undefined
+      ? "Sin datos" : numero(i.promedio_general).toFixed(2) + " / 10";
+
+    mostrarSugerencias(data);
+    mostrarBarras("cursos", data.rendimiento_cursos, "curso");
+    mostrarBarras("asignaturas", data.rendimiento_asignaturas, "asignatura");
+    mostrarAlertas(data.alertas_academicas);
+    mostrarAsistencia(data);
+
+    $("estado").textContent = texto(data.mensaje, "Análisis actualizado") + " · " + new Date().toLocaleString("es-EC");
+    $("error").style.display = "none";
+  }
+
+  async function cargar() {
+    const boton = $("actualizar");
+    const error = $("error");
+    boton.disabled = true;
+    boton.textContent = "Analizando...";
+    error.style.display = "none";
+    $("estado").textContent = "Consultando los datos académicos...";
+
+    try {
+      const respuesta = await fetch(API, {
+        method: "GET",
+        credentials: "include",
+        headers: { "Accept": "application/json" }
+      });
+
+      if (respuesta.status === 401) {
+        window.location.href = "/login";
+        return;
+      }
+
+      const datos = await respuesta.json();
+
+      if (respuesta.status === 403) {
+        throw new Error(datos.error || "Tu usuario no tiene permisos para consultar el análisis.");
+      }
+      if (!respuesta.ok) {
+        throw new Error(datos.error || "No se pudo obtener el análisis. Código: " + respuesta.status);
+      }
+
+      pintar(datos);
+    } catch (e) {
+      error.textContent = "No se pudo cargar el análisis: " + e.message;
+      error.style.display = "block";
+      $("estado").textContent = "No se pudo completar el análisis.";
+    } finally {
+      boton.disabled = false;
+      boton.textContent = "↻ Actualizar análisis";
+    }
+  }
+
+  $("actualizar").addEventListener("click", cargar);
+  cargar();
+})();
+</script>
+</body>
+</html>

@@ -1,16 +1,16 @@
-﻿
+
 ---
 const menu = [
-  { nombre: "Inicio", icono: "âŒ‚", enlace: "/" },
-  { nombre: "Estudiantes", icono: "â™™", enlace: "/estudiantes" },
-  { nombre: "Profesores", icono: "â™§", enlace: "/profesores" },
-  { nombre: "Cursos", icono: "â–¤", enlace: "/cursos" },
-  { nombre: "Asignaturas", icono: "â–£", enlace: "/asignaturas" },
-  { nombre: "Calificaciones", icono: "âœŽ", enlace: "/calificaciones" },
-  { nombre: "Asistencias", icono: "âœ“", enlace: "/asistencia" },
-  { nombre: "Horarios", icono: "â—·", enlace: "/horarios" },
-  { nombre: "Calendario", icono: "â–¦", enlace: "/calendario" },
-  { nombre: "Reportes", icono: "â–¥", enlace: "/reportes" },
+  { nombre: "Inicio", icono: "⌂", enlace: "/" },
+  { nombre: "Estudiantes", icono: "♙", enlace: "/estudiantes" },
+  { nombre: "Profesores", icono: "♧", enlace: "/profesores" },
+  { nombre: "Cursos", icono: "▤", enlace: "/cursos" },
+  { nombre: "Asignaturas", icono: "▣", enlace: "/asignaturas" },
+  { nombre: "Calificaciones", icono: "✎", enlace: "/calificaciones" },
+  { nombre: "Asistencias", icono: "✓", enlace: "/asistencia" },
+  { nombre: "Horarios", icono: "◷", enlace: "/horarios" },
+  { nombre: "Calendario", icono: "▦", enlace: "/calendario" },
+  { nombre: "Reportes", icono: "▥", enlace: "/reportes" },
 ];
 ---
 
@@ -43,11 +43,11 @@ const menu = [
         <div class="brand-icon">B</div>
         <div>
           <h2>BERNANOTAS</h2>
-          <span>GestiÃ³n acadÃ©mica</span>
+          <span>Gestión académica</span>
         </div>
       </div>
 
-      <div class="menu-title">MENÃš PRINCIPAL</div>
+      <div class="menu-title">MENÚ PRINCIPAL</div>
 
       <nav class="navigation">
         {menu.map((item) => (
@@ -67,7 +67,7 @@ const menu = [
       <div class="sidebar-footer">
         <div class="footer-avatar">A</div>
         <div>
-          <strong>AdministraciÃ³n</strong>
+          <strong>Administración</strong>
           <span>Panel institucional</span>
         </div>
       </div>
@@ -76,9 +76,9 @@ const menu = [
     <main class="main-content">
       <header class="topbar">
         <div class="topbar-left">
-          <button class="menu-toggle" id="menuToggle" aria-label="Abrir menÃº">â˜°</button>
+          <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú">☰</button>
           <div>
-            <span class="breadcrumb">GestiÃ³n acadÃ©mica /</span>
+            <span class="breadcrumb">Gestión académica /</span>
             <h1>Calificaciones</h1>
           </div>
         </div>
@@ -86,7 +86,7 @@ const menu = [
         <div class="topbar-user">
           <div class="user-avatar">A</div>
           <div class="user-info">
-            <strong>AdministraciÃ³n</strong>
+            <strong>Administración</strong>
             <span>Administrador</span>
           </div>
         </div>
@@ -96,16 +96,16 @@ const menu = [
         <div class="page-heading">
           <div>
             <h2>Control de calificaciones</h2>
-            <p>Registro, consulta y seguimiento del rendimiento acadÃ©mico de los estudiantes.</p>
+            <p>Registro, consulta y seguimiento del rendimiento académico de los estudiantes.</p>
           </div>
           <button class="primary-button" id="newGradeButton">
-            <span>ï¼‹</span> Nueva calificaciÃ³n
+            <span>+</span> Nueva calificación
           </button>
         </div>
 
         <section class="stats-grid">
           <article class="stat-card">
-            <div class="stat-icon blue">â–¤</div>
+            <div class="stat-icon blue">▤</div>
             <div>
               <span>Total de calificaciones</span>
               <strong id="totalGrades">0</strong>
@@ -113,7 +113,7 @@ const menu = [
           </article>
 
           <article class="stat-card">
-            <div class="stat-icon purple">â™™</div>
+            <div class="stat-icon purple">♙</div>
             <div>
               <span>Estudiantes registrados</span>
               <strong id="totalStudents">0</strong>
@@ -121,7 +121,7 @@ const menu = [
           </article>
 
           <article class="stat-card">
-            <div class="stat-icon green">â†—</div>
+            <div class="stat-icon green">↗</div>
             <div>
               <span>Promedio general</span>
               <strong id="generalAverage">0.00</strong>
@@ -129,7 +129,7 @@ const menu = [
           </article>
 
           <article class="stat-card">
-            <div class="stat-icon orange">â˜…</div>
+            <div class="stat-icon orange">★</div>
             <div>
               <span>Notas destacadas</span>
               <strong id="highGrades">0</strong>
@@ -143,7 +143,7 @@ const menu = [
               <h3>Listado de calificaciones</h3>
               <p>Consulta y administra las notas registradas.</p>
             </div>
-            <button class="secondary-button" id="refreshButton">â†» Actualizar</button>
+            <button class="secondary-button" id="refreshButton">↻ Actualizar</button>
           </div>
 
           <div class="filters">
@@ -189,8 +189,8 @@ const menu = [
                   <th>Curso</th>
                   <th>Asignatura</th>
                   <th>Periodo</th>
-                  <th>CalificaciÃ³n</th>
-                  <th>ObservaciÃ³n</th>
+                  <th>Calificación</th>
+                  <th>Observación</th>
                   <th>Acciones</th>
                 </tr>
               </thead>
@@ -211,7 +211,7 @@ const menu = [
           <div class="card-heading">
             <div>
               <h3>Resumen del rendimiento</h3>
-              <p>EstadÃ­sticas de las calificaciones mostradas segÃºn los filtros.</p>
+              <p>Estadísticas de las calificaciones mostradas según los filtros.</p>
             </div>
           </div>
 
@@ -238,10 +238,10 @@ const menu = [
     <div class="modal">
       <div class="modal-header">
         <div>
-          <h2 id="modalTitle">Nueva calificaciÃ³n</h2>
-          <p>Completa los datos del registro acadÃ©mico.</p>
+          <h2 id="modalTitle">Nueva calificación</h2>
+          <p>Completa los datos del registro académico.</p>
         </div>
-        <button class="close-button" id="closeModalButton" aria-label="Cerrar">Ã—</button>
+        <button class="close-button" id="closeModalButton" aria-label="Cerrar">×</button>
       </div>
 
       <form id="gradeForm">
@@ -271,7 +271,7 @@ const menu = [
           </div>
 
           <div class="form-group">
-            <label for="gradeInput">CalificaciÃ³n *</label>
+            <label for="gradeInput">Calificación *</label>
             <input
               type="number"
               id="gradeInput"
@@ -284,12 +284,12 @@ const menu = [
           </div>
 
           <div class="form-group">
-            <label for="observationInput">ObservaciÃ³n</label>
+            <label for="observationInput">Observación</label>
             <input
               type="text"
               id="observationInput"
               maxlength="250"
-              placeholder="ObservaciÃ³n opcional"
+              placeholder="Observación opcional"
             />
           </div>
         </div>
@@ -297,7 +297,7 @@ const menu = [
         <div class="form-actions">
           <button type="button" class="cancel-button" id="cancelButton">Cancelar</button>
           <button type="submit" class="primary-button" id="saveButton">
-            Guardar calificaciÃ³n
+            Guardar calificación
           </button>
         </div>
       </form>
@@ -342,7 +342,7 @@ const menu = [
       const element = document.getElementById(id);
 
       if (!element) {
-        throw new Error(`No se encontrÃ³ el elemento #${id}`);
+        throw new Error(`No se encontró el elemento #${id}`);
       }
 
       return element;
@@ -672,13 +672,13 @@ const menu = [
 
         noteBadge.textContent = Number.isFinite(note)
           ? note.toFixed(2)
-          : "â€”";
+          : "—";
 
         noteCell.appendChild(noteBadge);
         row.appendChild(noteCell);
 
         const observationCell = document.createElement("td");
-        observationCell.textContent = grade.observacion || "â€”";
+        observationCell.textContent = grade.observacion || "—";
         row.appendChild(observationCell);
 
         const actionsCell = document.createElement("td");
@@ -729,7 +729,7 @@ const menu = [
         console.error("Error cargando datos:", error);
 
         tbody.innerHTML =
-          '<tr><td colspan="7" class="error-cell">No se pudieron cargar los datos. Verifica que Django estÃ© ejecutÃ¡ndose y que las rutas API sean correctas.</td></tr>';
+          '<tr><td colspan="7" class="error-cell">No se pudieron cargar los datos. Verifica que Django esté ejecutándose y que las rutas API sean correctas.</td></tr>';
 
         showToast(
           error instanceof Error ? error.message : "Error al cargar los datos",
@@ -750,8 +750,8 @@ const menu = [
       getInput("gradeInput").value = "";
       getInput("observationInput").value = "";
 
-      $("modalTitle").textContent = "Nueva calificaciÃ³n";
-      $("saveButton").textContent = "Guardar calificaciÃ³n";
+      $("modalTitle").textContent = "Nueva calificación";
+      $("saveButton").textContent = "Guardar calificación";
 
       $("gradeModal").classList.add("active");
     }
@@ -760,7 +760,7 @@ const menu = [
       const grade = grades.find((item) => item.id === id);
 
       if (!grade) {
-        showToast("No se encontrÃ³ la calificaciÃ³n.", "error");
+        showToast("No se encontró la calificación.", "error");
         return;
       }
 
@@ -778,8 +778,8 @@ const menu = [
       getInput("gradeInput").value = String(grade.nota);
       getInput("observationInput").value = grade.observacion || "";
 
-      $("modalTitle").textContent = "Editar calificaciÃ³n";
-      $("saveButton").textContent = "Actualizar calificaciÃ³n";
+      $("modalTitle").textContent = "Editar calificación";
+      $("saveButton").textContent = "Actualizar calificación";
 
       $("gradeModal").classList.add("active");
     }
@@ -792,7 +792,7 @@ const menu = [
       const form = getForm("gradeForm");
       form.reset();
 
-      $("saveButton").textContent = "Guardar calificaciÃ³n";
+      $("saveButton").textContent = "Guardar calificación";
     }
 
     async function saveGrade(event: SubmitEvent) {
@@ -814,7 +814,7 @@ const menu = [
       }
 
       if (!Number.isFinite(nota) || nota < 0 || nota > 10) {
-        showToast("La calificaciÃ³n debe estar entre 0 y 10.", "error");
+        showToast("La calificación debe estar entre 0 y 10.", "error");
         return;
       }
 
@@ -835,39 +835,39 @@ const menu = [
             body: JSON.stringify(payload),
           });
 
-          showToast("CalificaciÃ³n actualizada correctamente.");
+          showToast("Calificación actualizada correctamente.");
         } else {
           await apiRequest("/calificaciones/", {
             method: "POST",
             body: JSON.stringify(payload),
           });
 
-          showToast("CalificaciÃ³n registrada correctamente.");
+          showToast("Calificación registrada correctamente.");
         }
 
         closeForm();
         await loadData();
       } catch (error) {
-        console.error("Error guardando calificaciÃ³n:", error);
+        console.error("Error guardando calificación:", error);
 
         showToast(
           error instanceof Error
             ? error.message
-            : "No se pudo guardar la calificaciÃ³n",
+            : "No se pudo guardar la calificación",
           "error"
         );
       } finally {
         saveButton.disabled = false;
         saveButton.textContent =
           editingId !== null
-            ? "Actualizar calificaciÃ³n"
-            : "Guardar calificaciÃ³n";
+            ? "Actualizar calificación"
+            : "Guardar calificación";
       }
     }
 
     async function deleteGrade(id: number) {
       const confirmed = window.confirm(
-        "Â¿EstÃ¡s seguro de que deseas eliminar esta calificaciÃ³n?"
+        "¿Estás seguro de que deseas eliminar esta calificación?"
       );
 
       if (!confirmed) return;
@@ -877,15 +877,15 @@ const menu = [
           method: "DELETE",
         });
 
-        showToast("CalificaciÃ³n eliminada correctamente.");
+        showToast("Calificación eliminada correctamente.");
         await loadData();
       } catch (error) {
-        console.error("Error eliminando calificaciÃ³n:", error);
+        console.error("Error eliminando calificación:", error);
 
         showToast(
           error instanceof Error
             ? error.message
-            : "No se pudo eliminar la calificaciÃ³n",
+            : "No se pudo eliminar la calificación",
           "error"
         );
       }

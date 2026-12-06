@@ -1,7 +1,11 @@
 
 from django import forms
-from .models import Estudiante
+from .models import Estudiante, validar_cedula_ecuatoriana
 
+
+# ==========================================
+# FORMULARIO DE ESTUDIANTES
+# ==========================================
 
 class EstudianteForm(forms.ModelForm):
 
@@ -31,7 +35,9 @@ class EstudianteForm(forms.ModelForm):
             'cedula': forms.TextInput(attrs={
                 'class': 'form-control',
                 'placeholder': 'Ingrese los 10 dígitos',
-                'maxlength': '10'
+                'maxlength': '10',
+                'inputmode': 'numeric',
+                'autocomplete': 'off'
             }),
 
             'correo': forms.EmailInput(attrs={
@@ -49,11 +55,15 @@ class EstudianteForm(forms.ModelForm):
         }
 
     def clean_cedula(self):
-        cedula = self.cleaned_data.get('cedula')
+        cedula = (
+            self.cleaned_data.get('cedula') or ''
+        ).strip()
 
-        if not cedula or not cedula.isdigit() or len(cedula) != 10:
+        if not cedula:
             raise forms.ValidationError(
-                'La cédula debe contener exactamente 10 números.'
+                'La cédula es obligatoria.'
             )
+
+        validar_cedula_ecuatoriana(cedula)
 
         return cedula

@@ -1,4 +1,4 @@
-﻿
+
 ---
 const API = "http://localhost:8000";
 ---
@@ -29,13 +29,13 @@ const API = "http://localhost:8000";
   <div class="pagina">
 
     <header class="encabezado">
-      <a href="/" class="volver">â† Volver al panel principal</a>
+      <a href="/" class="volver">← Volver al panel principal</a>
 
       <div class="marca">
         <div class="logo">B</div>
         <div>
           <h2>BERNA NOTAS</h2>
-          <p>Sistema de GestiÃ³n AcadÃ©mica</p>
+          <p>Sistema de Gestión Académica</p>
         </div>
       </div>
     </header>
@@ -43,13 +43,13 @@ const API = "http://localhost:8000";
     <main class="contenido">
 
       <section class="presentacion">
-        <span class="etiqueta">GESTIÃ“N ACADÃ‰MICA</span>
-        <h1>Octavo de EducaciÃ³n General BÃ¡sica</h1>
+        <span class="etiqueta">GESTIÓN ACADÉMICA</span>
+        <h1>Lista de estudiantes matriculados</h1>
         <p>Listado oficial de estudiantes matriculados.</p>
       </section>
 
       <section class="resumen">
-        <div class="icono">â™™</div>
+        <div class="icono">♙</div>
         <div>
           <p>ESTUDIANTES MATRICULADOS</p>
           <h2 id="total">0</h2>
@@ -63,11 +63,11 @@ const API = "http://localhost:8000";
       <section class="panel">
         <div class="panel-superior">
           <div>
-            <span class="subtitulo">REGISTRO ACADÃ‰MICO</span>
+            <span class="subtitulo">REGISTRO ACADÉMICO</span>
             <h2>Lista de estudiantes</h2>
-            <p>Octavo A Â· AÃ±o lectivo 2026â€“2027</p>
+            <p>Octavo A · Año lectivo 2026–2027</p>
           </div>
-          <span class="estado">MATRÃCULA</span>
+          <span class="estado">MATRÍCULA</span>
         </div>
 
         <div id="mensaje" class="mensaje">
@@ -78,7 +78,7 @@ const API = "http://localhost:8000";
           <table>
             <thead>
               <tr>
-                <th class="col-numero">N.Âº</th>
+                <th class="col-numero">N.º</th>
                 <th>Apellidos y nombres</th>
                 <th class="col-estado">Estado</th>
               </tr>
@@ -89,14 +89,14 @@ const API = "http://localhost:8000";
 
         <div class="pie-panel">
           <span>BERNA NOTAS</span>
-          <span>Registro de estudiantes Â· 2026â€“2027</span>
+          <span>Registro de estudiantes · 2026–2027</span>
         </div>
       </section>
 
     </main>
 
     <footer>
-      Â© 2026 BERNA NOTAS Â· Sistema de GestiÃ³n AcadÃ©mica
+      © 2026 BERNA NOTAS · Sistema de Gestión Académica
     </footer>
 
   </div>
@@ -143,7 +143,7 @@ const API = "http://localhost:8000";
         );
 
         if (!curso) {
-          throw new Error("No se encontrÃ³ Octavo A para el aÃ±o lectivo 2026-2027.");
+          throw new Error("No se encontró Octavo A para el año lectivo 2026-2027.");
         }
 
         // Obtener estudiantes de Octavo A
@@ -168,7 +168,7 @@ const API = "http://localhost:8000";
           ? datos
           : datos.results || [];
 
-        // Ordenar alfabÃ©ticamente
+        // Ordenar alfabéticamente
         estudiantes.sort((a, b) => {
           const nombreA = `${a.apellidos || ""} ${a.nombres || ""}`.trim();
           const nombreB = `${b.apellidos || ""} ${b.nombres || ""}`.trim();
@@ -179,7 +179,7 @@ const API = "http://localhost:8000";
         total.textContent = estudiantes.length;
 
         if (estudiantes.length === 0) {
-          mensaje.textContent = "TodavÃ­a no hay estudiantes registrados en Octavo A.";
+          mensaje.textContent = "Todavía no hay estudiantes registrados en Octavo A.";
           return;
         }
 
@@ -198,7 +198,7 @@ const API = "http://localhost:8000";
             textoEstudiante.includes("carolina") &&
             textoEstudiante.includes("orellana");
 
-          // Resaltar Ãºnicamente a Diana
+          // Resaltar únicamente a Diana
           if (esDiana) {
             fila.classList.add("estudiante-rojo");
           }
@@ -226,7 +226,7 @@ const API = "http://localhost:8000";
       } catch (error) {
         mensaje.textContent = error.message;
         mensaje.classList.add("error");
-        total.textContent = "â€”";
+        total.textContent = "—";
         console.error(error);
       }
     }

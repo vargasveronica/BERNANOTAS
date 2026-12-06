@@ -30,3 +30,19 @@ frontend/src/pages/index_anterior.astro
 frontend/src/pages/index_respaldo.astro
 frontend/academico/
 frontend/config/
+
+# Respaldos individuales del frontend
+frontend/src/pages/*.respaldo*
+frontend/src/pages/*_respaldo*
+frontend/src/pages/*_antes_*
+
+# Archivos de configuración y credenciales
+*.pem
+*.key
+*.secret
+.env
+.env.*
+
+# Entornos y archivos temporales
+.python-version
+*.log
