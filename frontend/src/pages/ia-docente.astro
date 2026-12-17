@@ -1,0 +1,275 @@
+﻿
+---
+const titulo = "IA DOCENTE";
+const descripcion = "Herramientas de apoyo para la planificación y el trabajo pedagógico.";
+---
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IA Docente | BERNANOTAS</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f3f8fc;
+  color: #26394b;
+}
+
+main {
+  max-width: 950px;
+  margin: 45px auto;
+  padding: 25px;
+}
+
+header {
+  background: linear-gradient(120deg, #356c99, #69a4ce);
+  color: white;
+  padding: 35px;
+  border-radius: 20px;
+}
+
+header h1 {
+  margin-top: 0;
+}
+
+.panel {
+  background: white;
+  margin-top: 25px;
+  padding: 25px;
+  border-radius: 18px;
+  box-shadow: 0 5px 20px #0000000d;
+}
+
+textarea,
+select,
+input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  font: 15px Arial, sans-serif;
+  margin: 8px 0 15px;
+}
+
+textarea {
+  min-height: 130px;
+  resize: vertical;
+}
+
+button {
+  background: #477ba8;
+  color: white;
+  border: 0;
+  border-radius: 10px;
+  padding: 14px 22px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+#respuesta {
+  white-space: pre-wrap;
+  line-height: 1.7;
+  margin-top: 20px;
+  overflow-wrap: anywhere;
+}
+
+.volver {
+  color: #477ba8;
+  text-decoration: none;
+  font-weight: bold;
+  display: inline-block;
+  margin-bottom: 20px;
+}
+
+@media(max-width:600px) {
+  main {
+    margin: 15px auto;
+    padding: 15px;
+  }
+
+  header,
+  .panel {
+    padding: 22px;
+  }
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<a class="volver" href="/ia">← Volver al centro de IA</a>
+
+<header>
+  <h1>📚 IA DOCENTE</h1>
+  <p>{descripcion}</p>
+</header>
+
+<section class="panel">
+
+  <h2>Herramientas pedagógicas</h2>
+
+  <label for="herramienta">
+    Selecciona una herramienta
+  </label>
+
+  <select id="herramienta">
+    <option value="planificacion">Planificación de clases</option>
+    <option value="actividad">Creación de actividades</option>
+    <option value="evaluacion">Diseño de evaluaciones</option>
+  </select>
+
+  <label for="asignatura">
+    Asignatura o tema
+  </label>
+
+  <input
+    id="asignatura"
+    type="text"
+    placeholder="Ejemplo: Matemáticas - Fracciones"
+  >
+
+  <label for="detalles">
+    Indicaciones adicionales
+  </label>
+
+  <textarea
+    id="detalles"
+    placeholder="Describe el nivel, los objetivos y lo que necesitas preparar."
+  ></textarea>
+
+  <button id="generar" type="button">
+    Generar propuesta
+  </button>
+
+  <div id="respuesta" role="status" aria-live="polite"></div>
+
+</section>
+</main>
+
+<script>
+const boton = document.querySelector<HTMLButtonElement>("#generar");
+const herramienta = document.querySelector<HTMLSelectElement>("#herramienta");
+const asignatura = document.querySelector<HTMLInputElement>("#asignatura");
+const detalles = document.querySelector<HTMLTextAreaElement>("#detalles");
+const respuesta = document.querySelector<HTMLDivElement>("#respuesta");
+
+if (boton && herramienta && asignatura && detalles && respuesta) {
+
+  boton.addEventListener("click", async () => {
+
+    const tipoHerramienta = herramienta.value;
+    const tema = asignatura.value.trim();
+    const indicaciones = detalles.value.trim();
+
+    if (!tema) {
+      respuesta.textContent = "Escribe una asignatura o tema.";
+      return;
+    }
+
+    boton.disabled = true;
+    respuesta.textContent = "Preparando propuesta pedagógica...";
+
+    try {
+
+      // Verificar autenticación
+      const sesion = await fetch("http://localhost:8000/api/auth/me/", {
+        credentials: "include"
+      });
+
+      if (sesion.status === 401) {
+        window.location.href = "/login";
+        return;
+      }
+
+      if (!sesion.ok) {
+        throw new Error("No se pudo verificar la sesión.");
+      }
+
+      // Obtener token CSRF
+      const csrfResponse = await fetch("http://localhost:8000/api/auth/csrf/", {
+        credentials: "include"
+      });
+
+      if (!csrfResponse.ok) {
+        throw new Error("No se pudo obtener el token de seguridad.");
+      }
+
+      const csrf = document.cookie
+        .split("; ")
+        .find(item => item.startsWith("csrftoken="))
+        ?.split("=")[1] || "";
+
+      if (!csrf) {
+        throw new Error("No se encontró el token CSRF.");
+      }
+
+      // Enviar solicitud al asistente docente
+      const resultado = await fetch("http://localhost:8000/api/ia/docente/", {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": decodeURIComponent(csrf)
+        },
+        body: JSON.stringify({
+          herramienta: tipoHerramienta,
+          asignatura: tema,
+          detalles: indicaciones
+        })
+      });
+
+      const datos = await resultado.json();
+
+      if (resultado.status === 401) {
+        window.location.href = "/login";
+        return;
+      }
+
+      if (!resultado.ok) {
+        throw new Error(
+          datos.mensaje ||
+          datos.error ||
+          "No se pudo generar la propuesta."
+        );
+      }
+
+      respuesta.textContent =
+        datos.respuesta ||
+        datos.mensaje ||
+        "El asistente no devolvió una respuesta.";
+
+    } catch (error: unknown) {
+
+      const mensaje = error instanceof Error
+        ? error.message
+        : "Error inesperado.";
+
+      respuesta.textContent =
+        "No se pudo conectar con el asistente: " + mensaje;
+
+    } finally {
+      boton.disabled = false;
+    }
+
+  });
+
+}
+</script>
+
+</body>
+</html>
+

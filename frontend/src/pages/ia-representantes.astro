@@ -1,0 +1,732 @@
+
+---
+---
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#fff5f8" />
+  <meta name="description" content="Asistente académico para representantes de BERNANOTAS" />
+  <title>BERNANOTAS | IA Representantes</title>
+  <script is:inline src="/auth-guard.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f8f6fb;
+      color: #30283b;
+    }
+
+    .contenedor {
+      max-width: 1250px;
+      margin: auto;
+      padding: 30px 24px 50px;
+    }
+
+    .volver {
+      display: inline-block;
+      color: #8e5272;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 14px;
+      margin-bottom: 22px;
+    }
+
+    .encabezado {
+      background: linear-gradient(120deg, #a94f79, #d58eaa);
+      color: white;
+      padding: 38px;
+      border-radius: 22px;
+      box-shadow: 0 12px 30px #a94f7920;
+    }
+
+    .etiqueta {
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+
+    h1 {
+      margin: 13px 0;
+      font-size: 32px;
+    }
+
+    .encabezado p {
+      max-width: 750px;
+      line-height: 1.8;
+      font-size: 14px;
+      color: #fff2f7;
+      margin: 0;
+    }
+
+    .barra {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin: 30px 0 20px;
+    }
+
+    .barra h2 {
+      font-size: 21px;
+      margin: 0 0 6px;
+    }
+
+    .barra p {
+      margin: 0;
+      color: #81778b;
+      font-size: 13px;
+    }
+
+    button {
+      border: 0;
+      background: #a6537b;
+      color: white;
+      padding: 12px 19px;
+      border-radius: 10px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #884064;
+    }
+
+    button:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .estado {
+      padding: 16px 18px;
+      border-radius: 12px;
+      background: white;
+      border: 1px solid #eee6f1;
+      color: #746a80;
+      font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 22px;
+    }
+
+    .estado.error {
+      background: #fff0f0;
+      border-color: #f2caca;
+      color: #a33c3c;
+    }
+
+    .estado.exito {
+      background: #eef9f1;
+      border-color: #cdebd5;
+      color: #357348;
+    }
+
+    .estudiantes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .tarjeta {
+      background: white;
+      border: 1px solid #eee8f2;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 7px 24px #37234209;
+      min-width: 0;
+    }
+
+    .alumno {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .avatar {
+      width: 53px;
+      height: 53px;
+      border-radius: 16px;
+      background: #fae7ef;
+      color: #a6537b;
+      display: grid;
+      place-items: center;
+      font-size: 23px;
+      flex-shrink: 0;
+    }
+
+    .alumno h3 {
+      margin: 0 0 5px;
+      font-size: 18px;
+    }
+
+    .alumno p {
+      margin: 0;
+      font-size: 12px;
+      color: #82788c;
+    }
+
+    .indicadores {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .indicador {
+      background: #faf7fc;
+      border: 1px solid #f0eaf4;
+      padding: 15px;
+      border-radius: 13px;
+    }
+
+    .indicador span {
+      display: block;
+      color: #81778b;
+      font-size: 11px;
+      margin-bottom: 8px;
+    }
+
+    .indicador strong {
+      font-size: 23px;
+      color: #704a86;
+    }
+
+    .seccion {
+      border-top: 1px solid #f0ebf3;
+      padding-top: 17px;
+      margin-top: 17px;
+    }
+
+    .seccion h4 {
+      margin: 0 0 12px;
+      font-size: 14px;
+      color: #493b56;
+    }
+
+    .lista {
+      display: grid;
+      gap: 9px;
+    }
+
+    .registro {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      background: #fbf9fc;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 12px;
+    }
+
+    .registro span {
+      color: #746a80;
+      line-height: 1.5;
+    }
+
+    .nota {
+      font-weight: bold;
+      color: #68478a;
+      white-space: nowrap;
+    }
+
+    .estado-asistencia {
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .presente { color: #38845b; }
+    .ausente { color: #c24b4b; }
+    .atrasado { color: #b47a2c; }
+    .justificado { color: #527da8; }
+
+    .vacio {
+      text-align: center;
+      background: white;
+      border: 1px dashed #d9c9df;
+      border-radius: 18px;
+      padding: 45px 20px;
+      color: #80748c;
+      grid-column: 1 / -1;
+      line-height: 1.8;
+    }
+
+    .vacio strong {
+      display: block;
+      color: #614a70;
+      font-size: 17px;
+      margin-bottom: 8px;
+    }
+
+    .recomendacion {
+      background: #fff5f8;
+      border-left: 4px solid #c47798;
+      padding: 14px;
+      border-radius: 8px;
+      margin-top: 17px;
+      font-size: 12px;
+      color: #76536a;
+      line-height: 1.7;
+    }
+
+    .pie {
+      text-align: center;
+      color: #978c9e;
+      font-size: 11px;
+      line-height: 1.8;
+      margin-top: 35px;
+    }
+
+    @media(max-width: 760px) {
+      .contenedor {
+        padding: 20px 14px 35px;
+      }
+
+      .estudiantes {
+        grid-template-columns: 1fr;
+      }
+
+      .encabezado {
+        padding: 27px;
+      }
+
+      h1 {
+        font-size: 26px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="contenedor">
+
+    <a class="volver" href="/ia">← Volver a los asistentes de IA</a>
+
+    <section class="encabezado">
+      <div class="etiqueta">BERNANOTAS · ACOMPAÑAMIENTO FAMILIAR</div>
+
+      <h1>Asistente para Representantes</h1>
+
+      <p>
+        Consulta el progreso académico, revisa las calificaciones
+        y conoce la asistencia de los estudiantes asociados a tu cuenta.
+        Encuentra también recomendaciones para acompañar su aprendizaje
+        desde casa.
+      </p>
+    </section>
+
+    <section class="barra">
+      <div>
+        <h2>Información académica</h2>
+        <p>Datos consultados de los registros de BERNANOTAS.</p>
+      </div>
+
+      <button id="actualizar" type="button">
+        ↻ Actualizar información
+      </button>
+    </section>
+
+    <div id="estado" class="estado">
+      Cargando información de los estudiantes...
+    </div>
+
+    <section id="estudiantes" class="estudiantes"></section>
+
+    <footer class="pie">
+      BERNANOTAS · Sistema de Gestión Académica
+      <br />
+      Unidad Educativa Fiscomisional Bernabé de Larraúl Fe y Alegría
+      <br />
+      Año lectivo 2026–2027
+    </footer>
+
+  </main>
+
+  <script>
+    interface Calificacion {
+      asignatura: string;
+      tipo: string;
+      fecha: string;
+      nota: number | string;
+    }
+
+    interface RegistroAsistencia {
+      fecha: string;
+      estado: string;
+    }
+
+    interface DatosAsistencia {
+      porcentaje_presente: number | string;
+      ausentes: number;
+    }
+
+    interface Estudiante {
+      id: number;
+      nombre_completo: string;
+      curso: string;
+      promedio_general: number | string | null;
+      cantidad_calificaciones: number;
+      asistencia: DatosAsistencia | null;
+      calificaciones: Calificacion[];
+      registros_asistencia: RegistroAsistencia[];
+    }
+
+    interface RespuestaAPI {
+      estudiantes: Estudiante[];
+      total_estudiantes: number;
+      error?: string;
+    }
+
+    const API = "http://localhost:8000/api/";
+
+    const contenedor = document.getElementById("estudiantes");
+    const estado = document.getElementById("estado");
+    const boton = document.getElementById("actualizar") as HTMLButtonElement | null;
+
+    function crearElemento(
+      etiqueta: string,
+      clase = "",
+      contenido = ""
+    ): HTMLElement {
+      const elemento = document.createElement(etiqueta);
+
+      if (clase) {
+        elemento.className = clase;
+      }
+
+      if (contenido) {
+        elemento.textContent = contenido;
+      }
+
+      return elemento;
+    }
+
+    function mostrarEstado(mensaje: string, tipo = ""): void {
+      if (!estado) return;
+
+      estado.textContent = mensaje;
+      estado.className = "estado";
+
+      if (tipo) {
+        estado.classList.add(tipo);
+      }
+    }
+
+    function crearIndicador(
+      titulo: string,
+      valor: string | number
+    ): HTMLElement {
+      const caja = crearElemento("div", "indicador");
+
+      caja.appendChild(crearElemento("span", "", titulo));
+      caja.appendChild(crearElemento("strong", "", String(valor)));
+
+      return caja;
+    }
+
+    function crearSeccion(titulo: string): {
+      seccion: HTMLElement;
+      lista: HTMLElement;
+    } {
+      const seccion = crearElemento("div", "seccion");
+
+      seccion.appendChild(
+        crearElemento("h4", "", titulo)
+      );
+
+      const lista = crearElemento("div", "lista");
+
+      seccion.appendChild(lista);
+
+      return { seccion, lista };
+    }
+
+    function crearRecomendacion(estudiante: Estudiante): string {
+      const promedio = estudiante.promedio_general;
+      const asistencia = estudiante.asistencia;
+
+      let mensaje = "";
+
+      if (promedio === null) {
+        mensaje =
+          "Todavía no existen calificaciones registradas. " +
+          "Puedes consultar con el docente sobre el avance académico.";
+      } else if (Number(promedio) < 7) {
+        mensaje =
+          "Conviene conversar con el docente para identificar " +
+          "los temas que necesitan refuerzo y establecer un horario " +
+          "de estudio acompañado en casa.";
+      } else {
+        mensaje =
+          "Continúa reconociendo sus avances, manteniendo hábitos " +
+          "de estudio y acompañando sus actividades escolares.";
+      }
+
+      if (asistencia && asistencia.ausentes > 0) {
+        mensaje +=
+          " También es recomendable revisar las ausencias " +
+          "y mantener comunicación con la institución.";
+      }
+
+      return mensaje;
+    }
+
+    function dibujarEstudiante(estudiante: Estudiante): HTMLElement {
+      const tarjeta = crearElemento("article", "tarjeta");
+
+      const alumno = crearElemento("div", "alumno");
+      const avatar = crearElemento("div", "avatar", "🎓");
+
+      const datosAlumno = crearElemento("div");
+
+      datosAlumno.appendChild(
+        crearElemento(
+          "h3",
+          "",
+          estudiante.nombre_completo || "Estudiante"
+        )
+      );
+
+      datosAlumno.appendChild(
+        crearElemento(
+          "p",
+          "",
+          "Curso: " + (estudiante.curso || "No asignado")
+        )
+      );
+
+      alumno.append(avatar, datosAlumno);
+      tarjeta.appendChild(alumno);
+
+      const indicadores = crearElemento("div", "indicadores");
+
+      const promedio = estudiante.promedio_general === null
+        ? "Sin notas"
+        : Number(estudiante.promedio_general).toFixed(2) + " / 10";
+
+      const porcentaje = estudiante.asistencia
+        ? Number(estudiante.asistencia.porcentaje_presente).toFixed(1) + "%"
+        : "Sin datos";
+
+      indicadores.appendChild(
+        crearIndicador("Promedio general", promedio)
+      );
+
+      indicadores.appendChild(
+        crearIndicador("Asistencia presente", porcentaje)
+      );
+
+      indicadores.appendChild(
+        crearIndicador(
+          "Calificaciones",
+          estudiante.cantidad_calificaciones
+        )
+      );
+
+      indicadores.appendChild(
+        crearIndicador(
+          "Inasistencias",
+          estudiante.asistencia?.ausentes ?? 0
+        )
+      );
+
+      tarjeta.appendChild(indicadores);
+
+      // Calificaciones recientes
+      const notas = crearSeccion("Calificaciones recientes");
+      const calificaciones = estudiante.calificaciones ?? [];
+
+      if (calificaciones.length === 0) {
+        notas.lista.appendChild(
+          crearElemento(
+            "p",
+            "",
+            "No existen calificaciones registradas."
+          )
+        );
+      } else {
+        calificaciones.slice(0, 8).forEach((nota: Calificacion) => {
+          const registro = crearElemento("div", "registro");
+
+          const detalle = crearElemento(
+            "span",
+            "",
+            `${nota.asignatura} · ${nota.tipo} · ${nota.fecha}`
+          );
+
+          const valor = crearElemento(
+            "strong",
+            "nota",
+            Number(nota.nota).toFixed(2) + "/10"
+          );
+
+          registro.append(detalle, valor);
+          notas.lista.appendChild(registro);
+        });
+      }
+
+      tarjeta.appendChild(notas.seccion);
+
+      // Asistencias recientes
+      const asistencias = crearSeccion("Asistencia reciente");
+      const registros = estudiante.registros_asistencia ?? [];
+
+      if (registros.length === 0) {
+        asistencias.lista.appendChild(
+          crearElemento(
+            "p",
+            "",
+            "No existen registros de asistencia."
+          )
+        );
+      } else {
+        const clasesEstado: Record<string, string> = {
+          Presente: "presente",
+          Ausente: "ausente",
+          Atrasado: "atrasado",
+          Justificado: "justificado"
+        };
+
+        registros.slice(0, 8).forEach((registro: RegistroAsistencia) => {
+          const fila = crearElemento("div", "registro");
+
+          fila.appendChild(
+            crearElemento("span", "", registro.fecha)
+          );
+
+          const claseEstado = clasesEstado[registro.estado] ?? "";
+
+          fila.appendChild(
+            crearElemento(
+              "strong",
+              "estado-asistencia " + claseEstado,
+              registro.estado
+            )
+          );
+
+          asistencias.lista.appendChild(fila);
+        });
+      }
+
+      tarjeta.appendChild(asistencias.seccion);
+
+      // Recomendación para el hogar
+      tarjeta.appendChild(
+        crearElemento(
+          "div",
+          "recomendacion",
+          "Orientación para el hogar: " +
+          crearRecomendacion(estudiante)
+        )
+      );
+
+      return tarjeta;
+    }
+
+    async function cargarInformacion(): Promise<void> {
+      if (!boton || !contenedor || !estado) {
+        console.error("No se encontraron los elementos de la página.");
+        return;
+      }
+
+      boton.disabled = true;
+      boton.textContent = "Cargando...";
+      contenedor.replaceChildren();
+
+      mostrarEstado("Consultando los registros académicos...");
+
+      try {
+        const respuesta = await fetch(
+          API + "ia/representantes/",
+          {
+            method: "GET",
+            credentials: "include",
+            headers: {
+              Accept: "application/json"
+            }
+          }
+        );
+
+        if (respuesta.status === 401) {
+          window.location.href = "/login";
+          return;
+        }
+
+        const datos = await respuesta.json() as RespuestaAPI;
+
+        if (!respuesta.ok) {
+          throw new Error(
+            datos.error || "No fue posible consultar la información."
+          );
+        }
+
+        if (!datos.estudiantes || datos.estudiantes.length === 0) {
+          mostrarEstado(
+            "Tu cuenta todavía no tiene estudiantes asociados. " +
+            "Solicita a la administración de BERNANOTAS que registre " +
+            "la relación entre tu usuario y el estudiante."
+          );
+
+          contenedor.appendChild(
+            crearElemento(
+              "div",
+              "vacio",
+              "No hay estudiantes asociados a esta cuenta."
+            )
+          );
+
+          return;
+        }
+
+        datos.estudiantes.forEach((estudiante: Estudiante) => {
+          contenedor.appendChild(
+            dibujarEstudiante(estudiante)
+          );
+        });
+
+        mostrarEstado(
+          "Información cargada correctamente. Estudiantes asociados: " +
+          datos.total_estudiantes + ".",
+          "exito"
+        );
+
+      } catch (error: unknown) {
+        console.error(
+          "Error del asistente de representantes:",
+          error
+        );
+
+        const mensaje = error instanceof Error
+          ? error.message
+          : "Ocurrió un error inesperado.";
+
+        mostrarEstado(
+          mensaje ||
+          "No se pudo conectar con el servidor. Comprueba que Django esté funcionando.",
+          "error"
+        );
+
+      } finally {
+        boton.disabled = false;
+        boton.textContent = "↻ Actualizar información";
+      }
+    }
+
+    if (boton) {
+      boton.addEventListener("click", () => {
+        void cargarInformacion();
+      });
+    }
+
+    void cargarInformacion();
+  </script>
+</body>
+</html>

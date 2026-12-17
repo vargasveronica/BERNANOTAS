@@ -1,3 +1,4 @@
+
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 
@@ -12,6 +13,12 @@ from .views import (
 )
 
 from .ia_views import analisis_institucional
+
+from .ia_asistentes import (
+    asistente_estudiantil,
+    asistente_docente,
+    asistente_representante,
+)
 
 from .auth_views import (
     csrf_token,
@@ -41,6 +48,13 @@ urlpatterns = [
 
     # Inteligencia artificial
     path("ia/analisis/", analisis_institucional, name="ia-analisis"),
+    path("ia/estudiantil/", asistente_estudiantil, name="ia-estudiantil"),
+    path("ia/docente/", asistente_docente, name="ia-docente"),
+    path(
+        "ia/representantes/",
+        asistente_representante,
+        name="ia-representantes"
+    ),
 
     # Gestion academica
     path("", include(router.urls)),

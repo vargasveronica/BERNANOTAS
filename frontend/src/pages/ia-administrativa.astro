@@ -1,0 +1,755 @@
+---
+---
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f5f1fc" />
+  <meta name="description" content="Inteligencia Acad?mica BERNANOTAS" />
+  <title>BERNANOTAS | Inteligencia Acad?mica</title>
+  <script is:inline src="/auth-guard.js"></script>
+</head>
+
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">B</div>
+        <div>
+          <h2>BERNA<span>NOTAS</span></h2>
+          <small>Inteligencia Acad?mica</small>
+        </div>
+      </div>
+
+      <p class="menu-label">MEN? PRINCIPAL</p>
+
+      <nav class="navigation">
+        <a href="/">? <span>Inicio</span></a>
+        <a href="/estudiantes">? <span>Estudiantes</span></a>
+        <a href="/profesores">? <span>Profesores</span></a>
+        <a href="/cursos">? <span>Cursos</span></a>
+        <a href="/asignaturas">? <span>Asignaturas</span></a>
+        <a href="/calificaciones">? <span>Calificaciones</span></a>
+        <a href="/asistencia">? <span>Asistencia</span></a>
+        <a href="/estadisticas">? <span>Estad?sticas</span></a>
+        <a href="/reportes">? <span>Reportes</span></a>
+        <a href="/ia" class="active">? <span>Inteligencia IA</span></a>
+        <a href="/configuracion">? <span>Configuraci?n</span></a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="brain">?</div>
+        <strong>BERNANOTAS IA</strong>
+        <p>An?lisis inteligente del rendimiento institucional.</p>
+      </div>
+
+      <div class="institution">
+        Unidad Educativa Fiscomisional
+        <strong>Bernab? de Larra?l Fe y Alegr?a</strong>
+        <small>Periodo 2026?2027</small>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="breadcrumb">BERNANOTAS / <strong>Inteligencia Acad?mica</strong></p>
+          <h1>Inteligencia Acad?mica</h1>
+          <p class="subtitle">An?lisis institucional basado en los registros acad?micos.</p>
+        </div>
+        <div class="top-actions">
+          <span id="estado-motor" class="status loading">
+            <span class="status-dot"></span> Conectando...
+          </span>
+          <button id="actualizar" class="refresh">? Actualizar</button>
+        </div>
+      </header>
+
+      <section class="hero">
+        <div class="hero-content">
+          <span class="hero-tag">? SISTEMA DE AN?LISIS INSTITUCIONAL</span>
+          <h2>Conoce mejor el rendimiento de tu instituci?n.</h2>
+          <p>
+            BERNANOTAS analiza las calificaciones, la asistencia y los
+            registros acad?micos para generar indicadores y recomendaciones.
+          </p>
+          <small id="fecha-analisis">Esperando an?lisis...</small>
+        </div>
+        <div class="hero-icon">?</div>
+      </section>
+
+      <div id="mensaje-error" class="error-box" hidden></div>
+
+      <section class="section-heading">
+        <div>
+          <h2>Resumen institucional</h2>
+          <p>Indicadores recuperados de la base de datos.</p>
+        </div>
+      </section>
+
+      <section class="metrics">
+        <article class="metric purple">
+          <div class="metric-icon">?</div>
+          <span>Estudiantes activos</span>
+          <strong id="m-estudiantes">?</strong>
+          <small>Estudiantes registrados</small>
+        </article>
+        <article class="metric blue">
+          <div class="metric-icon">?</div>
+          <span>Cursos</span>
+          <strong id="m-cursos">?</strong>
+          <small>Paralelos institucionales</small>
+        </article>
+        <article class="metric pink">
+          <div class="metric-icon">?</div>
+          <span>Calificaciones</span>
+          <strong id="m-calificaciones">?</strong>
+          <small>Registros disponibles</small>
+        </article>
+        <article class="metric green">
+          <div class="metric-icon">?</div>
+          <span>Asistencias</span>
+          <strong id="m-asistencias">?</strong>
+          <small>Registros disponibles</small>
+        </article>
+      </section>
+
+      <section class="metrics secondary-metrics">
+        <article class="metric white">
+          <span>Promedio institucional</span>
+          <strong id="m-promedio">?</strong>
+          <small>Sobre 10 puntos</small>
+        </article>
+        <article class="metric white">
+          <span>Estudiantes para revisi?n</span>
+          <strong id="m-revision">?</strong>
+          <small>Promedio inferior a 7</small>
+        </article>
+        <article class="metric white">
+          <span>Sin calificaciones</span>
+          <strong id="m-sin-notas">?</strong>
+          <small>Requieren revisi?n de registros</small>
+        </article>
+        <article class="metric white">
+          <span>Asistencia presente</span>
+          <strong id="m-presentes">?</strong>
+          <small>Porcentaje de registros</small>
+        </article>
+      </section>
+
+      <section class="analysis-grid">
+        <article class="panel">
+          <div class="panel-heading">
+            <div>
+              <h3>Rendimiento por curso</h3>
+              <p>Promedio de las calificaciones registradas.</p>
+            </div>
+            <span class="panel-symbol">?</span>
+          </div>
+          <div id="grafico-cursos" class="bars">
+            <p class="empty">Esperando informaci?n...</p>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-heading">
+            <div>
+              <h3>Rendimiento por asignatura</h3>
+              <p>Promedios ordenados de menor a mayor.</p>
+            </div>
+            <span class="panel-symbol">?</span>
+          </div>
+          <div id="grafico-asignaturas" class="bars">
+            <p class="empty">Esperando informaci?n...</p>
+          </div>
+        </article>
+      </section>
+
+      <section class="panel period-panel">
+        <div class="panel-heading">
+          <div>
+            <h3>Comparaci?n de periodos acad?micos</h3>
+            <p>Resultados del primer, segundo y tercer trimestre.</p>
+          </div>
+          <span class="panel-symbol">?</span>
+        </div>
+        <div id="periodos" class="period-grid">
+          <p class="empty">Esperando informaci?n...</p>
+        </div>
+      </section>
+
+      <section class="analysis-grid">
+        <article class="panel">
+          <div class="panel-heading">
+            <div>
+              <h3>Control de asistencia</h3>
+              <p>Distribuci?n de los registros.</p>
+            </div>
+            <span class="panel-symbol">?</span>
+          </div>
+          <div id="asistencia-detalle" class="attendance-list">
+            <p class="empty">Esperando informaci?n...</p>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-heading">
+            <div>
+              <h3>Alertas acad?micas</h3>
+              <p>Situaciones identificadas por el motor.</p>
+            </div>
+            <span class="panel-symbol">?</span>
+          </div>
+          <div id="alertas" class="alerts">
+            <p class="empty">Esperando informaci?n...</p>
+          </div>
+        </article>
+      </section>
+
+      <section class="panel recommendations-panel">
+        <div class="panel-heading">
+          <div>
+            <h3>Recomendaciones institucionales</h3>
+            <p>Orientaciones generadas seg?n los datos disponibles.</p>
+          </div>
+          <span class="panel-symbol">?</span>
+        </div>
+        <div id="recomendaciones" class="recommendations">
+          <p class="empty">Esperando informaci?n...</p>
+        </div>
+      </section>
+
+      <footer>
+        BERNANOTAS ? Inteligencia Acad?mica ? 2026?2027
+        <span>Los resultados dependen de los registros existentes.</span>
+      </footer>
+    </main>
+  </div>
+
+<script is:inline>
+(function () {
+  "use strict";
+
+  const API = "http://localhost:8000/api/ia/analisis/";
+
+  const $ = (id) => document.getElementById(id);
+
+  function numero(valor, decimales = 0) {
+    const n = Number(valor);
+    if (!Number.isFinite(n)) return "?";
+    return n.toLocaleString("es-EC", {
+      minimumFractionDigits: decimales,
+      maximumFractionDigits: decimales
+    });
+  }
+
+  function crearElemento(etiqueta, clase, texto) {
+    const elemento = document.createElement(etiqueta);
+    if (clase) elemento.className = clase;
+    if (texto !== undefined) elemento.textContent = texto;
+    return elemento;
+  }
+
+  function estadoMotor(estado, mensaje) {
+    const elemento = $("estado-motor");
+    elemento.className = "status " + estado;
+    elemento.replaceChildren();
+
+    elemento.appendChild(crearElemento("span", "status-dot"));
+    elemento.appendChild(document.createTextNode(" " + mensaje));
+  }
+
+  function mostrarError(mensaje) {
+    const caja = $("mensaje-error");
+    caja.hidden = false;
+    caja.textContent = mensaje;
+  }
+
+  function ocultarError() {
+    $("mensaje-error").hidden = true;
+    $("mensaje-error").textContent = "";
+  }
+
+  function dibujarCursos(datos) {
+    const contenedor = $("grafico-cursos");
+    contenedor.replaceChildren();
+
+    if (!Array.isArray(datos) || datos.length === 0) {
+      contenedor.appendChild(crearElemento(
+        "p", "empty",
+        "Todav?a no existen calificaciones para comparar los cursos."
+      ));
+      return;
+    }
+
+    datos.forEach(item => {
+      const fila = crearElemento("div", "bar-item");
+      const encabezado = crearElemento("div", "bar-header");
+      encabezado.appendChild(crearElemento("strong", "", item.curso || "Curso"));
+      encabezado.appendChild(crearElemento(
+        "span", "", numero(item.promedio, 2) + "/10"
+      ));
+
+      const fondo = crearElemento("div", "bar-track");
+      const barra = crearElemento("div", "bar-fill");
+      barra.style.width = Math.max(0, Math.min(100, Number(item.promedio) * 10)) + "%";
+      fondo.appendChild(barra);
+
+      fila.append(encabezado, fondo);
+      fila.appendChild(crearElemento(
+        "small", "bar-note",
+        numero(item.cantidad_notas) + " calificaciones"
+      ));
+      contenedor.appendChild(fila);
+    });
+  }
+
+  function dibujarAsignaturas(datos) {
+    const contenedor = $("grafico-asignaturas");
+    contenedor.replaceChildren();
+
+    if (!Array.isArray(datos) || datos.length === 0) {
+      contenedor.appendChild(crearElemento(
+        "p", "empty",
+        "No hay calificaciones registradas por asignatura."
+      ));
+      return;
+    }
+
+    datos.forEach(item => {
+      const fila = crearElemento("div", "bar-item");
+      const encabezado = crearElemento("div", "bar-header");
+      encabezado.appendChild(crearElemento(
+        "strong", "", item.asignatura || "Asignatura"
+      ));
+      encabezado.appendChild(crearElemento(
+        "span", "", numero(item.promedio, 2) + "/10"
+      ));
+
+      const fondo = crearElemento("div", "bar-track");
+      const barra = crearElemento("div", "bar-fill subject-fill");
+      barra.style.width = Math.max(0, Math.min(100, Number(item.promedio) * 10)) + "%";
+      fondo.appendChild(barra);
+
+      fila.append(encabezado, fondo);
+      fila.appendChild(crearElemento(
+        "small", "bar-note",
+        numero(item.cantidad_notas) + " calificaciones"
+      ));
+      contenedor.appendChild(fila);
+    });
+  }
+
+  function dibujarPeriodos(datos) {
+    const contenedor = $("periodos");
+    contenedor.replaceChildren();
+
+    if (!Array.isArray(datos)) return;
+
+    datos.forEach(item => {
+      const tarjeta = crearElemento("div", "period-card");
+      tarjeta.appendChild(crearElemento(
+        "span", "period-name", item.nombre || "Periodo"
+      ));
+      tarjeta.appendChild(crearElemento(
+        "strong", "period-value",
+        numero(item.promedio, 2) + "/10"
+      ));
+
+      const fondo = crearElemento("div", "bar-track");
+      const barra = crearElemento("div", "bar-fill period-fill");
+      barra.style.width = Math.max(0, Math.min(100, Number(item.promedio) * 10)) + "%";
+      fondo.appendChild(barra);
+      tarjeta.appendChild(fondo);
+
+      tarjeta.appendChild(crearElemento(
+        "small", "bar-note",
+        numero(item.cantidad_notas) + " calificaciones"
+      ));
+      contenedor.appendChild(tarjeta);
+    });
+  }
+
+  function dibujarAsistencia(datos) {
+    const contenedor = $("asistencia-detalle");
+    contenedor.replaceChildren();
+
+    const estados = [
+      ["Presente", "green"],
+      ["Ausente", "red"],
+      ["Atrasado", "orange"],
+      ["Justificado", "purple"]
+    ];
+
+    estados.forEach(([nombre, color]) => {
+      const fila = crearElemento("div", "attendance-row");
+      fila.appendChild(crearElemento("span", "attendance-label", nombre));
+      fila.appendChild(crearElemento(
+        "strong", "attendance-number",
+        numero(datos && datos[nombre] !== undefined ? datos[nombre] : 0)
+      ));
+      fila.appendChild(crearElemento("span", "attendance-color " + color));
+      contenedor.appendChild(fila);
+    });
+  }
+
+  function dibujarAlertas(datos) {
+    const contenedor = $("alertas");
+    contenedor.replaceChildren();
+
+    if (!Array.isArray(datos) || datos.length === 0) {
+      contenedor.appendChild(crearElemento(
+        "p", "empty",
+        "No se han generado alertas con los registros actuales."
+      ));
+      return;
+    }
+
+    datos.forEach(item => {
+      const tarjeta = crearElemento(
+        "div",
+        "alert-card " + (item.nivel === "advertencia" ? "warning" : "information")
+      );
+      tarjeta.appendChild(crearElemento(
+        "span", "alert-type",
+        item.tipo || "Informaci?n"
+      ));
+      tarjeta.appendChild(crearElemento(
+        "strong", "alert-count",
+        numero(item.cantidad) + " registros"
+      ));
+      tarjeta.appendChild(crearElemento(
+        "p", "alert-message",
+        item.mensaje || "Revisar informaci?n."
+      ));
+      contenedor.appendChild(tarjeta);
+    });
+  }
+
+  function dibujarRecomendaciones(datos) {
+    const contenedor = $("recomendaciones");
+    contenedor.replaceChildren();
+
+    if (!Array.isArray(datos) || datos.length === 0) {
+      contenedor.appendChild(crearElemento(
+        "p", "empty", "No hay recomendaciones disponibles."
+      ));
+      return;
+    }
+
+    datos.forEach((mensaje, indice) => {
+      const fila = crearElemento("div", "recommendation");
+      fila.appendChild(crearElemento(
+        "span", "recommendation-number", String(indice + 1).padStart(2, "0")
+      ));
+      fila.appendChild(crearElemento("p", "", mensaje));
+      contenedor.appendChild(fila);
+    });
+  }
+
+  function mostrarDatos(datos) {
+    if (!datos || datos.estado !== "correcto" || !datos.indicadores) {
+      throw new Error("El servidor no devolvi? un an?lisis v?lido.");
+    }
+
+    const i = datos.indicadores;
+
+    $("m-estudiantes").textContent = numero(i.estudiantes_activos);
+    $("m-cursos").textContent = numero(i.cursos);
+    $("m-calificaciones").textContent = numero(i.calificaciones);
+    $("m-asistencias").textContent = numero(i.asistencias);
+
+    $("m-promedio").textContent =
+      i.calificaciones > 0 ? numero(i.promedio_general, 2) + "/10" : "Sin datos";
+
+    $("m-revision").textContent = numero(i.estudiantes_para_revision);
+    $("m-sin-notas").textContent = numero(i.estudiantes_sin_calificaciones);
+
+    $("m-presentes").textContent =
+      i.asistencias > 0 ? numero(i.porcentaje_presentes, 2) + "%" : "Sin datos";
+
+    dibujarCursos(datos.rendimiento_cursos);
+    dibujarAsignaturas(datos.rendimiento_asignaturas);
+    dibujarPeriodos(datos.comparacion_periodos);
+    dibujarAsistencia(datos.asistencia);
+    dibujarAlertas(datos.alertas_academicas);
+    dibujarRecomendaciones(datos.recomendaciones);
+
+    $("fecha-analisis").textContent =
+      "?ltima consulta: " + new Date().toLocaleString("es-EC");
+
+    estadoMotor("success", "Motor conectado ? Versi?n " + (datos.version || "2.0"));
+  }
+
+  async function cargarAnalisis() {
+    const boton = $("actualizar");
+    boton.disabled = true;
+    boton.textContent = "Consultando...";
+    estadoMotor("loading", "Actualizando an?lisis...");
+    ocultarError();
+
+    try {
+      const respuesta = await fetch(API, {
+        method: "GET",
+        credentials: "include",
+        headers: {
+          "Accept": "application/json"
+        }
+      });
+
+      if (respuesta.status === 401) {
+        window.location.href = "/login";
+        return;
+      }
+
+      if (respuesta.status === 403) {
+        throw new Error("Tu usuario no tiene autorizaci?n para consultar el an?lisis institucional.");
+      }
+
+      if (!respuesta.ok) {
+        throw new Error("Error del servidor: HTTP " + respuesta.status);
+      }
+
+      const datos = await respuesta.json();
+      mostrarDatos(datos);
+    } catch (error) {
+      console.error("Error en BERNANOTAS IA:", error);
+      estadoMotor("error", "Error de conexi?n");
+      mostrarError(
+        error.message || "No fue posible consultar el motor de inteligencia acad?mica."
+      );
+    } finally {
+      boton.disabled = false;
+      boton.textContent = "? Actualizar";
+    }
+  }
+
+  $("actualizar").addEventListener("click", cargarAnalisis);
+  cargarAnalisis();
+})();
+</script>
+</body>
+</html>
+
+<style>
+:root {
+  font-family: Arial, Helvetica, sans-serif;
+  color: #332b45;
+  background: #f6f4fa;
+  font-synthesis: none;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; min-width: 320px; }
+
+.app { min-height: 100vh; }
+
+.sidebar {
+  width: 255px;
+  position: fixed;
+  inset: 0 auto 0 0;
+  background: #fff;
+  border-right: 1px solid #eee9f5;
+  padding: 27px 19px;
+  display: flex;
+  flex-direction: column;
+  z-index: 5;
+  overflow-y: auto;
+}
+
+.brand { display: flex; align-items: center; gap: 12px; margin-bottom: 37px; }
+.logo {
+  width: 45px; height: 45px; border-radius: 14px;
+  background: linear-gradient(135deg,#a58add,#7654b8);
+  color: white; display: grid; place-items: center;
+  font-size: 25px; font-weight: bold;
+}
+.brand h2 { margin: 0; font-size: 18px; letter-spacing: 1px; color: #7654b8; }
+.brand h2 span { color: #a58add; }
+.brand small { color: #9991a6; font-size: 10px; }
+
+.menu-label {
+  color: #aaa2b5; font-size: 10px; font-weight: bold;
+  letter-spacing: 1.5px; margin: 0 0 12px 9px;
+}
+
+.navigation { display: grid; gap: 5px; }
+.navigation a {
+  display: flex; align-items: center; gap: 13px;
+  padding: 12px 13px; border-radius: 10px;
+  color: #756d81; text-decoration: none; font-size: 13px;
+  transition: .2s;
+}
+.navigation a:hover { background: #f6f1fc; color: #7959b9; }
+.navigation a.active {
+  background: #f0e9fb; color: #7654b8; font-weight: bold;
+}
+
+.sidebar-bottom {
+  background: linear-gradient(145deg,#f5efff,#eee7fa);
+  border-radius: 15px; padding: 17px; margin-top: auto;
+}
+.brain { font-size: 25px; color: #8765c1; margin-bottom: 8px; }
+.sidebar-bottom strong { font-size: 12px; }
+.sidebar-bottom p { font-size: 11px; line-height: 1.6; color: #81788f; margin-bottom: 0; }
+.institution {
+  font-size: 10px; color: #9991a4; line-height: 1.6;
+  margin-top: 20px; padding: 12px 3px 0;
+  border-top: 1px solid #eeeaf3;
+}
+.institution strong, .institution small { display: block; color: #756b85; }
+
+.main { margin-left: 255px; padding: 30px 35px 22px; max-width: 1700px; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 24px; }
+.breadcrumb { font-size: 11px; color: #a49bad; margin: 0 0 9px; }
+.breadcrumb strong { color: #785ab2; }
+h1 { font-size: 27px; margin: 0; color: #352b49; }
+.subtitle { font-size: 13px; color: #91899c; margin: 8px 0 0; }
+.top-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+.status {
+  font-size: 11px; padding: 9px 12px; border-radius: 20px;
+  background: #f1f0f4; color: #777; white-space: nowrap;
+}
+.status-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; margin-right: 4px; }
+.status.success { background: #e9f7ef; color: #27885a; }
+.status.error { background: #fff0f0; color: #c34e56; }
+.status.loading { background: #f1edfa; color: #795bb3; }
+
+.refresh {
+  border: 0; background: #7959b9; color: white; border-radius: 9px;
+  padding: 11px 16px; font-weight: bold; cursor: pointer;
+}
+.refresh:hover { background: #64449e; }
+.refresh:disabled { opacity: .6; cursor: wait; }
+
+.hero {
+  background: linear-gradient(110deg,#7959b9,#a78bd7);
+  color: white; border-radius: 19px; padding: 28px 32px;
+  display: flex; justify-content: space-between; align-items: center;
+  min-height: 190px; overflow: hidden; margin-bottom: 28px;
+}
+.hero-content { max-width: 700px; }
+.hero-tag { font-size: 10px; letter-spacing: 1.5px; opacity: .85; font-weight: bold; }
+.hero h2 { font-size: 25px; line-height: 1.3; margin: 13px 0 8px; max-width: 600px; }
+.hero p { font-size: 12px; line-height: 1.7; opacity: .9; max-width: 650px; margin: 0 0 13px; }
+.hero small { font-size: 10px; opacity: .8; }
+.hero-icon { font-size: 105px; opacity: .24; padding: 0 25px; }
+
+.section-heading { margin: 24px 0 15px; }
+.section-heading h2 { margin: 0; font-size: 18px; }
+.section-heading p { color: #9991a2; font-size: 11px; margin: 6px 0 0; }
+
+.metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 15px; }
+.metric {
+  background: white; border-radius: 14px; padding: 19px;
+  border: 1px solid #eeeaf4; min-width: 0;
+  box-shadow: 0 3px 13px #4e3d6810;
+}
+.metric-icon {
+  width: 35px; height: 35px; display: grid; place-items: center;
+  border-radius: 11px; font-size: 18px; margin-bottom: 12px;
+}
+.metric > span { display: block; color: #837b90; font-size: 11px; }
+.metric > strong { display: block; font-size: 27px; margin: 7px 0; color: #3c3150; }
+.metric > small { font-size: 10px; color: #aaa2b1; }
+.metric.purple .metric-icon { background: #f0eafd; color: #8c69c5; }
+.metric.blue .metric-icon { background: #e9f3ff; color: #5793d0; }
+.metric.pink .metric-icon { background: #fff0f5; color: #d17a9c; }
+.metric.green .metric-icon { background: #eaf7ef; color: #5baf7c; }
+
+.secondary-metrics { margin-top: 13px; }
+.metric.white { padding: 16px 19px; }
+.metric.white > strong { font-size: 23px; }
+.analysis-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin-top: 19px; }
+.panel {
+  background: white; border: 1px solid #eeeaf4; border-radius: 15px;
+  padding: 21px; min-width: 0; box-shadow: 0 3px 13px #4e3d6809;
+}
+.panel-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 20px; }
+.panel-heading h3 { font-size: 14px; margin: 0; }
+.panel-heading p { color: #a098a9; font-size: 10px; margin: 6px 0 0; }
+.panel-symbol { color: #9878cc; font-size: 23px; }
+
+.bars { display: grid; gap: 17px; }
+.bar-item { min-width: 0; }
+.bar-header { display: flex; justify-content: space-between; gap: 10px; font-size: 11px; margin-bottom: 8px; }
+.bar-header strong { font-weight: 600; overflow-wrap: anywhere; }
+.bar-header span { color: #795bb5; font-weight: bold; white-space: nowrap; }
+.bar-track { width: 100%; height: 8px; border-radius: 20px; background: #f0edf5; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 20px; background: linear-gradient(90deg,#9c7bce,#7959b9); transition: width .5s; }
+.subject-fill { background: linear-gradient(90deg,#7bb7dc,#6598d4); }
+.bar-note { display: block; color: #aaa2b0; font-size: 9px; margin-top: 6px; }
+
+.period-panel { margin-top: 17px; }
+.period-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 15px; }
+.period-card { padding: 17px; background: #faf8fd; border-radius: 12px; }
+.period-name { display: block; color: #837a90; font-size: 11px; }
+.period-value { display: block; font-size: 24px; margin: 10px 0 13px; color: #7654b8; }
+
+.attendance-list { display: grid; gap: 17px; }
+.attendance-row { display: flex; align-items: center; gap: 10px; }
+.attendance-label { flex: 1; font-size: 12px; color: #71697e; }
+.attendance-number { font-size: 13px; }
+.attendance-color { width: 8px; height: 8px; border-radius: 50%; }
+.attendance-color.green { background: #58b57e; }
+.attendance-color.red { background: #e27883; }
+.attendance-color.orange { background: #e9ad58; }
+.attendance-color.purple { background: #9875c7; }
+
+.alerts { display: grid; gap: 11px; }
+.alert-card { border-radius: 10px; padding: 13px; border-left: 3px solid #8c75bf; background: #f6f2fc; }
+.alert-card.warning { background: #fff8ec; border-left-color: #e4a747; }
+.alert-card.information { background: #f1f5ff; border-left-color: #7196d0; }
+.alert-type { font-size: 10px; color: #80778d; text-transform: uppercase; }
+.alert-count { float: right; font-size: 10px; color: #69538e; }
+.alert-message { font-size: 11px; line-height: 1.6; margin: 8px 0 0; color: #625a6d; }
+
+.recommendations-panel { margin-top: 17px; }
+.recommendations { display: grid; gap: 0; }
+.recommendation { display: flex; gap: 14px; align-items: flex-start; padding: 13px 0; border-bottom: 1px solid #f0edf4; }
+.recommendation:last-child { border-bottom: 0; }
+.recommendation-number { color: #9875c7; font-size: 12px; font-weight: bold; padding-top: 2px; }
+.recommendation p { font-size: 12px; line-height: 1.6; color: #625a6d; margin: 0; }
+
+.empty { color: #a39baa; font-size: 11px; line-height: 1.6; }
+.error-box { background: #fff0f0; color: #a33f49; border: 1px solid #f5d2d4; border-radius: 10px; padding: 14px; font-size: 12px; margin-bottom: 18px; }
+[hidden] { display: none !important; }
+
+footer { text-align: center; color: #9b93a4; font-size: 10px; padding: 27px 0 10px; }
+footer span { display: block; margin-top: 6px; }
+
+@media(max-width:1100px) {
+  .sidebar { width: 215px; padding: 20px 13px; }
+  .main { margin-left: 215px; padding: 25px 22px; }
+  .metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+
+@media(max-width:760px) {
+  .sidebar { position: relative; width: 100%; padding: 15px; }
+  .brand { margin-bottom: 15px; }
+  .menu-label, .sidebar-bottom, .institution { display: none; }
+  .navigation { display: flex; overflow-x: auto; padding-bottom: 5px; }
+  .navigation a { white-space: nowrap; padding: 10px; }
+  .main { margin-left: 0; padding: 20px 15px; }
+  .topbar { align-items: flex-start; flex-direction: column; }
+  .hero { padding: 22px; min-height: 175px; }
+  .hero h2 { font-size: 21px; }
+  .hero-icon { font-size: 65px; padding: 0; }
+  .analysis-grid { grid-template-columns: 1fr; }
+  .period-grid { grid-template-columns: 1fr; }
+}
+
+@media(max-width:420px) {
+  .metrics { grid-template-columns: 1fr 1fr; gap: 9px; }
+  .metric { padding: 13px; }
+  .metric > strong { font-size: 22px; }
+  .metric > span { font-size: 10px; }
+  .hero-icon { display: none; }
+  h1 { font-size: 23px; }
+  .top-actions { width: 100%; justify-content: space-between; }
+  .panel { padding: 16px; }
+}
+</style>

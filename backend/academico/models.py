@@ -1,5 +1,6 @@
 
 from django.db import models
+from django.conf import settings
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.core.exceptions import ValidationError
 from django.utils import timezone
@@ -464,3 +465,43 @@ class Asistencia(models.Model):
 
     def __str__(self):
         return f'{self.estudiante} - {self.fecha} - {self.estado}'
+
+
+# ==========================================
+# 8. REPRESENTANTES DE ESTUDIANTES
+# ==========================================
+
+class RepresentanteEstudiante(models.Model):
+
+    usuario = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='estudiantes_representados'
+    )
+
+    estudiante = models.ForeignKey(
+        Estudiante,
+        on_delete=models.CASCADE,
+        related_name='representantes'
+    )
+
+    relacion = models.CharField(
+        max_length=50,
+        default='Representante'
+    )
+
+    activo = models.BooleanField(default=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['usuario', 'estudiante'],
+                name='unico_representante_estudiante'
+            )
+        ]
+
+        verbose_name = 'Representante de estudiante'
+        verbose_name_plural = 'Representantes de estudiantes'
+
+    def __str__(self):
+        return f'{self.usuario} - {self.estudiante}'
