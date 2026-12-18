@@ -689,18 +689,77 @@
 
     function getResults(data) {
       if (Array.isArray(data)) return data;
-      if (Array.isArray(data?.results)) return data.results;
+      if (!data || typeof data !== "object") return [];
+
+      for (const key of ["results", "data", "items"]) {
+        if (Array.isArray(data[key])) return data[key];
+      }
+
       return [];
     }
 
     async function getAPI(endpoint) {
-      const response = await fetch(`${API}/${endpoint}/`);
+      const apiOrigin = new URL(API);
+      let url = new URL(`${API}/${endpoint}/`);
+      const resultados = [];
+      let paginas = 0;
 
-      if (!response.ok) {
-        throw new Error(`${endpoint}: HTTP ${response.status}`);
+      while (url && paginas < 100) {
+        const response = await fetch(url.toString(), {
+          method: "GET",
+          credentials: "include",
+          headers: {
+            "Accept": "application/json"
+          }
+        });
+
+        if (response.status === 401 || response.status === 403) {
+          window.location.replace("/login");
+          throw new Error("La sesión ha expirado.");
+        }
+
+        if (!response.ok) {
+          throw new Error(`${endpoint}: HTTP ${response.status}`);
+        }
+
+        const datos = await response.json();
+
+        if (Array.isArray(datos)) {
+          resultados.push(...datos);
+          url = null;
+        } else {
+          resultados.push(...getResults(datos));
+
+          if (datos.next) {
+            const siguiente = new URL(datos.next, url);
+
+            if (
+              siguiente.hostname === "localhost" ||
+              siguiente.hostname === "127.0.0.1"
+            ) {
+              siguiente.protocol = apiOrigin.protocol;
+              siguiente.hostname = apiOrigin.hostname;
+              siguiente.port = apiOrigin.port;
+            }
+
+            if (siguiente.origin !== apiOrigin.origin) {
+              throw new Error("La paginación apunta a otro servidor.");
+            }
+
+            url = siguiente;
+          } else {
+            url = null;
+          }
+        }
+
+        paginas++;
       }
 
-      return await response.json();
+      if (url) {
+        throw new Error("Se superó el límite de páginas de la API.");
+      }
+
+      return resultados;
     }
 
     async function getOptionalAPI(endpoints) {
@@ -708,7 +767,12 @@
         try {
           return await getAPI(endpoint);
         } catch (error) {
-          console.warn(`No se pudo consultar ${endpoint}:`, error.message);
+          if (error.message.includes("sesión")) throw error;
+
+          console.warn(
+            `No se pudo consultar ${endpoint}:`,
+            error.message
+          );
         }
       }
 

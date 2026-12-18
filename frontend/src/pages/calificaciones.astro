@@ -271,6 +271,18 @@ const menu = [
           </div>
 
           <div class="form-group">
+            <label for="typeSelect">Tipo de actividad *</label>
+            <select id="typeSelect" required>
+              <option value="">Selecciona el tipo</option>
+              <option value="Tarea">Tarea</option>
+              <option value="Leccion">Lección</option>
+              <option value="Proyecto">Proyecto</option>
+              <option value="Examen">Examen</option>
+              <option value="Participacion">Participación</option>
+            </select>
+          </div>
+
+          <div class="form-group">
             <label for="gradeInput">Calificación *</label>
             <input
               type="number"
@@ -333,7 +345,8 @@ const menu = [
       asignatura: number | { id: number };
       periodo?: number | string;
       nota: number | string;
-      observacion?: string;
+      tipo?: string;
+      descripcion?: string;
     }
 
     const API_URL = "http://localhost:8000/api";
@@ -678,7 +691,7 @@ const menu = [
         row.appendChild(noteCell);
 
         const observationCell = document.createElement("td");
-        observationCell.textContent = grade.observacion || "—";
+        observationCell.textContent = grade.descripcion || "—";
         row.appendChild(observationCell);
 
         const actionsCell = document.createElement("td");
@@ -747,6 +760,7 @@ const menu = [
       getSelect("studentSelect").value = "";
       getSelect("subjectSelect").value = "";
       getSelect("periodSelect").value = "";
+      getSelect("typeSelect").value = "";
       getInput("gradeInput").value = "";
       getInput("observationInput").value = "";
 
@@ -775,8 +789,9 @@ const menu = [
       );
 
       getSelect("periodSelect").value = String(grade.periodo ?? "");
+      getSelect("typeSelect").value = grade.tipo || "";
       getInput("gradeInput").value = String(grade.nota);
-      getInput("observationInput").value = grade.observacion || "";
+      getInput("observationInput").value = grade.descripcion || "";
 
       $("modalTitle").textContent = "Editar calificación";
       $("saveButton").textContent = "Actualizar calificación";
@@ -805,10 +820,11 @@ const menu = [
       const studentId = Number(getSelect("studentSelect").value);
       const subjectId = Number(getSelect("subjectSelect").value);
       const period = Number(getSelect("periodSelect").value);
+      const tipo = getSelect("typeSelect").value;
       const nota = Number(getInput("gradeInput").value);
-      const observacion = getInput("observationInput").value.trim();
+      const descripcion = getInput("observationInput").value.trim();
 
-      if (!studentId || !subjectId || !period) {
+      if (!studentId || !subjectId || !period || !tipo) {
         showToast("Completa todos los campos obligatorios.", "error");
         return;
       }
@@ -819,12 +835,13 @@ const menu = [
       }
 
       const payload = {
-  estudiante: studentId,
-  asignatura: subjectId,
-  periodo: period,
-  nota: nota,
-  observacion: observacion,
-};
+        estudiante: studentId,
+        asignatura: subjectId,
+        periodo: String(period),
+        tipo: tipo,
+        nota: nota,
+        descripcion: descripcion,
+      };
       saveButton.disabled = true;
       saveButton.textContent = "Guardando...";
 

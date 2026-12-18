@@ -1,0 +1,4483 @@
+===== ESTRUCTURA FRONTEND =====
+
+FullName                                                                                          
+--------                                                                                          
+C:\Users\Milly\Desktop\BERNANOTAS\frontend\src\pages\asignaturas.astro                            
+C:\Users\Milly\Desktop\BERNANOTAS\frontend\src\pages\asistencia.astro                             
+C:\Users\Milly\Desktop\BERNANOTAS\frontend\src\pages\calendario.astro                             
+C:\Users\Milly\Desktop\BERNANOTAS\frontend\src\pages\calificaciones.astro                         
+C:\Users\Milly\Desktop\BERNANOTAS\frontend\src\pages\configuracion.astro                          
+C:\Users\Milly\Desktop\BERNANOTAS\frontend\src\pages\configuracion.astro.respaldo_final           
+C:\Users\Milly\Desktop\BERNANOTAS\frontend\src\pages\cursos.astro                                 
+C:\Users\Milly\Desktop\BERNANOTAS\frontend\src\pages\cursos.astro.respaldo_final                  
+C:\Users\Milly\Desktop\BERNANOTAS\frontend\src\pages\estadisticas.astro                           
+C:\Users\Milly\Desktop\BERNANOTAS\frontend\src\pages\estadisticas.astro.respaldo_final            
+C:\Users\Milly\Desktop\BERNANOTAS\frontend\src\pages\estudiantes.astro                            
+C:\Users\Milly\Desktop\BERNANOTAS\frontend\src\pages\estudiantes.astro.respaldo_final             
+C:\Users\Milly\Desktop\BERNANOTAS\frontend\src\pages\horarios.astro                               
+C:\Users\Milly\Desktop\BERNANOTAS\frontend\src\pages\horarios.astro.respaldo_final                
+C:\Users\Milly\Desktop\BERNANOTAS\frontend\src\pages\ia-administrativa.astro                      
+C:\Users\Milly\Desktop\BERNANOTAS\frontend\src\pages\ia-docente.astro                             
+C:\Users\Milly\Desktop\BERNANOTAS\frontend\src\pages\ia-docente.astro.respaldo-conexion           
+C:\Users\Milly\Desktop\BERNANOTAS\frontend\src\pages\ia-estudiantil.astro                         
+C:\Users\Milly\Desktop\BERNANOTAS\frontend\src\pages\ia-estudiantil.astro.respaldo-conexion       
+C:\Users\Milly\Desktop\BERNANOTAS\frontend\src\pages\ia-representantes.astro                      
+C:\Users\Milly\Desktop\BERNANOTAS\frontend\src\pages\ia.astro                                     
+C:\Users\Milly\Desktop\BERNANOTAS\frontend\src\pages\ia.astro.respaldo_4_ia_20261206              
+C:\Users\Milly\Desktop\BERNANOTAS\frontend\src\pages\ia_respaldo_20261206_071625.astro            
+C:\Users\Milly\Desktop\BERNANOTAS\frontend\src\pages\ia_respaldo_20261206_073715.astro            
+C:\Users\Milly\Desktop\BERNANOTAS\frontend\src\pages\index.astro                                  
+C:\Users\Milly\Desktop\BERNANOTAS\frontend\src\pages\index_anterior.astro                         
+C:\Users\Milly\Desktop\BERNANOTAS\frontend\src\pages\index_respaldo.astro                         
+C:\Users\Milly\Desktop\BERNANOTAS\frontend\src\pages\index_respaldo.astro.respaldo_final          
+C:\Users\Milly\Desktop\BERNANOTAS\frontend\src\pages\index_respaldo_antes_ia_20261206_090559.astro
+C:\Users\Milly\Desktop\BERNANOTAS\frontend\src\pages\login.astro                                  
+C:\Users\Milly\Desktop\BERNANOTAS\frontend\src\pages\profesores.astro                             
+C:\Users\Milly\Desktop\BERNANOTAS\frontend\src\pages\reportes.astro                               
+C:\Users\Milly\Desktop\BERNANOTAS\frontend\src\pages\reportes_antes_grupos.astro                  
+C:\Users\Milly\Desktop\BERNANOTAS\frontend\src\pages\reportes_antes_orden.astro                   
+
+
+
+===== MODELOS ACADEMICOS =====
+
+from django.db import models
+from django.conf import settings
+from django.core.validators import MinValueValidator, MaxValueValidator
+from django.core.exceptions import ValidationError
+from django.utils import timezone
+
+
+# ==========================================
+# VALIDACIÓN DE CÉDULA ECUATORIANA
+# ==========================================
+
+def validar_cedula_ecuatoriana(valor):
+    cedula = str(valor or '').strip()
+
+    if not cedula:
+        return
+
+    if len(cedula) != 10 or not cedula.isdigit():
+        raise ValidationError(
+            'La cédula debe contener exactamente 10 dígitos.'
+        )
+
+    provincia = int(cedula[:2])
+    tercer_digito = int(cedula[2])
+
+    if not 1 <= provincia <= 24:
+        raise ValidationError(
+            'El código de provincia de la cédula no es válido.'
+        )
+
+    if tercer_digito >= 6:
+        raise ValidationError(
+            'El tercer dígito de la cédula no es válido.'
+        )
+
+    suma = 0
+
+    for posicion in range(9):
+        digito = int(cedula[posicion])
+
+        if posicion % 2 == 0:
+            digito *= 2
+
+            if digito > 9:
+                digito -= 9
+
+        suma += digito
+
+    digito_verificador = (10 - suma % 10) % 10
+
+    if digito_verificador != int(cedula[9]):
+        raise ValidationError(
+            'La cédula ecuatoriana no es válida.'
+        )
+
+
+# ==========================================
+# 1. ASIGNATURAS
+# ==========================================
+
+class Asignatura(models.Model):
+
+    nombre = models.CharField(max_length=100, unique=True)
+
+    descripcion = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ['nombre']
+        verbose_name = 'Asignatura'
+        verbose_name_plural = 'Asignaturas'
+
+    def __str__(self):
+        return self.nombre
+
+
+# ==========================================
+# 2. CURSOS
+# ==========================================
+
+class Curso(models.Model):
+
+    NIVELES = [
+        ('8vo', 'Octavo'),
+        ('9no', 'Noveno'),
+        ('10mo', 'Décimo'),
+    ]
+
+    PARALELOS = [
+        ('A', 'Paralelo A'),
+        ('B', 'Paralelo B'),
+    ]
+
+    nivel = models.CharField(
+        max_length=4,
+        choices=NIVELES
+    )
+
+    paralelo = models.CharField(
+        max_length=1,
+        choices=PARALELOS
+    )
+
+    anio_lectivo = models.CharField(
+        max_length=9,
+        default='2026-2027'
+    )
+
+    asignaturas = models.ManyToManyField(
+        Asignatura,
+        blank=True,
+        related_name='cursos'
+    )
+
+    class Meta:
+        ordering = ['nivel', 'paralelo']
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=['nivel', 'paralelo', 'anio_lectivo'],
+                name='curso_unico_por_anio'
+            )
+        ]
+
+        verbose_name = 'Curso'
+        verbose_name_plural = 'Cursos'
+
+    def __str__(self):
+        return f'{self.nivel} {self.paralelo} - {self.anio_lectivo}'
+
+
+# ==========================================
+# 3. ESTUDIANTES
+# ==========================================
+
+class Estudiante(models.Model):
+
+    nombres = models.CharField(max_length=100)
+
+    apellidos = models.CharField(max_length=100)
+
+    cedula = models.CharField(
+        max_length=10,
+        unique=True,
+        null=True,
+        blank=True,
+        validators=[validar_cedula_ecuatoriana],
+        verbose_name='Número de cédula'
+    )
+
+    curso = models.ForeignKey(
+        Curso,
+        on_delete=models.PROTECT,
+        related_name='estudiantes'
+    )
+
+    telefono = models.CharField(
+        max_length=15,
+        blank=True,
+        verbose_name='Número de teléfono'
+    )
+
+    correo = models.EmailField(blank=True)
+
+    activo = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ['apellidos', 'nombres']
+        verbose_name = 'Estudiante'
+        verbose_name_plural = 'Estudiantes'
+
+    def __str__(self):
+        return f'{self.apellidos} {self.nombres}'
+
+
+# ==========================================
+# 4. DOCENTES
+# ==========================================
+
+class Docente(models.Model):
+
+    nombres = models.CharField(max_length=100)
+
+    apellidos = models.CharField(max_length=100)
+
+    cedula = models.CharField(
+        max_length=10,
+        unique=True,
+        validators=[validar_cedula_ecuatoriana],
+        verbose_name='Número de cédula'
+    )
+
+    correo = models.EmailField(unique=True)
+
+    telefono = models.CharField(
+        max_length=15,
+        blank=True
+    )
+
+    asignaturas = models.ManyToManyField(
+        Asignatura,
+        blank=True,
+        related_name='docentes'
+    )
+
+    activo = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ['apellidos', 'nombres']
+        verbose_name = 'Docente'
+        verbose_name_plural = 'Docentes'
+
+    def __str__(self):
+        return f'{self.apellidos} {self.nombres}'
+
+
+# ==========================================
+# 5. CALIFICACIONES
+# ==========================================
+
+class Calificacion(models.Model):
+
+    PERIODOS = [
+        ('1', 'Primer trimestre'),
+        ('2', 'Segundo trimestre'),
+        ('3', 'Tercer trimestre'),
+    ]
+
+    TIPOS = [
+        ('Tarea', 'Tarea'),
+        ('Leccion', 'Lección'),
+        ('Proyecto', 'Proyecto'),
+        ('Examen', 'Examen'),
+        ('Participacion', 'Participación'),
+    ]
+
+    estudiante = models.ForeignKey(
+        Estudiante,
+        on_delete=models.CASCADE,
+        related_name='calificaciones'
+    )
+
+    asignatura = models.ForeignKey(
+        Asignatura,
+        on_delete=models.PROTECT,
+        related_name='calificaciones'
+    )
+
+    periodo = models.CharField(
+        max_length=1,
+        choices=PERIODOS
+    )
+
+    tipo = models.CharField(
+        max_length=20,
+        choices=TIPOS
+    )
+
+    descripcion = models.CharField(
+        max_length=200,
+        blank=True
+    )
+
+    nota = models.DecimalField(
+        max_digits=4,
+        decimal_places=2,
+        validators=[
+            MinValueValidator(0),
+            MaxValueValidator(10)
+        ]
+    )
+
+    fecha = models.DateField(
+        default=timezone.localdate
+    )
+
+    class Meta:
+        ordering = ['-fecha']
+        verbose_name = 'Calificación'
+        verbose_name_plural = 'Calificaciones'
+
+    def __str__(self):
+        return f'{self.estudiante} - {self.asignatura}: {self.nota}'
+
+
+# ==========================================
+# 6. HORARIOS DE CLASE
+# ==========================================
+
+class HorarioClase(models.Model):
+
+    DIAS = [
+        ('Lunes', 'Lunes'),
+        ('Martes', 'Martes'),
+        ('Miercoles', 'Miércoles'),
+        ('Jueves', 'Jueves'),
+        ('Viernes', 'Viernes'),
+    ]
+
+    SEMANAS = [
+        ('Todas', 'Todas las semanas'),
+        ('1', 'Semana 1'),
+        ('2', 'Semana 2'),
+    ]
+
+    curso = models.ForeignKey(
+        Curso,
+        on_delete=models.CASCADE,
+        related_name='horarios'
+    )
+
+    asignatura = models.ForeignKey(
+        Asignatura,
+        on_delete=models.PROTECT,
+        related_name='horarios'
+    )
+
+    docente = models.ForeignKey(
+        Docente,
+        on_delete=models.PROTECT,
+        related_name='horarios'
+    )
+
+    dia = models.CharField(
+        max_length=10,
+        choices=DIAS
+    )
+
+    hora_inicio = models.TimeField()
+
+    hora_fin = models.TimeField()
+
+    semana = models.CharField(
+        max_length=5,
+        choices=SEMANAS,
+        default='Todas'
+    )
+
+    es_refuerzo = models.BooleanField(
+        default=False,
+        verbose_name='Clase de refuerzo'
+    )
+
+    class Meta:
+        ordering = ['dia', 'hora_inicio']
+        verbose_name = 'Horario de clase'
+        verbose_name_plural = 'Horarios de clase'
+
+    def clean(self):
+        errores = {}
+
+        if self.hora_inicio and self.hora_fin:
+            if self.hora_fin <= self.hora_inicio:
+                errores['hora_fin'] = (
+                    'La hora de finalización debe ser posterior '
+                    'a la hora de inicio.'
+                )
+
+        if self.curso_id and self.asignatura_id:
+            if not self.curso.asignaturas.filter(
+                pk=self.asignatura_id
+            ).exists():
+                errores['asignatura'] = (
+                    'Esta asignatura no está asignada al curso.'
+                )
+
+        if self.docente_id and self.asignatura_id:
+            if not self.docente.asignaturas.filter(
+                pk=self.asignatura_id
+            ).exists():
+                errores['docente'] = (
+                    'Este docente no tiene asignada esta asignatura.'
+                )
+
+        if (
+            self.curso_id
+            and self.docente_id
+            and self.dia
+            and self.hora_inicio
+            and self.hora_fin
+            and self.hora_fin > self.hora_inicio
+        ):
+            conflictos = HorarioClase.objects.filter(
+                dia=self.dia,
+                hora_inicio__lt=self.hora_fin,
+                hora_fin__gt=self.hora_inicio
+            )
+
+            if self.pk:
+                conflictos = conflictos.exclude(pk=self.pk)
+
+            if self.semana != 'Todas':
+                conflictos = conflictos.filter(
+                    semana__in=['Todas', self.semana]
+                )
+
+            if conflictos.filter(
+                curso_id=self.curso_id
+            ).exists():
+                errores['curso'] = (
+                    'Este curso ya tiene otra clase en ese horario.'
+                )
+
+            if conflictos.filter(
+                docente_id=self.docente_id
+            ).exists():
+                errores['docente'] = (
+                    'Este docente ya tiene otra clase en ese horario.'
+                )
+
+        if errores:
+            raise ValidationError(errores)
+
+
+# ==========================================
+# 7. ASISTENCIA
+# ==========================================
+
+class Asistencia(models.Model):
+
+    ESTADOS = [
+        ('Presente', 'Presente'),
+        ('Ausente', 'Ausente'),
+        ('Atrasado', 'Atrasado'),
+        ('Justificado', 'Justificado'),
+    ]
+
+    estudiante = models.ForeignKey(
+        Estudiante,
+        on_delete=models.PROTECT,
+        related_name='asistencias'
+    )
+
+    fecha = models.DateField(
+        default=timezone.localdate
+    )
+
+    estado = models.CharField(
+        max_length=15,
+        choices=ESTADOS,
+        default='Presente'
+    )
+
+    observacion = models.TextField(blank=True)
+
+    docente = models.ForeignKey(
+        Docente,
+        on_delete=models.PROTECT,
+        related_name='asistencias_registradas',
+        null=True,
+        blank=True
+    )
+
+    class Meta:
+        ordering = ['-fecha']
+        verbose_name = 'Asistencia'
+        verbose_name_plural = 'Asistencias'
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=['estudiante', 'fecha'],
+                name='asistencia_unica_por_estudiante_fecha'
+            )
+        ]
+
+    def __str__(self):
+        return f'{self.estudiante} - {self.fecha} - {self.estado}'
+
+
+# ==========================================
+# 8. REPRESENTANTES DE ESTUDIANTES
+# ==========================================
+
+class RepresentanteEstudiante(models.Model):
+
+    usuario = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='estudiantes_representados'
+    )
+
+    estudiante = models.ForeignKey(
+        Estudiante,
+        on_delete=models.CASCADE,
+        related_name='representantes'
+    )
+
+    relacion = models.CharField(
+        max_length=50,
+        default='Representante'
+    )
+
+    activo = models.BooleanField(default=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['usuario', 'estudiante'],
+                name='unico_representante_estudiante'
+            )
+        ]
+
+        verbose_name = 'Representante de estudiante'
+        verbose_name_plural = 'Representantes de estudiantes'
+
+    def __str__(self):
+        return f'{self.usuario} - {self.estudiante}'
+===== PAGINA ESTUDIANTES =====
+
+---
+---
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f4f6fb" />
+  <title>Estudiantes | BERNANOTAS</title>
+  <script is:inline src="/auth-guard.js"></script>
+<script is:inline>
+/* BERNANOTAS_SESSION_FETCH */
+(function () {
+  const fetchOriginal = window.fetch.bind(window);
+
+  window.fetch = function (recurso, opciones) {
+    const configuracion = opciones || {};
+    return fetchOriginal(recurso, {
+      ...configuracion,
+      credentials: configuracion.credentials || "include"
+    });
+  };
+})();
+</script></head>
+
+<body>
+  <div class="dashboard">
+
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">B</div>
+        <div>
+          <h2>BERNANOTAS</h2>
+          <span>Sistema académico</span>
+        </div>
+      </div>
+
+      <nav>
+        <a href="/">Inicio</a>
+        <a href="/estudiantes" class="active">Estudiantes</a>
+        <a href="/cursos">Cursos</a>
+        <a href="/asignaturas">Asignaturas</a>
+        <a href="/profesores">Docentes</a>
+        <a href="/calificaciones">Calificaciones</a>
+        <a href="/asistencia">Asistencia</a>
+        <a href="/estadisticas">Estadísticas</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <p>Unidad Educativa</p>
+        <strong>Bernabé de Larraúl Fe y Alegría</strong>
+        <small>Periodo lectivo 2026–2027</small>
+      </div>
+    </aside>
+
+    <main class="main-content">
+
+      <header class="topbar">
+        <div>
+          <p class="welcome">GESTIÓN ACADÉMICA</p>
+          <h1>Estudiantes</h1>
+          <p class="subtitle">
+            Administra la información de los estudiantes de la institución.
+          </p>
+        </div>
+
+        <div class="user">
+          <div class="avatar">A</div>
+          <div>
+            <strong id="username">Administrador</strong>
+            <small>Panel institucional</small>
+          </div>
+        </div>
+      </header>
+
+      <section class="stats">
+        <article class="stat-card">
+          <div class="stat-icon blue">👨‍🎓</div>
+          <div>
+            <p>Total de estudiantes</p>
+            <h2 id="totalStudents">0</h2>
+          </div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-icon green">✓</div>
+          <div>
+            <p>Estudiantes activos</p>
+            <h2 id="activeStudents">0</h2>
+          </div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-icon orange">🏫</div>
+          <div>
+            <p>Cursos registrados</p>
+            <h2 id="totalCourses">0</h2>
+          </div>
+        </article>
+      </section>
+
+      <section class="content-card">
+        <div class="section-heading">
+          <div>
+            <h2>Registro de estudiantes</h2>
+            <p>Completa los datos para registrar un estudiante.</p>
+          </div>
+        </div>
+
+        <form id="studentForm">
+          <div class="form-grid">
+
+            <div class="field">
+              <label for="nombres">Nombres</label>
+              <input
+                id="nombres"
+                name="nombres"
+                type="text"
+                placeholder="Ingrese los nombres"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label for="apellidos">Apellidos</label>
+              <input
+                id="apellidos"
+                name="apellidos"
+                type="text"
+                placeholder="Ingrese los apellidos"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label for="cedula">Cédula</label>
+              <input
+                id="cedula"
+                name="cedula"
+                type="text"
+                maxlength="10"
+                minlength="10"
+                inputmode="numeric"
+                pattern="[0-9]{10}"
+                placeholder="Número de cédula"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label for="curso">Curso</label>
+              <select id="curso" name="curso" required>
+                <option value="">Seleccione un curso</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="telefono">Teléfono</label>
+              <input
+                id="telefono"
+                name="telefono"
+                type="tel"
+                placeholder="Número de teléfono"
+              />
+            </div>
+
+            <div class="field">
+              <label for="correo">Correo electrónico</label>
+              <input
+                id="correo"
+                name="correo"
+                type="email"
+                placeholder="correo@ejemplo.com"
+              />
+            </div>
+
+          </div>
+
+          <div class="form-actions">
+            <button type="reset" class="btn-secondary">
+              Limpiar
+            </button>
+
+            <button
+              type="submit"
+              id="saveButton"
+              class="btn-primary"
+            >
+              + Registrar estudiante
+            </button>
+          </div>
+
+          <p id="message" class="message" role="status"></p>
+        </form>
+      </section>
+
+      <section class="content-card">
+
+        <div class="table-heading">
+          <div>
+            <h2>Lista de estudiantes</h2>
+            <p>
+              Consulta los estudiantes de 8vo, 9no y 10mo de Básica.
+            </p>
+          </div>
+
+          <div class="filters">
+            <select id="courseFilter" class="search">
+              <option value="">Todos los cursos</option>
+            </select>
+
+            <input
+              type="search"
+              id="searchInput"
+              class="search"
+              placeholder="Buscar estudiante..."
+            />
+          </div>
+        </div>
+
+        <div class="selected-course">
+          <span>Curso seleccionado:</span>
+          <strong id="selectedCourseName">Todos los cursos</strong>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Apellidos y nombres</th>
+                <th>Cédula</th>
+                <th>Curso</th>
+                <th>Teléfono</th>
+                <th>Correo</th>
+              </tr>
+            </thead>
+
+            <tbody id="studentsTable">
+              <tr>
+                <td colspan="6" class="empty">
+                  Cargando estudiantes...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // @ts-nocheck
+
+    const API = "http://localhost:8000/api";
+
+    let students = [];
+    let courses = [];
+    let basicCourses = [];
+
+    const studentForm = document.querySelector("#studentForm");
+    const courseSelect = document.querySelector("#curso");
+    const courseFilter = document.querySelector("#courseFilter");
+    const studentsTable = document.querySelector("#studentsTable");
+    const searchInput = document.querySelector("#searchInput");
+    const message = document.querySelector("#message");
+    const saveButton = document.querySelector("#saveButton");
+
+    // ==========================================
+    // AUTENTICACIÓN
+    // ==========================================
+
+    function getCookie(name) {
+      const cookies = document.cookie.split(";");
+
+      for (const cookie of cookies) {
+        const item = cookie.trim();
+
+        if (item.startsWith(name + "=")) {
+          return decodeURIComponent(
+            item.substring(name.length + 1)
+          );
+        }
+      }
+
+      return null;
+    }
+
+    async function prepareCSRF() {
+      const response = await fetch(`${API}/auth/csrf/`, {
+        method: "GET",
+        credentials: "include",
+        headers: {
+          "Accept": "application/json"
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error("No se pudo obtener el token de seguridad.");
+      }
+
+      const token = getCookie("csrftoken");
+
+      if (!token) {
+        throw new Error("No se encontró la cookie CSRF.");
+      }
+
+      return token;
+    }
+
+    async function checkSession() {
+      const response = await fetch(`${API}/auth/me/`, {
+        method: "GET",
+        credentials: "include",
+        headers: {
+          "Accept": "application/json"
+        }
+      });
+
+      if (!response.ok) {
+        window.location.href = "/login";
+        return false;
+      }
+
+      const data = await response.json();
+
+      if (!data.autenticado) {
+        window.location.href = "/login";
+        return false;
+      }
+
+      document.querySelector("#username").textContent =
+        data.usuario || "Administrador";
+
+      return true;
+    }
+
+    // ==========================================
+    // CONSULTAR API
+    // ==========================================
+
+    async function getList(url) {
+      const response = await fetch(url, {
+        method: "GET",
+        credentials: "include",
+        headers: {
+          "Accept": "application/json"
+        }
+      });
+
+      if (response.status === 401 || response.status === 403) {
+        throw new Error(
+          "Tu sesión no está autorizada. Inicia sesión nuevamente."
+        );
+      }
+
+      if (!response.ok) {
+        throw new Error(
+          "Error al consultar el servidor: " + response.status
+        );
+      }
+
+      const data = await response.json();
+
+      if (Array.isArray(data)) return data;
+
+      return data.results || data.data || [];
+    }
+
+    // ==========================================
+    // NORMALIZAR TEXTO
+    // ==========================================
+
+    function normalizeText(value) {
+      return String(value || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toUpperCase()
+        .trim()
+        .replace(/\s+/g, " ");
+    }
+
+    // ==========================================
+    // OBTENER NOMBRE DEL CURSO
+    // ==========================================
+
+    function courseName(course) {
+      if (!course) return "Sin curso";
+
+      if (
+        typeof course === "string" ||
+        typeof course === "number"
+      ) {
+        const found = courses.find(
+          item => String(item.id) === String(course)
+        );
+
+        return found ? courseName(found) : String(course);
+      }
+
+      return (
+        course.curso_nombre ||
+        course.nombre ||
+        course.name ||
+        `${course.nivel || ""} ${course.paralelo || ""} - ${course.anio_lectivo || ""}`.trim() ||
+        "Curso registrado"
+      );
+    }
+
+    // ==========================================
+    // IDENTIFICAR 8VO, 9NO Y 10MO
+    // ==========================================
+
+    function isBasicSuperior(course) {
+      if (!course) return false;
+
+      const nivel = normalizeText(course.nivel);
+      const nombre = normalizeText([
+        course.nombre,
+        course.name,
+        course.curso_nombre,
+        course.grado,
+        course.descripcion
+      ].filter(Boolean).join(" "));
+
+      return (
+        nivel.includes("OCTAVO") ||
+        nivel.includes("NOVENO") ||
+        nivel.includes("DECIMO") ||
+        nivel.includes("DÉCIMO") ||
+        /\b8\b/.test(nivel) ||
+        /\b9\b/.test(nivel) ||
+        /\b10\b/.test(nivel) ||
+        /\b8VO\b/.test(nombre) ||
+        /\b9NO\b/.test(nombre) ||
+        /\b10MO\b/.test(nombre) ||
+        nombre.includes("OCTAVO") ||
+        nombre.includes("NOVENO") ||
+        nombre.includes("DECIMO") ||
+        nombre.includes("DÉCIMO")
+      );
+    }
+
+    // ==========================================
+    // OBTENER CURSO DEL ESTUDIANTE
+    // ==========================================
+
+    function getStudentCourseId(student) {
+      const curso = student.curso;
+
+      if (curso && typeof curso === "object") {
+        return curso.id;
+      }
+
+      return curso ?? student.curso_id ?? student.id_curso;
+    }
+
+    function getStudentCourse(student) {
+      const id = getStudentCourseId(student);
+
+      const found = basicCourses.find(
+        course => String(course.id) === String(id)
+      );
+
+      if (found) return found;
+
+      return courses.find(
+        course => String(course.id) === String(id)
+      ) || null;
+    }
+
+    function isStudentInBasicSuperior(student) {
+      const course = getStudentCourse(student);
+
+      if (course) return isBasicSuperior(course);
+
+      return isBasicSuperior({
+        nivel: student.nivel ?? student.grado,
+        nombre:
+          student.curso_nombre ||
+          (typeof student.curso === "string"
+            ? student.curso
+            : "")
+      });
+    }
+
+    // ==========================================
+    // CARGAR CURSOS
+    // ==========================================
+
+    async function loadCourses() {
+      courses = await getList(`${API}/cursos/`);
+
+      basicCourses = courses.filter(isBasicSuperior);
+
+      courseSelect.innerHTML =
+        '<option value="">Seleccione un curso</option>';
+
+      courseFilter.innerHTML =
+        '<option value="">Todos los cursos</option>';
+
+      basicCourses.forEach(course => {
+        const name = courseName(course);
+
+        const option = document.createElement("option");
+        option.value = course.id;
+        option.textContent = name;
+        courseSelect.appendChild(option);
+
+        const filterOption = document.createElement("option");
+        filterOption.value = course.id;
+        filterOption.textContent = name;
+        courseFilter.appendChild(filterOption);
+      });
+
+      document.querySelector("#totalCourses").textContent =
+        basicCourses.length;
+    }
+
+    // ==========================================
+    // CARGAR ESTUDIANTES
+    // ==========================================
+
+    async function loadStudents() {
+      students = await getList(`${API}/estudiantes/`);
+
+      students.sort((a, b) => {
+        const apellidoA = (a.apellidos || "").trim();
+        const apellidoB = (b.apellidos || "").trim();
+
+        const resultado = apellidoA.localeCompare(
+          apellidoB,
+          "es",
+          { sensitivity: "base" }
+        );
+
+        if (resultado !== 0) return resultado;
+
+        return (a.nombres || a.nombre || "").localeCompare(
+          (b.nombres || b.nombre || ""),
+          "es",
+          { sensitivity: "base" }
+        );
+      });
+
+      updateStatistics();
+      applyFilters();
+    }
+
+    // ==========================================
+    // ESTADÍSTICAS
+    // ==========================================
+
+    function updateStatistics() {
+      const basicStudents = students.filter(
+        isStudentInBasicSuperior
+      );
+
+      document.querySelector("#totalStudents").textContent =
+        basicStudents.length;
+
+      const active = basicStudents.filter(
+        student => student.activo !== false
+      ).length;
+
+      document.querySelector("#activeStudents").textContent =
+        active;
+    }
+
+    // ==========================================
+    // IDENTIFICAR A DIANA
+    // ==========================================
+
+    function isDiana(student) {
+      const nombres = normalizeText(
+        student.nombres || student.nombre || ""
+      );
+
+      const apellidos = normalizeText(
+        student.apellidos || ""
+      );
+
+      return (
+        nombres.includes("DIANA CAROLINA") &&
+        apellidos.includes("MUNOZ ORELLANA")
+      );
+    }
+
+    // ==========================================
+    // FILTRAR ESTUDIANTES
+    // ==========================================
+
+    function applyFilters() {
+      const selectedCourse = courseFilter.value;
+      const search = normalizeText(searchInput.value);
+
+      let filtered = students.filter(
+        isStudentInBasicSuperior
+      );
+
+      if (selectedCourse) {
+        filtered = filtered.filter(student =>
+          String(getStudentCourseId(student)) ===
+          String(selectedCourse)
+        );
+      }
+
+      if (search) {
+        filtered = filtered.filter(student => {
+          const fullName = normalizeText(
+            `${student.apellidos || ""} ${student.nombres || student.nombre || ""}`
+          );
+
+          const cedula = String(student.cedula || "");
+
+          return (
+            fullName.includes(search) ||
+            cedula.includes(search)
+          );
+        });
+      }
+
+      const selected = basicCourses.find(
+        course => String(course.id) === String(selectedCourse)
+      );
+
+      document.querySelector("#selectedCourseName").textContent =
+        selectedCourse
+          ? courseName(selected)
+          : "Todos los cursos";
+
+      renderStudents(filtered);
+    }
+
+    // ==========================================
+    // MOSTRAR ESTUDIANTES
+    // ==========================================
+
+    function renderStudents(list) {
+      studentsTable.innerHTML = "";
+
+      if (!list.length) {
+        studentsTable.innerHTML = `
+          <tr>
+            <td colspan="6" class="empty">
+              No hay estudiantes registrados en este curso.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      list.forEach((student, index) => {
+        const row = document.createElement("tr");
+
+        const apellidos = (student.apellidos || "").trim();
+
+        const nombres = (
+          student.nombres || student.nombre || ""
+        ).trim();
+
+        const fullName = `${apellidos} ${nombres}`.trim();
+
+        const nombreCurso =
+          student.curso_nombre ||
+          courseName(getStudentCourse(student));
+
+        const values = [
+          index + 1,
+          fullName || "Sin nombre",
+          student.cedula || "—",
+          nombreCurso,
+          student.telefono || "—",
+          student.correo || "—"
+        ];
+
+        if (isDiana(student)) {
+          row.classList.add("diana-row");
+        }
+
+        values.forEach((value, cellIndex) => {
+          const cell = document.createElement("td");
+
+          cell.textContent = value;
+
+          if (cellIndex === 1) {
+            cell.classList.add("student-name");
+          }
+
+          row.appendChild(cell);
+        });
+
+        studentsTable.appendChild(row);
+      });
+    }
+
+    // ==========================================
+    // BUSCADOR Y FILTRO
+    // ==========================================
+
+    searchInput.addEventListener("input", applyFilters);
+    courseFilter.addEventListener("change", applyFilters);
+
+    // ==========================================
+    // REGISTRAR ESTUDIANTE
+    // ==========================================
+
+    studentForm.addEventListener("submit", async event => {
+      event.preventDefault();
+
+      message.textContent = "";
+      message.className = "message";
+
+      if (!studentForm.reportValidity()) return;
+
+      const formData = new FormData(studentForm);
+
+      const studentData = {
+        nombres: String(formData.get("nombres") || "").trim(),
+        apellidos: String(formData.get("apellidos") || "").trim(),
+        cedula: String(formData.get("cedula") || "").trim(),
+        curso: Number(formData.get("curso")),
+        telefono: String(formData.get("telefono") || "").trim(),
+        correo: String(formData.get("correo") || "").trim()
+      };
+
+      try {
+        saveButton.disabled = true;
+        saveButton.textContent = "Guardando...";
+
+        const csrfToken = await prepareCSRF();
+
+        const response = await fetch(`${API}/estudiantes/`, {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "X-CSRFToken": csrfToken
+          },
+          body: JSON.stringify(studentData)
+        });
+
+        const result = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+          const detail =
+            typeof result === "object"
+              ? Object.entries(result)
+                  .map(([key, value]) =>
+                    `${key}: ${Array.isArray(value) ? value.join(", ") : value}`
+                  )
+                  .join(" | ")
+              : "Error desconocido";
+
+          throw new Error(
+            response.status === 401 || response.status === 403
+              ? "Sesión no autorizada o token de seguridad inválido. Inicia sesión nuevamente."
+              : detail || `Error HTTP ${response.status}`
+          );
+        }
+
+        message.textContent =
+          "Estudiante registrado correctamente.";
+
+        message.classList.add("success");
+
+        studentForm.reset();
+
+        await loadStudents();
+
+      } catch (error) {
+        console.error("Error al registrar:", error);
+
+        message.textContent = error.message;
+        message.classList.add("error");
+
+      } finally {
+        saveButton.disabled = false;
+        saveButton.textContent = "+ Registrar estudiante";
+      }
+    });
+
+    // ==========================================
+    // INICIAR SISTEMA
+    // ==========================================
+
+    async function init() {
+      try {
+        const authenticated = await checkSession();
+
+        if (!authenticated) return;
+
+        await loadCourses();
+        await loadStudents();
+
+      } catch (error) {
+        console.error("Error al iniciar la página:", error);
+
+        studentsTable.innerHTML = `
+          <tr>
+            <td colspan="6" class="empty">
+              ${error.message}
+            </td>
+          </tr>
+        `;
+      }
+    }
+
+    init();
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f4f6fb;
+      color: #202b3c;
+    }
+
+    .dashboard {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* BARRA LATERAL */
+
+    .sidebar {
+      width: 250px;
+      background: #172554;
+      color: white;
+      padding: 25px 18px;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 35px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: #3b82f6;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .brand h2 {
+      font-size: 17px;
+    }
+
+    .brand span {
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+
+    nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: #cbd5e1;
+      padding: 12px 13px;
+      border-radius: 9px;
+      font-size: 13px;
+      transition: 0.2s;
+    }
+
+    nav a:hover,
+    nav a.active {
+      background: #2563eb;
+      color: white;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 30px;
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.8;
+    }
+
+    .sidebar-footer strong {
+      display: block;
+      color: white;
+    }
+
+    .sidebar-footer small {
+      display: block;
+      margin-top: 7px;
+      color: #94a3b8;
+    }
+
+    /* CONTENIDO PRINCIPAL */
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+      padding: 35px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .welcome {
+      color: #2563eb;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: 29px;
+      margin-bottom: 7px;
+    }
+
+    .subtitle {
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    .user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .user strong,
+    .user small {
+      display: block;
+    }
+
+    .user small {
+      color: #64748b;
+      font-size: 11px;
+      margin-top: 3px;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: bold;
+    }
+
+    /* ESTADÍSTICAS */
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 25px;
+    }
+
+    .stat-card {
+      background: white;
+      border-radius: 13px;
+      padding: 22px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      box-shadow: 0 3px 12px #0f172a08;
+      border: 1px solid #eef2f7;
+    }
+
+    .stat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 21px;
+      flex-shrink: 0;
+    }
+
+    .blue {
+      background: #dbeafe;
+    }
+
+    .green {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .orange {
+      background: #ffedd5;
+    }
+
+    .stat-card p {
+      font-size: 12px;
+      color: #64748b;
+      margin-bottom: 7px;
+    }
+
+    .stat-card h2 {
+      font-size: 25px;
+    }
+
+    /* TARJETAS */
+
+    .content-card {
+      background: white;
+      padding: 25px;
+      border-radius: 13px;
+      margin-bottom: 25px;
+      box-shadow: 0 3px 12px #0f172a08;
+      border: 1px solid #eef2f7;
+    }
+
+    .section-heading,
+    .table-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 22px;
+    }
+
+    .section-heading h2,
+    .table-heading h2 {
+      font-size: 18px;
+      margin-bottom: 6px;
+    }
+
+    .section-heading p,
+    .table-heading p {
+      color: #64748b;
+      font-size: 12px;
+    }
+
+    /* FORMULARIO */
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .field input,
+    .field select,
+    .search {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #dbe2ea;
+      border-radius: 8px;
+      outline: none;
+      font-size: 13px;
+      background: white;
+      color: #202b3c;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .search:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px #2563eb18;
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 12px 18px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: bold;
+      transition: 0.2s;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: #2563eb;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .message {
+      margin-top: 14px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .success {
+      color: #15803d;
+    }
+
+    .error {
+      color: #dc2626;
+    }
+
+    /* FILTROS */
+
+    .filters {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      max-width: 470px;
+    }
+
+    .selected-course {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+      margin-bottom: 16px;
+      padding: 12px 15px;
+      border-radius: 8px;
+      background: #eff6ff;
+      color: #1e40af;
+      font-size: 13px;
+    }
+
+    /* TABLA */
+
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 650px;
+    }
+
+    th,
+    td {
+      padding: 14px 12px;
+      text-align: left;
+      border-bottom: 1px solid #edf0f5;
+      font-size: 12px;
+    }
+
+    th {
+      background: #f8fafc;
+      color: #64748b;
+      font-size: 11px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .student-name {
+      font-weight: bold;
+      color: #000000;
+    }
+
+    .diana-row {
+      background: #fef2f2 !important;
+    }
+
+    .diana-row td {
+      color: #dc2626 !important;
+      font-weight: bold !important;
+      border-bottom: 1px solid #fecaca;
+    }
+
+    .empty {
+      text-align: center;
+      color: #64748b;
+      padding: 25px;
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 1000px) {
+      .sidebar {
+        width: 215px;
+      }
+
+      .main-content {
+        padding: 25px;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 850px) {
+      .table-heading {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .filters {
+        max-width: 100%;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .dashboard {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        padding: 18px;
+      }
+
+      .brand {
+        margin-bottom: 20px;
+      }
+
+      nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+
+      nav a {
+        padding: 9px;
+      }
+
+      .sidebar-footer {
+        display: none;
+      }
+
+      .main-content {
+        padding: 18px;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .filters {
+        flex-direction: column;
+        max-width: 100%;
+      }
+
+      .table-heading {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .form-actions {
+        flex-direction: column-reverse;
+      }
+
+      .form-actions button {
+        width: 100%;
+      }
+    }
+  </style>
+</body>
+</html>
+
+===== PAGINA CALIFICACIONES =====
+
+---
+const menu = [
+  { nombre: "Inicio", icono: "⌂", enlace: "/" },
+  { nombre: "Estudiantes", icono: "♙", enlace: "/estudiantes" },
+  { nombre: "Profesores", icono: "♧", enlace: "/profesores" },
+  { nombre: "Cursos", icono: "▤", enlace: "/cursos" },
+  { nombre: "Asignaturas", icono: "▣", enlace: "/asignaturas" },
+  { nombre: "Calificaciones", icono: "✎", enlace: "/calificaciones" },
+  { nombre: "Asistencias", icono: "✓", enlace: "/asistencia" },
+  { nombre: "Horarios", icono: "◷", enlace: "/horarios" },
+  { nombre: "Calendario", icono: "▦", enlace: "/calendario" },
+  { nombre: "Reportes", icono: "▥", enlace: "/reportes" },
+];
+---
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calificaciones | BERNANOTAS</title>
+  <script is:inline src="/auth-guard.js"></script>
+<script is:inline>
+/* BERNANOTAS_SESSION_FETCH */
+(function () {
+  const fetchOriginal = window.fetch.bind(window);
+
+  window.fetch = function (recurso, opciones) {
+    const configuracion = opciones || {};
+    return fetchOriginal(recurso, {
+      ...configuracion,
+      credentials: configuracion.credentials || "include"
+    });
+  };
+})();
+</script></head>
+
+<body>
+  <div class="dashboard">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon">B</div>
+        <div>
+          <h2>BERNANOTAS</h2>
+          <span>Gestión académica</span>
+        </div>
+      </div>
+
+      <div class="menu-title">MENÚ PRINCIPAL</div>
+
+      <nav class="navigation">
+        {menu.map((item) => (
+          <a
+            href={item.enlace}
+            class:list={[
+              "nav-link",
+              item.nombre === "Calificaciones" && "active",
+            ]}
+          >
+            <span class="nav-icon">{item.icono}</span>
+            <span>{item.nombre}</span>
+          </a>
+        ))}
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="footer-avatar">A</div>
+        <div>
+          <strong>Administración</strong>
+          <span>Panel institucional</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú">☰</button>
+          <div>
+            <span class="breadcrumb">Gestión académica /</span>
+            <h1>Calificaciones</h1>
+          </div>
+        </div>
+
+        <div class="topbar-user">
+          <div class="user-avatar">A</div>
+          <div class="user-info">
+            <strong>Administración</strong>
+            <span>Administrador</span>
+          </div>
+        </div>
+      </header>
+
+      <section class="page-content">
+        <div class="page-heading">
+          <div>
+            <h2>Control de calificaciones</h2>
+            <p>Registro, consulta y seguimiento del rendimiento académico de los estudiantes.</p>
+          </div>
+          <button class="primary-button" id="newGradeButton">
+            <span>+</span> Nueva calificación
+          </button>
+        </div>
+
+        <section class="stats-grid">
+          <article class="stat-card">
+            <div class="stat-icon blue">▤</div>
+            <div>
+              <span>Total de calificaciones</span>
+              <strong id="totalGrades">0</strong>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-icon purple">♙</div>
+            <div>
+              <span>Estudiantes registrados</span>
+              <strong id="totalStudents">0</strong>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-icon green">↗</div>
+            <div>
+              <span>Promedio general</span>
+              <strong id="generalAverage">0.00</strong>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-icon orange">★</div>
+            <div>
+              <span>Notas destacadas</span>
+              <strong id="highGrades">0</strong>
+            </div>
+          </article>
+        </section>
+
+        <section class="content-card">
+          <div class="card-heading">
+            <div>
+              <h3>Listado de calificaciones</h3>
+              <p>Consulta y administra las notas registradas.</p>
+            </div>
+            <button class="secondary-button" id="refreshButton">↻ Actualizar</button>
+          </div>
+
+          <div class="filters">
+            <div class="filter-group">
+              <label for="searchInput">Buscar estudiante</label>
+              <input
+                type="search"
+                id="searchInput"
+                placeholder="Escribe nombres o apellidos..."
+              />
+            </div>
+
+            <div class="filter-group">
+              <label for="courseFilter">Curso</label>
+              <select id="courseFilter">
+                <option value="">Todos los cursos</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="subjectFilter">Asignatura</label>
+              <select id="subjectFilter">
+                <option value="">Todas las asignaturas</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="periodFilter">Periodo</label>
+              <select id="periodFilter">
+                <option value="">Todos los periodos</option>
+                <option value="1">Primer trimestre</option>
+                <option value="2">Segundo trimestre</option>
+                <option value="3">Tercer trimestre</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Estudiante</th>
+                  <th>Curso</th>
+                  <th>Asignatura</th>
+                  <th>Periodo</th>
+                  <th>Calificación</th>
+                  <th>Observación</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="gradesTableBody">
+                <tr>
+                  <td colspan="7" class="loading-cell">Cargando calificaciones...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-footer">
+            <span id="resultsCount">0 registros encontrados</span>
+          </div>
+        </section>
+
+        <section class="content-card performance-card">
+          <div class="card-heading">
+            <div>
+              <h3>Resumen del rendimiento</h3>
+              <p>Estadísticas de las calificaciones mostradas según los filtros.</p>
+            </div>
+          </div>
+
+          <div class="performance-grid">
+            <div class="performance-item">
+              <span>Promedio filtrado</span>
+              <strong id="filteredAverage">0.00</strong>
+            </div>
+            <div class="performance-item">
+              <span>Notas aprobadas</span>
+              <strong class="success-text" id="passedGrades">0</strong>
+            </div>
+            <div class="performance-item">
+              <span>Notas inferiores a 7</span>
+              <strong class="danger-text" id="failedGrades">0</strong>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-overlay" id="gradeModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2 id="modalTitle">Nueva calificación</h2>
+          <p>Completa los datos del registro académico.</p>
+        </div>
+        <button class="close-button" id="closeModalButton" aria-label="Cerrar">×</button>
+      </div>
+
+      <form id="gradeForm">
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label for="studentSelect">Estudiante *</label>
+            <select id="studentSelect" required>
+              <option value="">Selecciona un estudiante</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="subjectSelect">Asignatura *</label>
+            <select id="subjectSelect" required>
+              <option value="">Selecciona una asignatura</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="periodSelect">Periodo *</label>
+            <select id="periodSelect" required>
+              <option value="">Selecciona el periodo</option>
+              <option value="1">Primer trimestre</option>
+              <option value="2">Segundo trimestre</option>
+              <option value="3">Tercer trimestre</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="gradeInput">Calificación *</label>
+            <input
+              type="number"
+              id="gradeInput"
+              min="0"
+              max="10"
+              step="0.01"
+              placeholder="Ej. 9.50"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="observationInput">Observación</label>
+            <input
+              type="text"
+              id="observationInput"
+              maxlength="250"
+              placeholder="Observación opcional"
+            />
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="cancel-button" id="cancelButton">Cancelar</button>
+          <button type="submit" class="primary-button" id="saveButton">
+            Guardar calificación
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    interface Course {
+      id: number;
+      nivel?: string;
+      paralelo?: string;
+      nombre?: string;
+    }
+
+    interface Student {
+      id: number;
+      nombres?: string;
+      apellidos?: string;
+      curso?: number | { id: number } | null;
+      activo?: boolean;
+    }
+
+    interface Subject {
+      id: number;
+      nombre?: string;
+    }
+
+    interface Grade {
+      id: number;
+      estudiante: number | { id: number };
+      asignatura: number | { id: number };
+      periodo?: number | string;
+      nota: number | string;
+      observacion?: string;
+    }
+
+    const API_URL = "http://localhost:8000/api";
+
+    const $ = (id: string): HTMLElement => {
+      const element = document.getElementById(id);
+
+      if (!element) {
+        throw new Error(`No se encontró el elemento #${id}`);
+      }
+
+      return element;
+    };
+
+    const getInput = (id: string): HTMLInputElement =>
+      $(id) as HTMLInputElement;
+
+    const getSelect = (id: string): HTMLSelectElement =>
+      $(id) as HTMLSelectElement;
+
+    const getForm = (id: string): HTMLFormElement =>
+      $(id) as HTMLFormElement;
+
+    const getId = (
+      value: number | { id: number } | null | undefined
+    ): number => {
+      if (typeof value === "object" && value !== null) {
+        return Number(value.id);
+      }
+
+      return Number(value ?? 0);
+    };
+
+    let courses: Course[] = [];
+    let students: Student[] = [];
+    let subjects: Subject[] = [];
+    let grades: Grade[] = [];
+    let editingId: number | null = null;
+
+    async function apiRequest<T>(
+      endpoint: string,
+      options: RequestInit = {}
+    ): Promise<T> {
+      const response = await fetch(`${API_URL}${endpoint}`, {
+        ...options,
+        headers: {
+          "Content-Type": "application/json",
+          ...options.headers,
+        },
+      });
+
+      if (!response.ok) {
+        const responseText = await response.text();
+        let message = `Error ${response.status}: ${response.statusText}`;
+
+        if (responseText) {
+          try {
+            const parsed: unknown = JSON.parse(responseText);
+
+            if (typeof parsed === "string") {
+              message = parsed;
+            } else if (parsed && typeof parsed === "object") {
+              const errors = Object.entries(
+                parsed as Record<string, unknown>
+              )
+                .map(([key, value]) => {
+                  const detail = Array.isArray(value)
+                    ? value.join(", ")
+                    : String(value);
+
+                  return `${key}: ${detail}`;
+                })
+                .join(" | ");
+
+              if (errors) message = errors;
+            }
+          } catch {
+            message = responseText;
+          }
+        }
+
+        throw new Error(message);
+      }
+
+      if (response.status === 204) {
+        return undefined as T;
+      }
+
+      return response.json() as Promise<T>;
+    }
+
+    async function getList<T>(endpoint: string): Promise<T[]> {
+      const data = await apiRequest<T[] | { results?: T[] }>(endpoint);
+
+      if (Array.isArray(data)) return data;
+      if (data && Array.isArray(data.results)) return data.results;
+
+      return [];
+    }
+
+    function showToast(
+      message: string,
+      type: "success" | "error" = "success"
+    ) {
+      const toast = $("toast");
+
+      toast.textContent = message;
+      toast.className = `toast show ${type}`;
+
+      window.setTimeout(() => {
+        toast.classList.remove("show");
+      }, 3500);
+    }
+
+    function courseName(courseValue: Student["curso"]): string {
+      const courseId = getId(courseValue);
+      const course = courses.find((item) => item.id === courseId);
+
+      if (!course) return "Sin curso";
+
+      const level = course.nivel || course.nombre || "Curso";
+      const parallel = course.paralelo ? ` ${course.paralelo}` : "";
+
+      return `${level}${parallel}`;
+    }
+
+    function studentName(studentId: number): string {
+      const student = students.find((item) => item.id === studentId);
+
+      if (!student) return `Estudiante #${studentId}`;
+
+      return (
+        `${student.nombres || ""} ${student.apellidos || ""}`.trim() ||
+        `Estudiante #${studentId}`
+      );
+    }
+
+    function subjectName(subjectId: number): string {
+      const subject = subjects.find((item) => item.id === subjectId);
+
+      return subject?.nombre || `Asignatura #${subjectId}`;
+    }
+
+    function periodName(period?: number | string): string {
+      const value = Number(period);
+
+      if (value === 1) return "Primer trimestre";
+      if (value === 2) return "Segundo trimestre";
+      if (value === 3) return "Tercer trimestre";
+
+      return period ? `Periodo ${period}` : "Sin periodo";
+    }
+
+    function fillSelect(
+      selectId: string,
+      items: Array<{ id: number; nombre: string }>,
+      placeholder: string
+    ) {
+      const select = getSelect(selectId);
+      select.replaceChildren();
+
+      const firstOption = document.createElement("option");
+      firstOption.value = "";
+      firstOption.textContent = placeholder;
+      select.appendChild(firstOption);
+
+      items.forEach((item) => {
+        const option = document.createElement("option");
+        option.value = String(item.id);
+        option.textContent = item.nombre;
+        select.appendChild(option);
+      });
+    }
+
+    function updateSelects() {
+      fillSelect(
+        "courseFilter",
+        courses.map((course) => ({
+          id: course.id,
+          nombre: `${course.nivel || course.nombre || "Curso"} ${course.paralelo || ""}`.trim(),
+        })),
+        "Todos los cursos"
+      );
+
+      fillSelect(
+        "subjectFilter",
+        subjects.map((subject) => ({
+          id: subject.id,
+          nombre: subject.nombre || `Asignatura ${subject.id}`,
+        })),
+        "Todas las asignaturas"
+      );
+
+      fillSelect(
+        "studentSelect",
+        students.map((student) => ({
+          id: student.id,
+          nombre:
+            `${student.nombres || ""} ${student.apellidos || ""}`.trim() ||
+            `Estudiante ${student.id}`,
+        })),
+        "Selecciona un estudiante"
+      );
+
+      fillSelect(
+        "subjectSelect",
+        subjects.map((subject) => ({
+          id: subject.id,
+          nombre: subject.nombre || `Asignatura ${subject.id}`,
+        })),
+        "Selecciona una asignatura"
+      );
+    }
+
+    function getFilteredGrades(): Grade[] {
+      const search = getInput("searchInput").value.toLowerCase().trim();
+      const courseId = getSelect("courseFilter").value;
+      const subjectId = getSelect("subjectFilter").value;
+      const period = getSelect("periodFilter").value;
+
+      return grades.filter((grade) => {
+        const studentId = getId(grade.estudiante);
+        const subject = getId(grade.asignatura);
+        const student = students.find((item) => item.id === studentId);
+
+        const fullName =
+          `${student?.nombres || ""} ${student?.apellidos || ""}`.toLowerCase();
+
+        const matchesSearch = !search || fullName.includes(search);
+
+        const matchesCourse =
+          !courseId || getId(student?.curso) === Number(courseId);
+
+        const matchesSubject =
+          !subjectId || subject === Number(subjectId);
+
+        const matchesPeriod =
+          !period || Number(grade.periodo) === Number(period);
+
+        return (
+          matchesSearch &&
+          matchesCourse &&
+          matchesSubject &&
+          matchesPeriod
+        );
+      });
+    }
+
+    function updateStatistics(filteredGrades: Grade[]) {
+      const allNotes = grades
+        .map((item) => Number(item.nota))
+        .filter(Number.isFinite);
+
+      const filteredNotes = filteredGrades
+        .map((item) => Number(item.nota))
+        .filter(Number.isFinite);
+
+      const generalAverage = allNotes.length
+        ? allNotes.reduce((sum, value) => sum + value, 0) / allNotes.length
+        : 0;
+
+      const filteredAverage = filteredNotes.length
+        ? filteredNotes.reduce((sum, value) => sum + value, 0) /
+          filteredNotes.length
+        : 0;
+
+      $("totalGrades").textContent = String(grades.length);
+      $("totalStudents").textContent = String(students.length);
+      $("generalAverage").textContent = generalAverage.toFixed(2);
+
+      $("highGrades").textContent = String(
+        allNotes.filter((value) => value >= 9).length
+      );
+
+      $("filteredAverage").textContent = filteredAverage.toFixed(2);
+
+      $("passedGrades").textContent = String(
+        filteredNotes.filter((value) => value >= 7).length
+      );
+
+      $("failedGrades").textContent = String(
+        filteredNotes.filter((value) => value < 7).length
+      );
+
+      $("resultsCount").textContent =
+        `${filteredGrades.length} registros encontrados`;
+    }
+
+    function renderGrades() {
+      const tbody = $("gradesTableBody");
+      const filteredGrades = getFilteredGrades();
+
+      updateStatistics(filteredGrades);
+      tbody.replaceChildren();
+
+      if (filteredGrades.length === 0) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = 7;
+        cell.className = "empty-cell";
+        cell.textContent = "No se encontraron calificaciones.";
+
+        row.appendChild(cell);
+        tbody.appendChild(row);
+        return;
+      }
+
+      filteredGrades.forEach((grade) => {
+        const row = document.createElement("tr");
+        const note = Number(grade.nota);
+
+        const student = students.find(
+          (item) => item.id === getId(grade.estudiante)
+        );
+
+        const values = [
+          studentName(getId(grade.estudiante)),
+          courseName(student?.curso),
+          subjectName(getId(grade.asignatura)),
+          periodName(grade.periodo),
+        ];
+
+        values.forEach((value) => {
+          const cell = document.createElement("td");
+          cell.textContent = value;
+          row.appendChild(cell);
+        });
+
+        const noteCell = document.createElement("td");
+        const noteBadge = document.createElement("span");
+
+        noteBadge.className = `grade-badge ${
+          note >= 7 ? "approved" : "failed"
+        }`;
+
+        noteBadge.textContent = Number.isFinite(note)
+          ? note.toFixed(2)
+          : "—";
+
+        noteCell.appendChild(noteBadge);
+        row.appendChild(noteCell);
+
+        const observationCell = document.createElement("td");
+        observationCell.textContent = grade.observacion || "—";
+        row.appendChild(observationCell);
+
+        const actionsCell = document.createElement("td");
+        actionsCell.className = "actions-cell";
+
+        const editButton = document.createElement("button");
+        editButton.className = "action-button edit";
+        editButton.textContent = "Editar";
+        editButton.type = "button";
+        editButton.addEventListener("click", () => openEditForm(grade.id));
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "action-button delete";
+        deleteButton.textContent = "Eliminar";
+        deleteButton.type = "button";
+        deleteButton.addEventListener("click", () => deleteGrade(grade.id));
+
+        actionsCell.append(editButton, deleteButton);
+        row.appendChild(actionsCell);
+
+        tbody.appendChild(row);
+      });
+    }
+
+    async function loadData() {
+      const tbody = $("gradesTableBody");
+
+      tbody.innerHTML =
+        '<tr><td colspan="7" class="loading-cell">Cargando calificaciones...</td></tr>';
+
+      try {
+        const [courseData, studentData, subjectData, gradeData] =
+          await Promise.all([
+            getList<Course>("/cursos/"),
+            getList<Student>("/estudiantes/"),
+            getList<Subject>("/asignaturas/"),
+            getList<Grade>("/calificaciones/"),
+          ]);
+
+        courses = courseData;
+        students = studentData;
+        subjects = subjectData;
+        grades = gradeData;
+
+        updateSelects();
+        renderGrades();
+      } catch (error) {
+        console.error("Error cargando datos:", error);
+
+        tbody.innerHTML =
+          '<tr><td colspan="7" class="error-cell">No se pudieron cargar los datos. Verifica que Django esté ejecutándose y que las rutas API sean correctas.</td></tr>';
+
+        showToast(
+          error instanceof Error ? error.message : "Error al cargar los datos",
+          "error"
+        );
+      }
+    }
+
+    function openForm() {
+      editingId = null;
+
+      const form = getForm("gradeForm");
+      form.reset();
+
+      getSelect("studentSelect").value = "";
+      getSelect("subjectSelect").value = "";
+      getSelect("periodSelect").value = "";
+      getInput("gradeInput").value = "";
+      getInput("observationInput").value = "";
+
+      $("modalTitle").textContent = "Nueva calificación";
+      $("saveButton").textContent = "Guardar calificación";
+
+      $("gradeModal").classList.add("active");
+    }
+
+    function openEditForm(id: number) {
+      const grade = grades.find((item) => item.id === id);
+
+      if (!grade) {
+        showToast("No se encontró la calificación.", "error");
+        return;
+      }
+
+      editingId = id;
+
+      getSelect("studentSelect").value = String(
+        getId(grade.estudiante)
+      );
+
+      getSelect("subjectSelect").value = String(
+        getId(grade.asignatura)
+      );
+
+      getSelect("periodSelect").value = String(grade.periodo ?? "");
+      getInput("gradeInput").value = String(grade.nota);
+      getInput("observationInput").value = grade.observacion || "";
+
+      $("modalTitle").textContent = "Editar calificación";
+      $("saveButton").textContent = "Actualizar calificación";
+
+      $("gradeModal").classList.add("active");
+    }
+
+    function closeForm() {
+      $("gradeModal").classList.remove("active");
+
+      editingId = null;
+
+      const form = getForm("gradeForm");
+      form.reset();
+
+      $("saveButton").textContent = "Guardar calificación";
+    }
+
+    async function saveGrade(event: SubmitEvent) {
+      event.preventDefault();
+
+      const saveButton = $("saveButton") as HTMLButtonElement;
+      const currentEditingId = editingId;
+      const wasEditing = currentEditingId !== null;
+
+      const studentId = Number(getSelect("studentSelect").value);
+      const subjectId = Number(getSelect("subjectSelect").value);
+      const period = Number(getSelect("periodSelect").value);
+      const nota = Number(getInput("gradeInput").value);
+      const observacion = getInput("observationInput").value.trim();
+
+      if (!studentId || !subjectId || !period) {
+        showToast("Completa todos los campos obligatorios.", "error");
+        return;
+      }
+
+      if (!Number.isFinite(nota) || nota < 0 || nota > 10) {
+        showToast("La calificación debe estar entre 0 y 10.", "error");
+        return;
+      }
+
+      const payload = {
+  estudiante: studentId,
+  asignatura: subjectId,
+  periodo: period,
+  nota: nota,
+  observacion: observacion,
+};
+      saveButton.disabled = true;
+      saveButton.textContent = "Guardando...";
+
+      try {
+        if (wasEditing && currentEditingId !== null) {
+          await apiRequest(`/calificaciones/${currentEditingId}/`, {
+            method: "PUT",
+            body: JSON.stringify(payload),
+          });
+
+          showToast("Calificación actualizada correctamente.");
+        } else {
+          await apiRequest("/calificaciones/", {
+            method: "POST",
+            body: JSON.stringify(payload),
+          });
+
+          showToast("Calificación registrada correctamente.");
+        }
+
+        closeForm();
+        await loadData();
+      } catch (error) {
+        console.error("Error guardando calificación:", error);
+
+        showToast(
+          error instanceof Error
+            ? error.message
+            : "No se pudo guardar la calificación",
+          "error"
+        );
+      } finally {
+        saveButton.disabled = false;
+        saveButton.textContent =
+          editingId !== null
+            ? "Actualizar calificación"
+            : "Guardar calificación";
+      }
+    }
+
+    async function deleteGrade(id: number) {
+      const confirmed = window.confirm(
+        "¿Estás seguro de que deseas eliminar esta calificación?"
+      );
+
+      if (!confirmed) return;
+
+      try {
+        await apiRequest(`/calificaciones/${id}/`, {
+          method: "DELETE",
+        });
+
+        showToast("Calificación eliminada correctamente.");
+        await loadData();
+      } catch (error) {
+        console.error("Error eliminando calificación:", error);
+
+        showToast(
+          error instanceof Error
+            ? error.message
+            : "No se pudo eliminar la calificación",
+          "error"
+        );
+      }
+    }
+
+    getForm("gradeForm").addEventListener("submit", saveGrade);
+
+    $("newGradeButton").addEventListener("click", openForm);
+    $("closeModalButton").addEventListener("click", closeForm);
+    $("cancelButton").addEventListener("click", closeForm);
+    $("refreshButton").addEventListener("click", loadData);
+
+    $("searchInput").addEventListener("input", renderGrades);
+    $("courseFilter").addEventListener("change", renderGrades);
+    $("subjectFilter").addEventListener("change", renderGrades);
+    $("periodFilter").addEventListener("change", renderGrades);
+
+    $("gradeModal").addEventListener("click", (event) => {
+      if (event.target === $("gradeModal")) {
+        closeForm();
+      }
+    });
+
+    $("menuToggle").addEventListener("click", () => {
+      $("sidebar").classList.toggle("open");
+    });
+
+    loadData();
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f4f6fb;
+      color: #263247;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .dashboard {
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 255px;
+      height: 100vh;
+      background: #17243b;
+      color: #fff;
+      position: fixed;
+      left: 0;
+      top: 0;
+      display: flex;
+      flex-direction: column;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 27px 22px;
+      border-bottom: 1px solid rgba(255,255,255,.09);
+    }
+
+    .brand-icon {
+      width: 43px;
+      height: 43px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: #3979ec;
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .brand h2 {
+      font-size: 17px;
+      letter-spacing: .6px;
+    }
+
+    .brand span {
+      display: block;
+      margin-top: 4px;
+      color: #a9b7cd;
+      font-size: 11px;
+    }
+
+    .menu-title {
+      padding: 28px 23px 13px;
+      font-size: 10px;
+      letter-spacing: 1.3px;
+      color: #8292ac;
+      font-weight: 700;
+    }
+
+    .navigation {
+      padding: 0 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 12px 13px;
+      color: #b8c5d8;
+      text-decoration: none;
+      border-radius: 8px;
+      font-size: 13px;
+      transition: .2s;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      color: #fff;
+      background: #2c4266;
+    }
+
+    .nav-link.active {
+      border-left: 3px solid #5793ff;
+    }
+
+    .nav-icon {
+      width: 21px;
+      text-align: center;
+      font-size: 18px;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 20px;
+      border-top: 1px solid rgba(255,255,255,.09);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .footer-avatar,
+    .user-avatar {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #3979ec;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .sidebar-footer strong,
+    .sidebar-footer span {
+      display: block;
+    }
+
+    .sidebar-footer strong {
+      font-size: 12px;
+    }
+
+    .sidebar-footer span {
+      color: #9aabc4;
+      font-size: 10px;
+      margin-top: 4px;
+    }
+
+    .main-content {
+      margin-left: 255px;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      height: 83px;
+      background: #fff;
+      border-bottom: 1px solid #e8edf4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 34px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .breadcrumb {
+      color: #8c98aa;
+      font-size: 11px;
+    }
+
+    .topbar h1 {
+      margin-top: 5px;
+      font-size: 21px;
+      color: #24334b;
+    }
+
+    .topbar-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .user-avatar {
+      background: #e8efff;
+      color: #326bd2;
+    }
+
+    .user-info strong,
+    .user-info span {
+      display: block;
+    }
+
+    .user-info strong {
+      font-size: 12px;
+    }
+
+    .user-info span {
+      margin-top: 3px;
+      color: #929eaf;
+      font-size: 10px;
+    }
+
+    .menu-toggle {
+      display: none;
+      border: 0;
+      background: transparent;
+      font-size: 23px;
+    }
+
+    .page-content {
+      padding: 31px 34px;
+      max-width: 1600px;
+      margin: auto;
+    }
+
+    .page-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 25px;
+    }
+
+    .page-heading h2 {
+      font-size: 21px;
+      color: #26364e;
+    }
+
+    .page-heading p,
+    .card-heading p {
+      margin-top: 7px;
+      color: #8995a6;
+      font-size: 12px;
+    }
+
+    .primary-button {
+      background: #3478e5;
+      color: #fff;
+      border: 0;
+      padding: 12px 17px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: .2s;
+    }
+
+    .primary-button:hover {
+      background: #2464c7;
+    }
+
+    .primary-button:disabled {
+      opacity: .65;
+      cursor: not-allowed;
+    }
+
+    .primary-button span {
+      font-size: 17px;
+      margin-right: 5px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 17px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      box-shadow: 0 3px 12px rgba(29,48,77,.035);
+      border: 1px solid #edf0f5;
+    }
+
+    .stat-icon {
+      width: 45px;
+      height: 45px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 21px;
+    }
+
+    .stat-icon.blue {
+      background: #eaf1ff;
+      color: #3679e8;
+    }
+
+    .stat-icon.purple {
+      background: #f2eefe;
+      color: #8561d7;
+    }
+
+    .stat-icon.green {
+      background: #e8f8ef;
+      color: #26a66b;
+    }
+
+    .stat-icon.orange {
+      background: #fff2e5;
+      color: #e99836;
+    }
+
+    .stat-card span,
+    .stat-card strong {
+      display: block;
+    }
+
+    .stat-card span {
+      color: #8995a6;
+      font-size: 11px;
+    }
+
+    .stat-card strong {
+      margin-top: 7px;
+      color: #25354e;
+      font-size: 23px;
+    }
+
+    .content-card {
+      background: #fff;
+      padding: 23px;
+      border: 1px solid #edf0f5;
+      border-radius: 10px;
+      box-shadow: 0 3px 12px rgba(29,48,77,.035);
+      margin-bottom: 22px;
+    }
+
+    .card-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .card-heading h3 {
+      font-size: 16px;
+      color: #293950;
+    }
+
+    .secondary-button {
+      padding: 9px 13px;
+      border: 1px solid #dce4f0;
+      background: #fff;
+      color: #52647d;
+      border-radius: 6px;
+      font-size: 11px;
+    }
+
+    .secondary-button:hover {
+      background: #f4f7fc;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      gap: 13px;
+      margin-bottom: 22px;
+    }
+
+    .filter-group label,
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #526178;
+    }
+
+    .filter-group input,
+    .filter-group select,
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      height: 40px;
+      border: 1px solid #dfe5ee;
+      border-radius: 6px;
+      padding: 0 11px;
+      background: #fff;
+      color: #39485d;
+      outline: none;
+      font-size: 11px;
+    }
+
+    .filter-group input:focus,
+    .filter-group select:focus,
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: #4284ed;
+      box-shadow: 0 0 0 3px rgba(66,132,237,.1);
+    }
+
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 850px;
+      text-align: left;
+    }
+
+    thead {
+      background: #f7f9fc;
+    }
+
+    th {
+      color: #718096;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 13px 12px;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 14px 12px;
+      font-size: 11px;
+      color: #526178;
+      border-bottom: 1px solid #edf0f5;
+    }
+
+    tbody tr:hover {
+      background: #fafcff;
+    }
+
+    .grade-badge {
+      display: inline-block;
+      min-width: 48px;
+      padding: 6px 9px;
+      border-radius: 20px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .grade-badge.approved {
+      background: #e6f7ee;
+      color: #218b58;
+    }
+
+    .grade-badge.failed {
+      background: #fff0ef;
+      color: #d6534e;
+    }
+
+    .actions-cell {
+      white-space: nowrap;
+    }
+
+    .action-button {
+      padding: 6px 9px;
+      border: 0;
+      border-radius: 5px;
+      font-size: 10px;
+      margin-right: 5px;
+    }
+
+    .action-button.edit {
+      background: #eaf1ff;
+      color: #3478e5;
+    }
+
+    .action-button.delete {
+      background: #fff0ef;
+      color: #d6534e;
+    }
+
+    .loading-cell,
+    .empty-cell,
+    .error-cell {
+      text-align: center;
+      padding: 28px;
+      color: #8491a3;
+    }
+
+    .error-cell {
+      color: #c54b4b;
+    }
+
+    .table-footer {
+      border-top: 1px solid #edf0f5;
+      padding-top: 15px;
+      margin-top: 5px;
+      color: #8995a6;
+      font-size: 10px;
+    }
+
+    .performance-card {
+      padding-bottom: 25px;
+    }
+
+    .performance-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+    }
+
+    .performance-item {
+      background: #f7f9fc;
+      padding: 18px;
+      border-radius: 8px;
+    }
+
+    .performance-item span {
+      display: block;
+      color: #8290a3;
+      font-size: 11px;
+    }
+
+    .performance-item strong {
+      display: block;
+      font-size: 23px;
+      margin-top: 9px;
+      color: #2c3c54;
+    }
+
+    .performance-item .success-text {
+      color: #239a62;
+    }
+
+    .performance-item .danger-text {
+      color: #d6534e;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(17,29,48,.55);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 570px;
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: 0 15px 50px rgba(0,0,0,.15);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 25px;
+    }
+
+    .modal-header h2 {
+      font-size: 19px;
+      color: #26364e;
+    }
+
+    .modal-header p {
+      font-size: 11px;
+      color: #8995a6;
+      margin-top: 6px;
+    }
+
+    .close-button {
+      border: 0;
+      background: transparent;
+      font-size: 25px;
+      color: #8491a3;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 17px;
+    }
+
+    .full-width {
+      grid-column: 1 / -1;
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 25px;
+      padding-top: 18px;
+      border-top: 1px solid #edf0f5;
+    }
+
+    .cancel-button {
+      background: #f0f3f8;
+      color: #526178;
+      border: 0;
+      border-radius: 6px;
+      padding: 11px 17px;
+      font-size: 11px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 25px;
+      right: 25px;
+      z-index: 100;
+      padding: 14px 19px;
+      border-radius: 8px;
+      background: #24364f;
+      color: #fff;
+      font-size: 12px;
+      box-shadow: 0 5px 20px rgba(0,0,0,.15);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: .25s;
+      max-width: min(420px, calc(100vw - 40px));
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast.success {
+      background: #218b58;
+    }
+
+    .toast.error {
+      background: #c94c4c;
+    }
+
+    @media (max-width: 1100px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .filters {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 760px) {
+      .sidebar {
+        transform: translateX(-100%);
+        transition: transform .25s;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .main-content {
+        margin-left: 0;
+      }
+
+      .menu-toggle {
+        display: block;
+      }
+
+      .topbar {
+        padding: 0 17px;
+      }
+
+      .page-content {
+        padding: 23px 16px;
+      }
+
+      .page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .stats-grid {
+        gap: 10px;
+      }
+
+      .stat-card {
+        padding: 14px;
+        gap: 10px;
+      }
+
+      .stat-card strong {
+        font-size: 19px;
+      }
+
+      .stat-card span {
+        font-size: 10px;
+      }
+
+      .content-card {
+        padding: 16px;
+      }
+
+      .performance-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .user-info {
+        display: none;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .stats-grid,
+      .filters,
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .full-width {
+        grid-column: auto;
+      }
+
+      .topbar h1 {
+        font-size: 18px;
+      }
+
+      .modal {
+        padding: 18px;
+      }
+
+      .form-actions {
+        flex-direction: column-reverse;
+      }
+
+      .form-actions button {
+        width: 100%;
+      }
+    }
+  </style>
+</body>
+</html>
+
+
+===== PAGINA HORARIOS =====
+
+---
+const titulo = "Horarios de clases";
+---
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{titulo} | BERNANOTAS</title>
+  <script is:inline src="/auth-guard.js"></script>
+<script is:inline>
+/* BERNANOTAS_SESSION_FETCH */
+(function () {
+  const fetchOriginal = window.fetch.bind(window);
+
+  window.fetch = function (recurso, opciones) {
+    const configuracion = opciones || {};
+    return fetchOriginal(recurso, {
+      ...configuracion,
+      credentials: configuracion.credentials || "include"
+    });
+  };
+})();
+</script></head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">B</div>
+        <div>
+          <strong>BERNANOTAS</strong>
+          <small>Sistema académico</small>
+        </div>
+      </div>
+
+      <div class="institution">
+        <small>UNIDAD EDUCATIVA</small>
+        <strong>Bernabé de Larraúl</strong>
+        <span>Fe y Alegría</span>
+      </div>
+
+      <nav>
+        <a href="/">⌂ Inicio</a>
+        <a href="/estudiantes">♙ Estudiantes</a>
+        <a href="/profesores">♧ Profesores</a>
+        <a href="/cursos">▤ Cursos</a>
+        <a href="/asignaturas">▣ Asignaturas</a>
+        <a href="/calificaciones">▥ Calificaciones</a>
+        <a href="/asistencia">✓ Asistencia</a>
+        <a href="/horarios" class="active">◷ Horarios</a>
+        <a href="/estadisticas">▦ Estadísticas</a>
+        <a href="/reportes">▤ Reportes</a>
+        <a href="/configuracion">⚙ Configuración</a>
+      </nav>
+
+      <div class="bottom">
+        <div class="year">AÑO LECTIVO<br /><strong>2026–2027</strong></div>
+        <small>BERNANOTAS © 2026</small>
+      </div>
+    </aside>
+
+    <main>
+      <header>
+        <div>
+          <span class="eyebrow">ORGANIZACIÓN ACADÉMICA</span>
+          <h1>Horarios de clases</h1>
+          <p>Consulta los horarios de los cursos, docentes y asignaturas.</p>
+        </div>
+        <div class="admin">
+          <div class="avatar">A</div>
+          <div><strong>Administrador</strong><small>Panel institucional</small></div>
+        </div>
+      </header>
+
+      <section class="banner">
+        <div>
+          <span>PLANIFICACIÓN INSTITUCIONAL</span>
+          <h2>Organización de horarios</h2>
+          <p>Consulta la distribución de clases durante la jornada escolar.</p>
+        </div>
+        <div class="banner-icon">🗓️</div>
+      </section>
+
+      <section class="stats">
+        <article class="stat">
+          <span>📚</span>
+          <div><small>Clases programadas</small><strong id="totalHorarios">—</strong></div>
+        </article>
+        <article class="stat">
+          <span>🏫</span>
+          <div><small>Cursos registrados</small><strong id="totalCursos">—</strong></div>
+        </article>
+        <article class="stat">
+          <span>👩‍🏫</span>
+          <div><small>Docentes asignados</small><strong id="totalDocentes">—</strong></div>
+        </article>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">
+          <div>
+            <span class="eyebrow">CONSULTA DE HORARIOS</span>
+            <h2>Distribución de clases</h2>
+            <p>Selecciona un curso o un día para consultar sus clases.</p>
+          </div>
+          <span id="conexion" class="status">Conectando...</span>
+        </div>
+
+        <div class="filters">
+          <label>
+            Curso
+            <select id="filtroCurso">
+              <option value="todos">Todos los cursos</option>
+            </select>
+          </label>
+
+          <label>
+            Día
+            <select id="filtroDia">
+              <option value="todos">Todos los días</option>
+              <option value="Lunes">Lunes</option>
+              <option value="Martes">Martes</option>
+              <option value="Miercoles">Miércoles</option>
+              <option value="Jueves">Jueves</option>
+              <option value="Viernes">Viernes</option>
+            </select>
+          </label>
+
+          <label>
+            Semana
+            <select id="filtroSemana">
+              <option value="todas">Todas las semanas</option>
+              <option value="Todas">Horario permanente</option>
+              <option value="1">Semana 1</option>
+              <option value="2">Semana 2</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="message" id="mensaje">Cargando horarios...</div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">
+          <div>
+            <span class="eyebrow">REGISTROS</span>
+            <h2>Listado de horarios</h2>
+          </div>
+          <span class="count" id="cantidad">0 registros</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Curso</th>
+                <th>Día</th>
+                <th>Asignatura</th>
+                <th>Docente</th>
+                <th>Hora de inicio</th>
+                <th>Hora de finalización</th>
+                <th>Semana</th>
+                <th>Tipo</th>
+              </tr>
+            </thead>
+            <tbody id="tabla">
+              <tr><td colspan="8" class="empty">Cargando información...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer>BERNANOTAS · Unidad Educativa Fiscomisional Bernabé de Larraúl Fe y Alegría · 2026–2027</footer>
+    </main>
+  </div>
+</body>
+</html>
+
+<script>
+  type Horario = {
+    id: number;
+    curso: number;
+    curso_nombre?: string;
+    asignatura: number;
+    asignatura_nombre?: string;
+    docente: number;
+    docente_nombre?: string;
+    dia: string;
+    hora_inicio: string;
+    hora_fin: string;
+    semana: string;
+    es_refuerzo: boolean;
+  };
+
+  type Curso = {
+    id: number;
+    nivel: string;
+    paralelo: string;
+  };
+
+  const API = "http://localhost:8000/api";
+
+  let horarios: Horario[] = [];
+  let cursos: Curso[] = [];
+
+  const $ = <T extends HTMLElement>(selector: string) =>
+    document.querySelector<T>(selector);
+
+  const filtroCurso = $("#filtroCurso") as HTMLSelectElement;
+  const filtroDia = $("#filtroDia") as HTMLSelectElement;
+  const filtroSemana = $("#filtroSemana") as HTMLSelectElement;
+  const tabla = $("#tabla")!;
+
+  function lista(datos: any): any[] {
+    if (Array.isArray(datos)) return datos;
+    if (Array.isArray(datos?.results)) return datos.results;
+    return [];
+  }
+
+  function nombreCurso(id: number): string {
+    const curso = cursos.find(c => Number(c.id) === Number(id));
+    return curso ? `${curso.nivel} ${curso.paralelo}` : "Curso no encontrado";
+  }
+
+  function cargarOpciones(): void {
+    filtroCurso.innerHTML = '<option value="todos">Todos los cursos</option>';
+
+    cursos.forEach(curso => {
+      const opcion = document.createElement("option");
+      opcion.value = String(curso.id);
+      opcion.textContent = `${curso.nivel} ${curso.paralelo}`;
+      filtroCurso.appendChild(opcion);
+    });
+  }
+
+  function mostrar(): void {
+    let resultados = [...horarios];
+
+    if (filtroCurso.value !== "todos") {
+      resultados = resultados.filter(
+        h => String(h.curso) === filtroCurso.value
+      );
+    }
+
+    if (filtroDia.value !== "todos") {
+      resultados = resultados.filter(h => h.dia === filtroDia.value);
+    }
+
+    if (filtroSemana.value !== "todas") {
+      resultados = resultados.filter(h => h.semana === filtroSemana.value);
+    }
+
+    const ordenDias = ["Lunes", "Martes", "Miercoles", "Jueves", "Viernes"];
+
+    resultados.sort((a, b) => {
+      const diferencia = ordenDias.indexOf(a.dia) - ordenDias.indexOf(b.dia);
+      if (diferencia !== 0) return diferencia;
+      return a.hora_inicio.localeCompare(b.hora_inicio);
+    });
+
+    $("#cantidad")!.textContent = `${resultados.length} registros`;
+
+    if (!resultados.length) {
+      tabla.innerHTML = `
+        <tr><td colspan="8" class="empty">
+          No existen horarios para los filtros seleccionados.
+        </td></tr>`;
+      return;
+    }
+
+    tabla.innerHTML = resultados.map(h => `
+      <tr>
+        <td><strong>${nombreCurso(h.curso)}</strong></td>
+        <td>${h.dia}</td>
+        <td>${h.asignatura_nombre ?? "Asignatura " + h.asignatura}</td>
+        <td>${h.docente_nombre ?? "Docente " + h.docente}</td>
+        <td>${h.hora_inicio}</td>
+        <td>${h.hora_fin}</td>
+        <td>${h.semana === "Todas" ? "Todas" : "Semana " + h.semana}</td>
+        <td>
+          <span class="${h.es_refuerzo ? "refuerzo" : "normal"}">
+            ${h.es_refuerzo ? "Refuerzo" : "Clase normal"}
+          </span>
+        </td>
+      </tr>
+    `).join("");
+  }
+
+  async function iniciar(): Promise<void> {
+    try {
+      const [respuestaHorarios, respuestaCursos] = await Promise.all([
+        fetch(`${API}/horarios/`),
+        fetch(`${API}/cursos/`)
+      ]);
+
+      if (!respuestaHorarios.ok || !respuestaCursos.ok) {
+        throw new Error("No se pudieron consultar los datos.");
+      }
+
+      const [datosHorarios, datosCursos] = await Promise.all([
+        respuestaHorarios.json(),
+        respuestaCursos.json()
+      ]);
+
+      horarios = lista(datosHorarios) as Horario[];
+      cursos = lista(datosCursos) as Curso[];
+
+      cargarOpciones();
+
+      $("#totalHorarios")!.textContent = String(horarios.length);
+      $("#totalCursos")!.textContent = String(cursos.length);
+
+      const docentes = new Set(horarios.map(h => h.docente).filter(Boolean));
+      $("#totalDocentes")!.textContent = String(docentes.size);
+
+      $("#conexion")!.textContent = "● Servidor conectado";
+      $("#conexion")!.classList.add("connected");
+      $("#mensaje")!.textContent = "Horarios cargados correctamente desde la base de datos.";
+
+      mostrar();
+    } catch (error) {
+      console.error(error);
+
+      $("#conexion")!.textContent = "● Error de conexión";
+      $("#mensaje")!.textContent =
+        "No se pudieron cargar los horarios. Comprueba que Django esté funcionando y que exista información registrada.";
+      tabla.innerHTML = `
+        <tr><td colspan="8" class="empty">
+          Error al consultar el servidor.
+        </td></tr>`;
+    }
+  }
+
+  filtroCurso.addEventListener("change", mostrar);
+  filtroDia.addEventListener("change", mostrar);
+  filtroSemana.addEventListener("change", mostrar);
+
+  iniciar();
+</script>
+
+<style>
+  :global(*) { box-sizing: border-box; }
+
+  :global(body) {
+    margin: 0;
+    background: #f7f6fb;
+    color: #302b40;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+
+  .layout { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 245px;
+    min-width: 245px;
+    background: #29233c;
+    color: white;
+    padding: 27px 17px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .brand { display: flex; align-items: center; gap: 12px; padding: 0 7px 27px; }
+  .logo {
+    width: 43px; height: 43px; display: grid; place-items: center;
+    background: #a995e9; border-radius: 13px; font-size: 23px; font-weight: bold;
+  }
+  .brand strong, .brand small { display: block; }
+  .brand strong { font-size: 16px; }
+  .brand small { color: #c5bddb; font-size: 11px; margin-top: 4px; }
+
+  .institution {
+    border-top: 1px solid #49415e;
+    border-bottom: 1px solid #49415e;
+    padding: 20px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 21px;
+    font-size: 13px;
+  }
+  .institution small { color: #ad9bdc; font-size: 9px; letter-spacing: 1px; }
+  .institution span { color: #c5bddb; font-size: 11px; }
+
+  nav { display: flex; flex-direction: column; gap: 7px; }
+  nav a {
+    color: #d2cce0; text-decoration: none; padding: 12px 13px;
+    border-radius: 9px; font-size: 13px;
+  }
+  nav a:hover, nav a.active { color: white; background: #51436f; }
+  nav a.active { border-left: 3px solid #c1a9ff; }
+
+  .bottom { margin-top: auto; padding: 25px 7px 0; color: #aaa1be; font-size: 10px; }
+  .year { background: #39314f; border-radius: 10px; padding: 13px; line-height: 1.8; margin-bottom: 20px; }
+  .year strong { color: white; font-size: 13px; }
+
+  main { flex: 1; min-width: 0; padding: 30px 35px; }
+
+  header { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 27px; }
+  .eyebrow { color: #8b78bd; font-size: 10px; font-weight: bold; letter-spacing: 1.5px; }
+  h1 { font-size: 27px; margin: 7px 0; }
+  header p, .panel-title p { color: #898397; font-size: 13px; margin: 5px 0 0; }
+
+  .admin { display: flex; align-items: center; gap: 10px; font-size: 12px; }
+  .admin strong, .admin small { display: block; }
+  .admin small { color: #928ba0; margin-top: 4px; }
+  .avatar { background: #e9e1fa; color: #7056a9; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; font-weight: bold; }
+
+  .banner {
+    background: linear-gradient(115deg, #63518e, #927bc1);
+    border-radius: 17px; padding: 27px 30px; color: white;
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 22px;
+  }
+  .banner span { color: #e0d7f5; font-size: 9px; letter-spacing: 1.5px; font-weight: bold; }
+  .banner h2 { font-size: 23px; margin: 9px 0; }
+  .banner p { color: #eee9fa; font-size: 12px; margin: 0; }
+  .banner-icon { font-size: 43px; background: #ffffff20; padding: 14px; border-radius: 16px; }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 22px; }
+  .stat { background: white; border: 1px solid #eeeaf5; border-radius: 13px; padding: 18px; display: flex; gap: 14px; align-items: center; }
+  .stat > span { background: #f0eafd; color: #8567bd; padding: 12px; border-radius: 12px; font-size: 20px; }
+  .stat small, .stat strong { display: block; }
+  .stat small { color: #898397; font-size: 11px; }
+  .stat strong { font-size: 23px; margin-top: 5px; }
+
+  .panel { background: white; border: 1px solid #eeeaf5; border-radius: 15px; padding: 24px; margin-bottom: 20px; }
+  .panel-title { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 22px; }
+  .panel-title h2 { font-size: 19px; margin: 7px 0; }
+
+  .status { background: #fff1ed; color: #c16b52; padding: 9px 12px; border-radius: 20px; font-size: 11px; white-space: nowrap; }
+  .status.connected { background: #e9f7ef; color: #3c9366; }
+
+  .filters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+  label { display: flex; flex-direction: column; gap: 8px; color: #5d566d; font-size: 11px; font-weight: bold; }
+  select { height: 42px; width: 100%; padding: 0 11px; background: #fcfbfe; border: 1px solid #e7e2ef; border-radius: 8px; color: #484155; font-size: 12px; }
+
+  .message { margin-top: 18px; padding: 12px; background: #f8f6fc; color: #766b8e; border-radius: 8px; font-size: 11px; }
+  .count { padding: 8px 12px; border-radius: 20px; background: #f0eafd; color: #7359a7; font-size: 11px; white-space: nowrap; }
+
+  .table-wrap { overflow-x: auto; width: 100%; }
+  table { width: 100%; border-collapse: collapse; font-size: 11px; text-align: left; }
+  th { background: #f5f2fa; color: #665780; padding: 13px 11px; white-space: nowrap; }
+  td { padding: 12px 11px; border-bottom: 1px solid #f0edf5; color: #625c70; white-space: nowrap; }
+  tbody tr:hover { background: #fbfaff; }
+  .empty { text-align: center; padding: 35px; color: #9991a8; }
+  .refuerzo, .normal { padding: 6px 9px; border-radius: 15px; font-size: 10px; }
+  .refuerzo { background: #fff0e3; color: #b97836; }
+  .normal { background: #e9f5ee; color: #4a946a; }
+
+  footer { text-align: center; color: #aaa3b4; font-size: 10px; padding: 15px; }
+
+  @media (max-width: 900px) {
+    .stats { grid-template-columns: 1fr; }
+    main { padding: 22px 15px; }
+  }
+
+  @media (max-width: 650px) {
+    .layout { display: block; }
+    .sidebar { width: 100%; }
+    nav { display: grid; grid-template-columns: repeat(2, 1fr); }
+    .bottom { display: none; }
+    .admin { display: none; }
+    .filters { grid-template-columns: 1fr; }
+    .panel-title { align-items: flex-start; flex-direction: column; }
+  }
+</style>
+
+
+---
+const titulo = "Horarios de clases";
+---
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{titulo} | BERNANOTAS</title>
+  <script is:inline src="/auth-guard.js"></script>
+<script is:inline>
+/* BERNANOTAS_SESSION_FETCH */
+(function () {
+  const fetchOriginal = window.fetch.bind(window);
+
+  window.fetch = function (recurso, opciones) {
+    const configuracion = opciones || {};
+    return fetchOriginal(recurso, {
+      ...configuracion,
+      credentials: configuracion.credentials || "include"
+    });
+  };
+})();
+</script></head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">B</div>
+        <div>
+          <strong>BERNANOTAS</strong>
+          <small>Sistema académico</small>
+        </div>
+      </div>
+
+      <div class="institution">
+        <small>UNIDAD EDUCATIVA</small>
+        <strong>Bernabé de Larraúl</strong>
+        <span>Fe y Alegría</span>
+      </div>
+
+      <nav>
+        <a href="/">⌂ Inicio</a>
+        <a href="/estudiantes">♙ Estudiantes</a>
+        <a href="/profesores">♧ Profesores</a>
+        <a href="/cursos">▤ Cursos</a>
+        <a href="/asignaturas">▣ Asignaturas</a>
+        <a href="/calificaciones">▥ Calificaciones</a>
+        <a href="/asistencia">✓ Asistencia</a>
+        <a href="/horarios" class="active">◷ Horarios</a>
+        <a href="/estadisticas">▦ Estadísticas</a>
+        <a href="/reportes">▤ Reportes</a>
+        <a href="/configuracion">⚙ Configuración</a>
+      </nav>
+
+      <div class="bottom">
+        <div class="year">AÑO LECTIVO<br /><strong>2026–2027</strong></div>
+        <small>BERNANOTAS © 2026</small>
+      </div>
+    </aside>
+
+    <main>
+      <header>
+        <div>
+          <span class="eyebrow">ORGANIZACIÓN ACADÉMICA</span>
+          <h1>Horarios de clases</h1>
+          <p>Consulta los horarios de los cursos, docentes y asignaturas.</p>
+        </div>
+        <div class="admin">
+          <div class="avatar">A</div>
+          <div><strong>Administrador</strong><small>Panel institucional</small></div>
+        </div>
+      </header>
+
+      <section class="banner">
+        <div>
+          <span>PLANIFICACIÓN INSTITUCIONAL</span>
+          <h2>Organización de horarios</h2>
+          <p>Consulta la distribución de clases durante la jornada escolar.</p>
+        </div>
+        <div class="banner-icon">ðŸ—“ï¸</div>
+      </section>
+
+      <section class="stats">
+        <article class="stat">
+          <span>📚</span>
+          <div><small>Clases programadas</small><strong id="totalHorarios">—</strong></div>
+        </article>
+        <article class="stat">
+          <span>ðŸ«</span>
+          <div><small>Cursos registrados</small><strong id="totalCursos">—</strong></div>
+        </article>
+        <article class="stat">
+          <span>ðŸ‘©â€ðŸ«</span>
+          <div><small>Docentes asignados</small><strong id="totalDocentes">—</strong></div>
+        </article>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">
+          <div>
+            <span class="eyebrow">CONSULTA DE HORARIOS</span>
+            <h2>Distribución de clases</h2>
+            <p>Selecciona un curso o un día para consultar sus clases.</p>
+          </div>
+          <span id="conexion" class="status">Conectando...</span>
+        </div>
+
+        <div class="filters">
+          <label>
+            Curso
+            <select id="filtroCurso">
+              <option value="todos">Todos los cursos</option>
+            </select>
+          </label>
+
+          <label>
+            Día
+            <select id="filtroDia">
+              <option value="todos">Todos los días</option>
+              <option value="Lunes">Lunes</option>
+              <option value="Martes">Martes</option>
+              <option value="Miercoles">Miércoles</option>
+              <option value="Jueves">Jueves</option>
+              <option value="Viernes">Viernes</option>
+            </select>
+          </label>
+
+          <label>
+            Semana
+            <select id="filtroSemana">
+              <option value="todas">Todas las semanas</option>
+              <option value="Todas">Horario permanente</option>
+              <option value="1">Semana 1</option>
+              <option value="2">Semana 2</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="message" id="mensaje">Cargando horarios...</div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">
+          <div>
+            <span class="eyebrow">REGISTROS</span>
+            <h2>Listado de horarios</h2>
+          </div>
+          <span class="count" id="cantidad">0 registros</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Curso</th>
+                <th>Día</th>
+                <th>Asignatura</th>
+                <th>Docente</th>
+                <th>Hora de inicio</th>
+                <th>Hora de finalización</th>
+                <th>Semana</th>
+                <th>Tipo</th>
+              </tr>
+            </thead>
+            <tbody id="tabla">
+              <tr><td colspan="8" class="empty">Cargando información...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer>BERNANOTAS · Unidad Educativa Fiscomisional Bernabé de Larraúl Fe y Alegría · 2026–2027</footer>
+    </main>
+  </div>
+</body>
+</html>
+
+<script>
+  type Horario = {
+    id: number;
+    curso: number;
+    curso_nombre?: string;
+    asignatura: number;
+    asignatura_nombre?: string;
+    docente: number;
+    docente_nombre?: string;
+    dia: string;
+    hora_inicio: string;
+    hora_fin: string;
+    semana: string;
+    es_refuerzo: boolean;
+  };
+
+  type Curso = {
+    id: number;
+    nivel: string;
+    paralelo: string;
+  };
+
+  const API = "http://localhost:8000/api";
+
+  let horarios: Horario[] = [];
+  let cursos: Curso[] = [];
+
+  const $ = <T extends HTMLElement>(selector: string) =>
+    document.querySelector<T>(selector);
+
+  const filtroCurso = $("#filtroCurso") as HTMLSelectElement;
+  const filtroDia = $("#filtroDia") as HTMLSelectElement;
+  const filtroSemana = $("#filtroSemana") as HTMLSelectElement;
+  const tabla = $("#tabla")!;
+
+  function lista(datos: any): any[] {
+    if (Array.isArray(datos)) return datos;
+    if (Array.isArray(datos?.results)) return datos.results;
+    return [];
+  }
+
+  function nombreCurso(id: number): string {
+    const curso = cursos.find(c => Number(c.id) === Number(id));
+    return curso ? `${curso.nivel} ${curso.paralelo}` : "Curso no encontrado";
+  }
+
+  function cargarOpciones(): void {
+    filtroCurso.innerHTML = '<option value="todos">Todos los cursos</option>';
+
+    cursos.forEach(curso => {
+      const opcion = document.createElement("option");
+      opcion.value = String(curso.id);
+      opcion.textContent = `${curso.nivel} ${curso.paralelo}`;
+      filtroCurso.appendChild(opcion);
+    });
+  }
+
+  function mostrar(): void {
+    let resultados = [...horarios];
+
+    if (filtroCurso.value !== "todos") {
+      resultados = resultados.filter(
+        h => String(h.curso) === filtroCurso.value
+      );
+    }
+
+    if (filtroDia.value !== "todos") {
+      resultados = resultados.filter(h => h.dia === filtroDia.value);
+    }
+
+    if (filtroSemana.value !== "todas") {
+      resultados = resultados.filter(h => h.semana === filtroSemana.value);
+    }
+
+    const ordenDias = ["Lunes", "Martes", "Miercoles", "Jueves", "Viernes"];
+
+    resultados.sort((a, b) => {
+      const diferencia = ordenDias.indexOf(a.dia) - ordenDias.indexOf(b.dia);
+      if (diferencia !== 0) return diferencia;
+      return a.hora_inicio.localeCompare(b.hora_inicio);
+    });
+
+    $("#cantidad")!.textContent = `${resultados.length} registros`;
+
+    if (!resultados.length) {
+      tabla.innerHTML = `
+        <tr><td colspan="8" class="empty">
+          No existen horarios para los filtros seleccionados.
+        </td></tr>`;
+      return;
+    }
+
+    tabla.innerHTML = resultados.map(h => `
+      <tr>
+        <td><strong>${nombreCurso(h.curso)}</strong></td>
+        <td>${h.dia}</td>
+        <td>${h.asignatura_nombre ?? "Asignatura " + h.asignatura}</td>
+        <td>${h.docente_nombre ?? "Docente " + h.docente}</td>
+        <td>${h.hora_inicio}</td>
+        <td>${h.hora_fin}</td>
+        <td>${h.semana === "Todas" ? "Todas" : "Semana " + h.semana}</td>
+        <td>
+          <span class="${h.es_refuerzo ? "refuerzo" : "normal"}">
+            ${h.es_refuerzo ? "Refuerzo" : "Clase normal"}
+          </span>
+        </td>
+      </tr>
+    `).join("");
+  }
+
+  async function iniciar(): Promise<void> {
+    try {
+      const [respuestaHorarios, respuestaCursos] = await Promise.all([
+        fetch(`${API}/horarios/`),
+        fetch(`${API}/cursos/`)
+      ]);
+
+      if (!respuestaHorarios.ok || !respuestaCursos.ok) {
+        throw new Error("No se pudieron consultar los datos.");
+      }
+
+      const [datosHorarios, datosCursos] = await Promise.all([
+        respuestaHorarios.json(),
+        respuestaCursos.json()
+      ]);
+
+      horarios = lista(datosHorarios) as Horario[];
+      cursos = lista(datosCursos) as Curso[];
+
+      cargarOpciones();
+
+      $("#totalHorarios")!.textContent = String(horarios.length);
+      $("#totalCursos")!.textContent = String(cursos.length);
+
+      const docentes = new Set(horarios.map(h => h.docente).filter(Boolean));
+      $("#totalDocentes")!.textContent = String(docentes.size);
+
+      $("#conexion")!.textContent = "â— Servidor conectado";
+      $("#conexion")!.classList.add("connected");
+      $("#mensaje")!.textContent = "Horarios cargados correctamente desde la base de datos.";
+
+      mostrar();
+    } catch (error) {
+      console.error(error);
+
+      $("#conexion")!.textContent = "â— Error de conexiÃ³n";
+      $("#mensaje")!.textContent =
+        "No se pudieron cargar los horarios. Comprueba que Django esté funcionando y que exista información registrada.";
+      tabla.innerHTML = `
+        <tr><td colspan="8" class="empty">
+          Error al consultar el servidor.
+        </td></tr>`;
+    }
+  }
+
+  filtroCurso.addEventListener("change", mostrar);
+  filtroDia.addEventListener("change", mostrar);
+  filtroSemana.addEventListener("change", mostrar);
+
+  iniciar();
+</script>
+
+<style>
+  :global(*) { box-sizing: border-box; }
+
+  :global(body) {
+    margin: 0;
+    background: #f7f6fb;
+    color: #302b40;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+
+  .layout { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 245px;
+    min-width: 245px;
+    background: #29233c;
+    color: white;
+    padding: 27px 17px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .brand { display: flex; align-items: center; gap: 12px; padding: 0 7px 27px; }
+  .logo {
+    width: 43px; height: 43px; display: grid; place-items: center;
+    background: #a995e9; border-radius: 13px; font-size: 23px; font-weight: bold;
+  }
+  .brand strong, .brand small { display: block; }
+  .brand strong { font-size: 16px; }
+  .brand small { color: #c5bddb; font-size: 11px; margin-top: 4px; }
+
+  .institution {
+    border-top: 1px solid #49415e;
+    border-bottom: 1px solid #49415e;
+    padding: 20px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 21px;
+    font-size: 13px;
+  }
+  .institution small { color: #ad9bdc; font-size: 9px; letter-spacing: 1px; }
+  .institution span { color: #c5bddb; font-size: 11px; }
+
+  nav { display: flex; flex-direction: column; gap: 7px; }
+  nav a {
+    color: #d2cce0; text-decoration: none; padding: 12px 13px;
+    border-radius: 9px; font-size: 13px;
+  }
+  nav a:hover, nav a.active { color: white; background: #51436f; }
+  nav a.active { border-left: 3px solid #c1a9ff; }
+
+  .bottom { margin-top: auto; padding: 25px 7px 0; color: #aaa1be; font-size: 10px; }
+  .year { background: #39314f; border-radius: 10px; padding: 13px; line-height: 1.8; margin-bottom: 20px; }
+  .year strong { color: white; font-size: 13px; }
+
+  main { flex: 1; min-width: 0; padding: 30px 35px; }
+
+  header { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 27px; }
+  .eyebrow { color: #8b78bd; font-size: 10px; font-weight: bold; letter-spacing: 1.5px; }
+  h1 { font-size: 27px; margin: 7px 0; }
+  header p, .panel-title p { color: #898397; font-size: 13px; margin: 5px 0 0; }
+
+  .admin { display: flex; align-items: center; gap: 10px; font-size: 12px; }
+  .admin strong, .admin small { display: block; }
+  .admin small { color: #928ba0; margin-top: 4px; }
+  .avatar { background: #e9e1fa; color: #7056a9; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; font-weight: bold; }
+
+  .banner {
+    background: linear-gradient(115deg, #63518e, #927bc1);
+    border-radius: 17px; padding: 27px 30px; color: white;
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 22px;
+  }
+  .banner span { color: #e0d7f5; font-size: 9px; letter-spacing: 1.5px; font-weight: bold; }
+  .banner h2 { font-size: 23px; margin: 9px 0; }
+  .banner p { color: #eee9fa; font-size: 12px; margin: 0; }
+  .banner-icon { font-size: 43px; background: #ffffff20; padding: 14px; border-radius: 16px; }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 22px; }
+  .stat { background: white; border: 1px solid #eeeaf5; border-radius: 13px; padding: 18px; display: flex; gap: 14px; align-items: center; }
+  .stat > span { background: #f0eafd; color: #8567bd; padding: 12px; border-radius: 12px; font-size: 20px; }
+  .stat small, .stat strong { display: block; }
+  .stat small { color: #898397; font-size: 11px; }
+  .stat strong { font-size: 23px; margin-top: 5px; }
+
+  .panel { background: white; border: 1px solid #eeeaf5; border-radius: 15px; padding: 24px; margin-bottom: 20px; }
+  .panel-title { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 22px; }
+  .panel-title h2 { font-size: 19px; margin: 7px 0; }
+
+  .status { background: #fff1ed; color: #c16b52; padding: 9px 12px; border-radius: 20px; font-size: 11px; white-space: nowrap; }
+  .status.connected { background: #e9f7ef; color: #3c9366; }
+
+  .filters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+  label { display: flex; flex-direction: column; gap: 8px; color: #5d566d; font-size: 11px; font-weight: bold; }
+  select { height: 42px; width: 100%; padding: 0 11px; background: #fcfbfe; border: 1px solid #e7e2ef; border-radius: 8px; color: #484155; font-size: 12px; }
+
+  .message { margin-top: 18px; padding: 12px; background: #f8f6fc; color: #766b8e; border-radius: 8px; font-size: 11px; }
+  .count { padding: 8px 12px; border-radius: 20px; background: #f0eafd; color: #7359a7; font-size: 11px; white-space: nowrap; }
+
+  .table-wrap { overflow-x: auto; width: 100%; }
+  table { width: 100%; border-collapse: collapse; font-size: 11px; text-align: left; }
+  th { background: #f5f2fa; color: #665780; padding: 13px 11px; white-space: nowrap; }
+  td { padding: 12px 11px; border-bottom: 1px solid #f0edf5; color: #625c70; white-space: nowrap; }
+  tbody tr:hover { background: #fbfaff; }
+  .empty { text-align: center; padding: 35px; color: #9991a8; }
+  .refuerzo, .normal { padding: 6px 9px; border-radius: 15px; font-size: 10px; }
+  .refuerzo { background: #fff0e3; color: #b97836; }
+  .normal { background: #e9f5ee; color: #4a946a; }
+
+  footer { text-align: center; color: #aaa3b4; font-size: 10px; padding: 15px; }
+
+  @media (max-width: 900px) {
+    .stats { grid-template-columns: 1fr; }
+    main { padding: 22px 15px; }
+  }
+
+  @media (max-width: 650px) {
+    .layout { display: block; }
+    .sidebar { width: 100%; }
+    nav { display: grid; grid-template-columns: repeat(2, 1fr); }
+    .bottom { display: none; }
+    .admin { display: none; }
+    .filters { grid-template-columns: 1fr; }
+    .panel-title { align-items: flex-start; flex-direction: column; }
+  }
+</style>
+
+===== CONFIGURACION API =====
+
+from django.contrib import admin
+from django.urls import path, include
+
+urlpatterns = [
+    path('', include('academico.urls')),
+    path('admin/', admin.site.urls),
+    path('api/', include('api.urls')),
+]
